@@ -1004,7 +1004,7 @@ window.LB = (() => {
     fogmachine: 'Fog machine', dmx: 'DMX desk', beer: 'Beer cup', boot: 'Muddy boot', pen: 'Hotel pen', cart: 'Luggage cart', movinghead: 'Moving head', truss: 'Truss', football: 'Football', vuvuzela: 'Vuvuzela', heel: 'High heel', camera: 'Camera', bottle: 'Bottle', firecracker: 'Firecracker' };
   // bonusy ze zlatého casu: název, co dělá, jak dlouho (0 = hned nebo do prvního nárazu)
   const LASTS = 9; // kolik vteřin trvá každý chycený bonus i káva
-  const PERKS = { splitter: ['Splitter!', 'Two beams at once', LASTS], laser: ['Laser!', 'Cuts through everything', LASTS], stagehand: ['Stagehands!', 'Two buddies shoot with you', LASTS],
+  const PERKS = { splitter: ['Splitter!', 'Two beams at once', LASTS], laser: ['Laser!', 'Three beams, double power', LASTS], stagehand: ['Stagehands!', 'Two buddies shoot with you', LASTS],
     confetti: ['Confetti!', 'Sweeps the whole stage', 0], vest: ['Safety vest!', 'Next hit is free', 0], soundcheck: ['Soundcheck!', 'Everybody slows down', LASTS], laptop: ['Laptop!', 'Runs the whole light show', LASTS] };
   const FAN = [[-.62, '#FF5D6C'], [-.31, '#FFD27A'], [0, '#7FE0A8'], [.31, '#7FD0FF'], [.62, '#C79BFF']]; // vějíř laptopu: úhel a barva
   const SAYS = {
@@ -1101,6 +1101,8 @@ window.LB = (() => {
     const n = KINDS[e.kind].score * (s.show > 0 ? 2 : 1); if (!n) return; s.score += n; pop(s, e.x, e.y, '+' + n);
     if (s.show <= 0 && ++s.combo >= ROW) { s.combo = 0; s.show = SHOW; s.note = { txt: 'Showtime!', sub: 'Double points', t: 2.2 }; s.events.push('showtime'); s.shows = (s.shows || 0) + 1; }
   }
+  // laser: tři paprsky dál od sebe (s rozdvojkou pět), invaderovi ubere dva zásahy najednou
+  const BEAMS = (laser, split) => laser ? split ? [-44, -22, 0, 22, 44] : [-26, 0, 26] : split ? [-11, 11] : [0];
   // laser letí dál a každý cíl trefí jednou, obyčejná střela u prvního cíle skončí
   const take = (q, o) => { if (!q.laser) return q.gone = true; if (q.seen.has(o)) return false; q.seen.add(o); return true; };
   function perk(s, kind, x, y) {
@@ -1108,8 +1110,8 @@ window.LB = (() => {
     if (kind === 'confetti') { s.fx.push({ x, y, boom: true, t: 0 }); for (const e of s.enemies) if (!e.gone) { e.gone = true; s.fx.push({ x: e.x, y: e.y, boom: true, t: 0 }); scored(s, e); } }
   }
   const stick = (s, t) => { s.bug.slow = max(s.bug.slow, t); };
-  function hitEnemy(s, e) {
-    const K = KINDS[e.kind], v = K.speed * s.speed; e.hp--; e.hit = .12;
+  function hitEnemy(s, e, power = 1) {
+    const K = KINDS[e.kind], v = K.speed * s.speed; e.hp -= power; e.hit = .12;
     if (e.hp > 0) {
       s.events.push('hit');
       if (e.kind === 'helmet') { e.vy = -120; }
@@ -1208,7 +1210,7 @@ window.LB = (() => {
     // střelba
     for (s.cool -= dt; s.cool <= 0; s.cool += s.coffee > 0 ? .12 : .24) {
       const laser = s.perk.laser > 0;
-      for (const o of [b, ...s.mates]) for (const dx of s.perk.splitter > 0 ? [-11, 11] : [0]) s.shots.push({ x: o.x + dx, y: o.y - 38 * z, w: s.coffee > 0 ? 16 : 8, laser, seen: laser ? new Set() : null });
+      for (const o of [b, ...s.mates]) for (const dx of BEAMS(laser && o === b, s.perk.splitter > 0)) s.shots.push({ x: o.x + dx, y: o.y - 38 * z, w: s.coffee > 0 ? 16 : 8, laser, seen: laser ? new Set() : null });
       // laptop: hlavní světluška přidá čtyři šikmé paprsky a prostřední obarví
       if (s.perk.laptop > 0) { for (const q of s.shots) if (q.y === b.y - 38 * z && !q.vx) q.color = FAN[2][1]; for (const [a, color] of FAN) if (a) s.shots.push({ x: b.x + a * 20, y: b.y - 38 * z, w: s.coffee > 0 ? 16 : 8, a, color, laser, seen: laser ? new Set() : null, vx: 1 }); s.shots.sort((p, q) => (p.a || 0) - (q.a || 0)); }
       s.events.push(laser ? 'zap' : 'shot');
@@ -1221,7 +1223,7 @@ window.LB = (() => {
     // invadeři
     const slow = s.perk.soundcheck > 0 ? dt / 2 : dt; for (const e of [...s.enemies]) moveEnemy(s, e, slow);
     for (const q of s.shots) {
-      for (const e of [...s.enemies]) if (!q.gone && !e.gone && (e.kind === 'truss' ? near(e, q.x, q.y) < 8 + q.w / 2 : abs(e.x - q.x) < KINDS[e.kind].r * FOE * z + q.w / 2 && abs(e.y - q.y) < KINDS[e.kind].r * FOE * z + 10) && take(q, e)) hitEnemy(s, e);
+      for (const e of [...s.enemies]) if (!q.gone && !e.gone && (e.kind === 'truss' ? near(e, q.x, q.y) < 8 + q.w / 2 : abs(e.x - q.x) < KINDS[e.kind].r * FOE * z + q.w / 2 && abs(e.y - q.y) < KINDS[e.kind].r * FOE * z + 10) && take(q, e)) hitEnemy(s, e, q.laser ? 2 : 1);
       if (q.gone) continue;
       const u = s.bubbles.find(u => !u.gone && u.grow <= 0 && abs(u.x - q.x) < 58 * TALKS + q.w / 2 && abs(u.y - q.y) < 26 * TALKS);
       if (u && take(q, u)) { // desátý zásah hlášku rozstřelí a vyletí z ní dva běžní invadeři
