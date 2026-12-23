@@ -105,10 +105,19 @@ li.me{background:#FFD27A;color:#17171A;font-weight:700;margin-top:2px}
 #ui .menu p{margin:8px -20px 9px}
 #ui .me2{display:grid;grid-template-columns:1fr auto;gap:6px;margin-bottom:9px}
 #ui .menu .main{min-height:50px!important;height:50px;font-size:calc(22px*var(--hk));line-height:1}
-#ui .cols{display:flex}
-#ui .cols button{width:38px;height:44px;min-height:0;padding:0;background:none;display:flex;align-items:center;justify-content:center}
-#ui .cols i{width:27px;height:27px;border-radius:50%;border:2px solid #A9AEB8}
-#ui .cols [aria-pressed=true] i{width:32px;height:32px;border:3px solid #FFD27A}
+#ui .cus{display:flex;align-items:center;gap:4px;padding:0 2px 0 6px;background:none;color:#FFD27A;font-size:15px}
+#ui .cus span{text-decoration:underline;text-underline-offset:4px}
+#ui .cus canvas,#ui .heads canvas{position:static;display:block;flex:none;width:30px;height:40px}
+#ui .cut{position:absolute;left:0;right:0;top:12px;margin:0;text-align:center;color:#fff;font:var(--hw) calc(28px*var(--hk))/1 var(--head),system-ui,sans-serif}
+#ui .shop{position:absolute;left:20px;right:20px;bottom:18px}
+#ui .cols{display:grid;grid-template-columns:repeat(6,1fr);margin-bottom:8px}
+#ui .cols button{height:44px;min-height:0;padding:0;background:none;display:flex;align-items:center;justify-content:center}
+#ui .cols i{width:32px;height:32px;border-radius:50%;border:2px solid #A9AEB8}
+#ui .cols [aria-pressed=true] i{width:40px;height:40px;border:4px solid #FFD27A}
+#ui .heads{gap:4px}
+#ui .heads button{height:52px;background:rgba(255,255,255,.16)}
+#ui .heads canvas{width:40px;height:46px}
+#ui .heads [aria-pressed=true]{background:#6A5A8C;box-shadow:inset 0 0 0 3px #FFD27A}
 #ui .made{position:absolute;right:28px;bottom:6px;color:#C6CAD2;font-size:11px;line-height:1.25;text-align:right}
 #ui .shr{align-items:center}
 #ui .shr .fol{margin:0;padding:6px 14px;text-align:center;line-height:1.3}
@@ -198,8 +207,35 @@ li.me{background:#FFD27A;color:#17171A;font-weight:700;margin-top:2px}
   const wob = t => sin(t * 2.4 * PI * 2) > 0 ? 1 : -1; // dvousnímkový pohyb
 
   // --- hrdina ---
-  let COAT = K; // barva těla, volí se na úvodní stránce
-  const coat = v => v ? COAT = v : COAT;
+  let COAT = K, PALE = false, RIM = null, FACE = 0; // barva těla a výraz, volí se na stránce Custom bug
+  const coat = v => { if (v) { COAT = v; const n = parseInt(v.slice(1), 16); const l = (n >> 16) * .3 + (n >> 8 & 255) * .59 + (n & 255) * .11; PALE = l > 125; RIM = l > 78 ? K : null; } return COAT; };
+  const face = v => v === undefined ? FACE : FACE = FACES[v] ? v : 0;
+  // Výrazy podle smajlíků. Souřadnice jsou už správně nahoru, oči kolem y -4, pusa kolem y 16, špička hlavy y 50.
+  const ink = () => PALE ? K : W;
+  const eye = (c, s, dx = 0, dy = 1, r = 10, p = 5) => { dot(c, s * 14, -4, r, W, PALE ? K : null, 2); dot(c, s * 14 + dx, -4 + dy, p, K); };
+  const both = (c, ...a) => { eye(c, -1, ...a); eye(c, 1, ...a); };
+  const lid = (c, s, up = true) => path(c, up ? `M${s * 14 - 9} -1 Q${s * 14} -15 ${s * 14 + 9} -1` : `M${s * 14 - 9} -5 Q${s * 14} 5 ${s * 14 + 9} -5`, null, ink(), 4.5);
+  const open = c => { path(c, 'M-14 10 H14 Q12 29 0 29 Q-12 29 -14 10 Z', '#7A1420', ink(), 2.5); oval(c, 0, 23, 7, 4, '#FF7F8E'); };
+  const smile = c => path(c, 'M-12 13 Q0 26 12 13', null, ink(), 4.5);
+  const FACES = [
+    ['Classic', null],
+    ['Smile', c => { both(c); smile(c); }],
+    ['Laugh', c => { lid(c, -1); lid(c, 1); open(c); }],
+    ['Grin', c => { both(c); box(c, -15, 10, 30, 14, 6, W, K, 2); line(c, [[-14, 17], [14, 17]], K, 1.6); for (const x of [-7, 0, 7]) line(c, [[x, 11], [x, 23]], K, 1.6); }],
+    ['Wink', c => { eye(c, -1); lid(c, 1); path(c, 'M-10 14 Q4 26 13 11', null, ink(), 4.5); }],
+    ['Cool', c => { line(c, [[-27, -9], [27, -9]], L, 5); for (const s of [-1, 1]) { path(c, `M${s * 3} -11 H${s * 26} Q${s * 26} 7 ${s * 14} 7 Q${s * 4} 7 ${s * 3} -11 Z`, K, L, 3); line(c, [[s * 14 - 4, -1], [s * 14 + 2, -7]], W, 2.5); } path(c, 'M-9 17 Q3 24 12 14', null, ink(), 4.5); }],
+    ['In love', c => { for (const s of [-1, 1]) at(c, s * 14, -4, 0, 1, () => path(c, 'M0 11 C-17 0 -11 -13 -4 -10 Q-1 -9 0 -5 Q1 -9 4 -10 C11 -13 17 0 0 11 Z', '#FF3B52', W, 2.2)); open(c); }],
+    ['Silly', c => { eye(c, -1, 1, 0, 12, 5); eye(c, 1, -1, 1, 8, 4); path(c, 'M-3 15 H10 V25 Q10 32 3.5 32 Q-3 32 -3 25 Z', '#FF7F8E', K, 1.8); line(c, [[-12, 14], [13, 14]], ink(), 4.5); }],
+    ['Neutral', c => { both(c); line(c, [[-10, 17], [10, 17]], ink(), 4.5); }],
+    ['Surprised', c => { both(c, 0, 0, 11, 3.5); oval(c, 0, 20, 7, 8, '#7A1420', ink(), 3); }],
+    ['Sleepy', (c, t) => { lid(c, -1, false); lid(c, 1, false); oval(c, 0, 17, 5, 4, '#7A1420', ink(), 2.5); at(c, 31, -27 - (t * 5 % 6), 0, 1, () => path(c, 'M-6 -6 H6 L-6 7 H6', null, W, 3.5)); }],
+    ['Grumpy', c => { both(c, 0, 2); for (const s of [-1, 1]) { path(c, `M${s * 26} -18 L${s * 2} -18 L${s * 2} -3 L${s * 25} -14 Z`, COAT); line(c, [[s * 3, -4], [s * 24, -14]], ink(), 4); } path(c, 'M-11 22 Q0 11 11 22', null, ink(), 4.5); }],
+  ];
+  function head(c, t, f = FACE) {
+    path(c, 'M0 -132 C10 -112 31 -100 31 -76 A31 31 0 0 1 -31 -76 C-31 -100 -10 -112 0 -132 Z', COAT, RIM, 3);
+    if (FACES[f][1]) at(c, 0, -82, PI, 1, () => FACES[f][1](c, t));
+    else for (const s of [-1, 1]) { dot(c, s * 18, -80, 10, W, PALE ? K : null, 2); dot(c, s * 17, -77, 5, K); }
+  }
   function firefly(c, t, o = {}) {
     const lives = o.lives ?? 5;
     c.save(); c.rotate(PI); // zadečkem nahoru
@@ -212,14 +248,15 @@ li.me{background:#FFD27A;color:#17171A;font-weight:700;margin-top:2px}
       const [x1, y1] = p(a - .045, l), [x2, y2] = p(a + .045, l);
       c.beginPath(); c.moveTo(s * 36, 4); c.lineTo(x1, y1); c.lineTo(x2, y2); c.closePath(); paint(c, i % 2 ? '#FFD9BF' : W);
     }
-    box(c, -30, 20, 60, 72, 4, COAT);
-    for (const x of [-35, -5, 25]) box(c, x, 87, 10, 11, 1, COAT);
+    const rim = RIM;
+    for (const x of [-35, -5, 25]) box(c, x, 87, 10, 11, 1, COAT, rim, 3);
+    box(c, -30, 20, 60, 72, 4, COAT, rim, 3); if (PALE) box(c, -27, 32, 54, 32, 3, K); // životy musí být vidět i na světlé barvě
     box(c, -25, 92, 20, 8, 1, L); box(c, 5, 92, 20, 8, 1, L);
     for (let i = 0; i < 5; i++) box(c, -23 + i * 10.4, 36, 4.6, 24, 2, i < lives ? W : '#4A4A50');
-    path(c, 'M-31 -12 A31 28 0 0 1 31 -12 Z', COAT);
-    box(c, -37, -8, 74, 28, 4, COAT);
-    path(c, 'M0 -132 C10 -112 31 -100 31 -76 A31 31 0 0 1 -31 -76 C-31 -100 -10 -112 0 -132 Z', COAT);
-    for (const s of [-1, 1]) { dot(c, s * 18, -80, 10, W); dot(c, s * 17, -77, 5, K); dot(c, s * 36, 4, 8, '#E8262A'); line(c, [[s * 36 - 4, 4], [s * 36 + 4, 4]], '#8F1D20', 2); }
+    path(c, 'M-31 -12 A31 28 0 0 1 31 -12 Z', COAT, rim, 3);
+    box(c, -37, -8, 74, 28, 4, COAT, rim, 3);
+    head(c, t);
+    for (const s of [-1, 1]) { dot(c, s * 36, 4, 8, '#E8262A'); line(c, [[s * 36 - 4, 4], [s * 36 + 4, 4]], '#8F1D20', 2); }
     c.restore();
   }
 
@@ -814,9 +851,10 @@ li.me{background:#FFD27A;color:#17171A;font-weight:700;margin-top:2px}
     const b = (t % 3.4) < .13 ? .12 : 1; for (const [x, y] of eyesAt) for (const e of [-1, 1]) at(c, x + e * s * 1.75, y, 0, 1, () => { c.scale(1, b); dot(c, 0, 0, s * 1.5, W, K, 1.8); dot(c, 0, s * .45, s * .75, K); });
   }
   // Úvodní stránka: vesmír, planeta z reflektoru, světluška svítí na logo
-  function intro(c, t) {
+  function intro(c, t, bare) { // bare = jen vesmír s velkou světluškou, pro stránku Custom bug
     const g = c.createLinearGradient(0, 0, 0, 640); g.addColorStop(0, '#0C0A2A'); g.addColorStop(.55, '#2B1656'); g.addColorStop(1, '#120B2C'); box(c, 0, 0, 360, 640, 0, g);
     for (let i = 0; i < 110; i++) { c.globalAlpha = .35 + .5 * abs(sin(t * .7 + i * 2.1)); dot(c, (i * 97.3) % 360, (i * 61.7 + t * (3 + i % 4 * 3)) % 640, .7 + i % 3 * .45, i % 7 ? W : '#7FE9FF'); } c.globalAlpha = 1;
+    if (bare) return at(c, 180, 226, 0, .8, () => firefly(c, t));
     at(c, 52, 262, -.35, 1, () => { dot(c, 0, 0, 25, '#B0407F'); c.save(); c.beginPath(); c.arc(0, 0, 25, 0, 7); c.clip(); box(c, -30, -14, 60, 8, 0, '#D9628F'); box(c, -30, 2, 60, 6, 0, '#D9628F'); dot(c, 14, 10, 26, 'rgba(20,10,50,.35)'); c.restore(); c.beginPath(); c.ellipse(0, 0, 42, 10, 0, -.25, PI + .25); c.strokeStyle = '#FFD04A'; c.lineWidth = 4; c.stroke(); });
     dot(c, 318, 236, 13, '#7C86C9'); dot(c, 314, 232, 3, '#626CB0'); dot(c, 322, 240, 2.2, '#626CB0');
     c.save(); c.globalCompositeOperation = 'lighter'; const l = c.createLinearGradient(0, 314, 0, 0); l.addColorStop(0, 'rgba(255,210,122,.85)'); l.addColorStop(.45, 'rgba(255,200,110,.3)'); l.addColorStop(1, 'rgba(255,190,110,.06)'); path(c, 'M165 310 L-40 0 H400 L195 310 Z', l); c.restore();
@@ -824,7 +862,7 @@ li.me{background:#FFD27A;color:#17171A;font-weight:700;margin-top:2px}
     wordmark(c, t); at(c, 180, 356, 0, .48, () => firefly(c, t));
   }
 
-  window.ART = { coat, intro, wordmark, TYPE, font, bulbs, encore, logo, firefly, INV, BOSS, STAGE, finale, podium, floor, bubble, shot, text, box, dot };
+  window.ART = { coat, face, FACES, head, intro, wordmark, TYPE, font, bulbs, encore, logo, firefly, INV, BOSS, STAGE, finale, podium, floor, bubble, shot, text, box, dot };
 })();
 
 </script>
@@ -914,9 +952,10 @@ window.LB = (() => {
   const ROW = 15, SHOW = 8;
   // Load-out po každé druhé akci: nic neútočí, jen se chytá
   const LOAD = ['case', 'speaker', 'movinghead', 'cable', 'case', 'ledpar', 'mirrorball'];
-  const COATS = [['Black', '#17171A'], ['Blue', '#2F4678'], ['Purple', '#573F80'], ['Green', '#2C5D4B']]; // barvy světlušky
+  const COATS = [['Black', '#17171A'], ['Blue', '#2F4678'], ['Purple', '#573F80'], ['Green', '#2C5D4B'], ['Red', '#B3262B'], ['Orange', '#EE7B22'], ['Yellow', '#F7C531'], ['Lime', '#8CC63E'], ['Turquoise', '#1FA7A0'], ['Sky', '#6CB8EC'], ['Pink', '#F27FB2'], ['White', '#F4F4F6']]; // barvy světlušky
   // úrovně: délka, násobek vypouštění, kolik speciálních druhů, výška bosse
-  const STAGES = [null, { len: 60, rel: 1.75, sp: 0, y: 58 }, { len: 60, rel: 1.4, sp: 1, y: 58 }, { len: Infinity, rel: .85, sp: 9, y: 146 }];
+  const ROUND = 48; // kolo 1 a 2: 45 s hry a 3 s odpočtu
+  const STAGES = [null, { len: ROUND, rel: 1.75, sp: 0, y: 58 }, { len: ROUND, rel: 1.4, sp: 1, y: 58 }, { len: Infinity, rel: .85, sp: 9, y: 146 }];
 
   // ---------- pravidla ----------
   function makeRoute(rng = random) { // sklad (nakládka), klub, zamíchaný zbytek a silvestrovský mejdan nakonec
@@ -935,8 +974,8 @@ window.LB = (() => {
       bug: { x: 180, y: BUG_Y, lives: run.lives ?? 5, inv: 0, slow: 0, flip: 0 }, shots: [], enemies: [], bubbles: [], pickups: [], puddles: [], fog: [], fx: [],
       coffee: 0, coffeeAt: Infinity, cool: 0, id: run.id || newId(), saved: run.saved || '', score: run.score || 0, speed: row.speed * (1 + .15 * (run.loop || 0)), release: row.release, max: row.max,
       boss: { kind: own.boss, x: 180, y: STAGES[1].y, hp: row.hp, max: row.hp, hit: 0, open: 2 }, specials: own.kinds.slice(5),
-      rel: .6, say: 3, plate: null, plateAt: 8 + rng() * 40, bulbStage: rng() < .5 ? 2 : 3, bulbAt: 3 + rng() * 5, events: [],
-      bag, crate: null, crateAt: 10 + rng() * 25, perk: { splitter: 0, laser: 0, stagehand: 0, soundcheck: 0, laptop: 0 }, vest: !!run.vest, mates: [], note: null, combo: 0, show: 0, load: null,
+      rel: .6, say: 3, plate: null, plateAt: 8 + rng() * 30, bulbStage: rng() < .5 ? 2 : 3, bulbAt: 3 + rng() * 5, events: [],
+      bag, crate: null, crateAt: 10 + rng() * 20, perk: { splitter: 0, laser: 0, stagehand: 0, soundcheck: 0, laptop: 0 }, vest: !!run.vest, mates: [], note: null, combo: 0, show: 0, load: null,
     };
   }
   const nextRun = s => {
@@ -1044,7 +1083,7 @@ window.LB = (() => {
     dt = clamp(dt, 0, .05); s.show = max(0, s.show - dt); s.t += dt; s.stageT += dt; s.scroll += 190 * s.speed * dt; s.banner = max(0, s.banner - dt);
     const b = s.bug, B = s.boss, z = s.size;
     // úrovně
-    if (s.stageT >= STAGES[s.stage].len) { s.stage++; s.stageT = 0; s.banner = 1.2; s.plateAt = 8 + s.rng() * 40; s.crateAt = s.stage === 3 ? 12 + s.rng() * 8 : 10 + s.rng() * 25; s.events.push('stage'); s.coffeeAt = s.stage === 3 ? 15 : 0; }
+    if (s.stageT >= STAGES[s.stage].len) { s.stage++; s.stageT = 0; s.banner = 1.2; s.plateAt = 8 + s.rng() * 30; s.crateAt = s.stage === 3 ? 12 + s.rng() * 8 : 10 + s.rng() * 20; s.events.push('stage'); s.coffeeAt = s.stage === 3 ? 15 : 0; }
     if (s.stageT >= s.coffeeAt) { s.coffeeAt = Infinity; s.pickups.push({ kind: 'coffee', x: 60 + s.rng() * 240, y: -20 }); } // s bossem až po chvíli, ne hned na uvítanou
     // světluška: gafa zpomalí, reproduktor odtlačuje
     b.inv = max(0, b.inv - dt); b.slow = max(0, b.slow - dt); s.coffee = max(0, s.coffee - dt); for (const k in s.perk) s.perk[k] = max(0, s.perk[k] - dt); if (s.note && (s.note.t -= dt) <= 0) s.note = null;
@@ -1396,7 +1435,8 @@ window.LB = (() => {
     duel: () => '<div class="go"><button class="main" data-do="back">Challenge accepted</button></div>',
     board: () => `<div class="full"><h2>Leaderboard</h2>${TABS}<ol id="board"></ol>${board.url ? '' : '<p class="here">Scores on this device only.</p>'}<button class="main" data-do="back">Back</button></div>`,
     start: () => `<div class="by">by Light Bugs Crew</div><div class="ded"><a href="https://spaceinvaders.jp/" target="_blank" rel="noopener">Dedicated to the developers of Space Invaders</a></div>
-      <div class="menu"><div class="me2">${NAME}<div class="cols" role="group" aria-label="Firefly colour">${COATS.map(([n, c], i) => `<button data-color="${i}" aria-label="${n}"><i style="background:${c}"></i></button>`).join('')}</div></div><button class="main" data-do="play">Play</button><p>Drag to fly. Your light does the rest.</p><div class="pair"><button class="sec" data-do="board">Leaderboard</button><button class="sec" data-do="sound"></button></div></div><div class="made">© 2026 Light Bugs Crew<br>Created by Wocier, design by Claude Code</div>`,
+      <div class="menu"><div class="me2">${NAME}<button class="cus" data-do="custom"><canvas data-mini="face" width="30" height="40"></canvas><span>Custom bug</span></button></div><button class="main" data-do="play">Play</button><p>Drag to fly. Your light does the rest.</p><div class="pair"><button class="sec" data-do="board">Leaderboard</button><button class="sec" data-do="sound"></button></div></div><div class="made">© 2026 Light Bugs Crew<br>Created by Wocier, design by Claude Code</div>`,
+    custom: () => `<h2 class="cut">Custom bug</h2><div class="shop"><div class="cols" role="group" aria-label="Colour">${COATS.map(([n, c], i) => `<button data-color="${i}" aria-label="${n}"><i style="background:${c}"></i></button>`).join('')}</div><div class="cols heads" role="group" aria-label="Face">${ART.FACES.map(([n], i) => `<button data-face="${i}" aria-label="${n}"><canvas data-mini="face" data-n="${i}" width="40" height="46"></canvas></button>`).join('')}</div><button class="main" data-do="back">Done</button></div>`,
     pass: () => {
       const { level, run } = app.pending, L = LEVELS[level], n = LEVELS.length, gig = `ig ${run.pos + 1} of ${n}`;
       return `<div class="lan"></div><div class="clip"></div><div class="pass${L.kinds.length > 7 || L.name.length > 17 ? ' tri' : ''}"><div class="top" style="background:${L.color}"><span>${run.loop ? `Tour ${run.loop + 1}, g${gig}` : 'G' + gig}</span><span>Crew</span></div><h2>${L.name}</h2><canvas data-mini="boss" width="292" height="134"></canvas><div class="who"><b>${L.bossName}</b></div>
@@ -1416,15 +1456,16 @@ window.LB = (() => {
   };
   const labels = () => { const b = $('[data-do=sound]'); if (b) b.textContent = sound.on ? 'Sound on' : 'Sound off'; };
   function setCoat(i) { app.coat = COATS[i] ? i : 0; ART.coat(COATS[app.coat][1]); for (const b of ui.querySelectorAll('[data-color]')) b.setAttribute('aria-pressed', +b.dataset.color === app.coat); }
+  function setFace(i) { app.face = ART.face(i); for (const b of ui.querySelectorAll('[data-face]')) b.setAttribute('aria-pressed', +b.dataset.face === app.face); }
   function show(screen) {
     shutCard(); app.screen = screen; app.hold = false; app.count = 0; shownAt = clock; ui.innerHTML = HTML[screen](); labels(); finger = null; kind = 'tonight'; resize();
-    if (screen === 'start') setCoat(app.coat); if ($('#name')) $('#name').value = app.name;
+    if (screen === 'custom') { setCoat(app.coat); setFace(app.face); } if ($('#name')) $('#name').value = app.name;
     if (['win', 'lose', 'end'].includes(screen) && app.state.saved) { $('[data-do=save]').disabled = true; $('[data-do=save]').textContent = 'Saved'; const s = app.state; if (screen === 'end') checkPodium(); else saveScore(s.saved).then(ok => { if (ok) checkPodium(); if (!ok && app.state === s && $('[data-do=save]')) { $('[data-do=save]').disabled = false; $('[data-do=save]').textContent = 'No signal. Again?'; } }); }
     refresh();
     const L = app.pending && LEVELS[app.pending.level], q = min(3, max(2, devicePixelRatio || 1));
     minis = [...ui.querySelectorAll('[data-mini]')].map(c => {
       const w = c.width, h = c.height, g = c.getContext('2d'), k = c.dataset.mini; c.width = w * q; c.height = h * q;
-      return () => { g.setTransform(q, 0, 0, q, 0, 0); g.clearRect(0, 0, w, h); if (k === 'boss') { ART.floor(g, L.floor, 440); put(g, 86, 73, .82, () => ART.BOSS[L.boss](g, clock)); ART.bubble(g, SAYS[L.boss][0], 208, 52, 104, 56); } else put(g, 23, 24, GOLD(k) ? .52 : .66, () => drawItem(g, k, clock)); };
+      return () => { g.setTransform(q, 0, 0, q, 0, 0); g.clearRect(0, 0, w, h); if (k === 'face') put(g, w / 2 - (c.dataset.n ? 1 : 0), h / 2 - 4, w / 78, () => { g.rotate(Math.PI); g.translate(0, 82); ART.head(g, clock, c.dataset.n && +c.dataset.n); }); else if (k === 'boss') { ART.floor(g, L.floor, 440); put(g, 86, 73, .82, () => ART.BOSS[L.boss](g, clock)); ART.bubble(g, SAYS[L.boss][0], 208, 52, 104, 56); } else put(g, 23, 24, GOLD(k) ? .52 : .66, () => drawItem(g, k, clock)); };
     });
   }
   function begin(level, run) { const s = app.state = newGame(level, random, run); app.target = { x: 180, y: BUG_Y }; show('play'); }
@@ -1450,6 +1491,7 @@ window.LB = (() => {
     else if (action === 'battle') battle();
     else if (action === 'board') show('board');
     else if (action === 'back') show('start');
+    else if (action === 'custom') show('custom');
     else if (action === 'sound') { sound.toggle(); store('-sound', sound.on); labels(); }
     else if (action === 'play' || action === 'retry') { app.passed = false; const route = firstRoute(location.search); app.pending = { level: route[0], run: { score: 0, lives: 5, loop: 0, pos: 0, route } }; show('pass'); }
     else if (action === 'go') { if (!app.pending.run.pos && !app.pending.run.loop) tally.add('start'); begin(app.pending.level, app.pending.run); ready(); }
@@ -1623,7 +1665,7 @@ window.LB = (() => {
   }
   function render() {
     const g = ctx, T = since(), s = app.state; g.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
-    if (app.screen === 'start') ART.intro(g, clock);
+    if (app.screen === 'start' || app.screen === 'custom') ART.intro(g, clock, app.screen === 'custom');
     else if (app.screen === 'duel') { scene(g, LEVELS[6], clock); line(g, rival(true), 222, 34, '#fff'); line(g, 'challenges you!', 250, 24, '#fff'); line(g, 'Beat', 285, 22, '#fff'); line(g, num(app.duel.score), 322, 62, '#FFD27A'); }
     else if (app.screen === 'pass') { ART.floor(g, LEVELS[app.pending.level].floor, clock * 40); g.fillStyle = 'rgba(18,15,32,.45)'; g.fillRect(0, 0, W, H); }
     else if (app.screen === 'play') { draw(g, s); if (app.hold) { g.fillStyle = `rgba(11,10,18,${app.count ? .35 : .72})`; g.fillRect(0, app.count ? 34 : 0, W, H); if (app.count > 0) tag(g, String(digit()), 180, s.banner > 0 ? 400 : 300, '#FFD27A', 90); } }
@@ -1658,13 +1700,13 @@ window.LB = (() => {
   addEventListener('keydown', e => { if (app.screen === 'play' && e.key.startsWith('Arrow')) { keys[e.key] = true; e.preventDefault(); } });
   addEventListener('keydown', e => { if (app.screen === 'play' && !e.repeat && ['Escape', 'p', 'P'].includes(e.key)) app.hold && !app.count ? resume() : pause(); });
   addEventListener('keyup', e => { keys[e.key] = false; });
-  ui.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (b && since() > .35) press(b.dataset.do); const k = e.target.closest('[data-kind]'); if (k) { kind = k.dataset.kind; refresh(); } const c = e.target.closest('[data-color]'); if (c) { setCoat(+c.dataset.color); store('-color', app.coat); sound.play('click'); } });
+  ui.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (b && since() > .35) press(b.dataset.do); const k = e.target.closest('[data-kind]'); if (k) { kind = k.dataset.kind; refresh(); } const c = e.target.closest('[data-color]'); if (c) { setCoat(+c.dataset.color); store('-color', app.coat); sound.play('click'); } const f = e.target.closest('[data-face]'); if (f) { setFace(+f.dataset.face); store('-face', app.face); sound.play('click'); } });
   ui.addEventListener('input', e => { if (e.target.id === 'name') setName(e.target.value); });
   ui.addEventListener('focusout', () => setTimeout(resize, 100));
   ui.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'name') { e.target.blur(); if (app.screen !== 'start') save(); } });
-  app.name = String(load('-name', '')); app.coat = +load('-color', 0) || 0; setCoat(app.coat);
+  app.name = String(load('-name', '')); app.coat = +load('-color', 0) || 0; setCoat(app.coat); setFace(+load('-face', 0) || 0);
   app.duel = duelFrom(location.search); show(app.duel ? 'duel' : 'start'); shownAt = -1; tally.open();
-  const LBx = { W, H, BUG_Y, PERKS, KINDS, COMMON, LEVELS, SAYS, nextLine, COATS, makeRoute, firstRoute, newGame, nextRun, step, toField, drag, touch, app, sound, show, press, begin, golden, setHidden, pause, interrupted, tick, render, cleanName, soundWanted, board, boardView, renderBoard, saveScore, tally, duelFrom, duelLink, drawCard, get card() { return card; } };
+  const LBx = { W, H, BUG_Y, PERKS, KINDS, COMMON, LEVELS, SAYS, nextLine, COATS, setCoat, setFace, makeRoute, firstRoute, newGame, nextRun, step, toField, drag, touch, app, sound, show, press, begin, golden, setHidden, pause, interrupted, tick, render, cleanName, soundWanted, board, boardView, renderBoard, saveScore, tally, duelFrom, duelLink, drawCard, get card() { return card; } };
   if (!/[?&]test/.test(location.search)) { let last = performance.now(), pace = .016; requestAnimationFrame(function loop(n) { if (app.screen === 'play' && !app.hold && !app.paused && n - last < 400) { pace += ((n - last) / 1000 - pace) * .02; if (pace > .045) app.bright = true; } // když telefon nestíhá, světla se vypnou
     const dt = min(.05, max(0, (n - last) / 1000)); last = n; tick(dt); render(); requestAnimationFrame(loop); }); }
   return LBx;
