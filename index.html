@@ -869,17 +869,46 @@ window.LB = (() => {
     confetti: ['Confetti!', 'Sweeps the whole stage', 0], vest: ['Safety vest!', 'Next hit is free', 0], soundcheck: ['Soundcheck!', 'Everybody slows down', 5], laptop: ['Laptop!', 'Runs the whole light show', 6] };
   const FAN = [[-.62, '#FF5D6C'], [-.31, '#FFD27A'], [0, '#7FE0A8'], [.31, '#7FD0FF'], [.62, '#C79BFF']]; // vějíř laptopu: úhel a barva
   const SAYS = {
-    musician: ['More me in the monitor!', 'Is this thing on?', 'Just one more song!'],
-    producer: ['Just one more tiny thing!', 'Can we make it more purple?', 'We start an hour early!'],
-    waiter: ['Crew meal? What crew meal?', 'Careful, hot soup!', 'Can you move that truss?'],
-    soundtech: ["It's not the sound, it's the lights!", 'Your dimmers are buzzing!', 'Check... one, two... one, two...'],
-    security: ['No wristband, no entry!', "Where's your pass?", "I don't care who you're with."],
-    manager: ['Not through the main entrance!', 'No tape on the marble!', 'Could you do it silently?'],
-    tourmanager: ['Doors in five minutes!', "That's not on the rider!", 'The trucks leave at two!'],
-    groundskeeper: ['Get off my grass!', 'No forklifts on the pitch!', 'Do you know how long this took to grow?'],
-    designer: ['Darling, the light is wrong!', 'Whiter white, please!', 'The models need five more minutes!'],
-    stockman: ['Who took my pallet jack?!', "That's not on the list!", 'It all fits. Trust me.', "Where's the other case?"],
-    host: ['Ten! Nine! Eight... lights!', 'Is it midnight yet?', 'More confetti!'],
+    musician: ['More me in the monitor!', 'Is this thing on?', 'Just one more song!',
+      'Can I get some reverb?', 'Turn it up to eleven!', "Where's the green room?", 'My amp needs more smoke!', 'Who touched my pedals?', "Soundcheck? I'm on in one minute!", 'Can the lights follow my solo?',
+      'The drummer is still parking!', 'Anyone got a spare guitar string?', "I can't hear myself!", "We're just the support act!", "Too bright! I can't see my fingers!", 'One, two... what comes next?'],
+    producer: ['Just one more tiny thing!', 'Can we make it more purple?', 'We start an hour early!',
+      'The bride wants fireworks. Indoors.', 'Can you hide all the cables?', 'It was on Pinterest!', 'The speeches will be short. Promise!', 'Can the light be more romantic?', 'Uncle Bob wants the microphone!', "Who invited the DJ's mum?",
+      "It won't rain. I checked!", 'The cake goes right on the dimmer!', 'Can you dim the sun a little?', 'First dance in two minutes!', 'The band eats before the crew!', 'Can we move the stage? Just a bit!'],
+    waiter: ['Crew meal? What crew meal?', 'Careful, hot soup!', 'Can you move that truss?',
+      'That flight case is not a table!', 'Who ate all the canapes?', 'Coffee is for guests only!', 'I need that socket for the kettle!', 'Your cable is in my soup!', 'Sorry, the buffet is closed!', 'The CEO wants the lights off!',
+      'Mind the champagne tower!', 'Vegan? You can have the garnish.', 'Kitchen says: no more fog!', "That's table nine, not the FOH!", "One more slide. It's only slide 84.", 'Hands off the shrimp!'],
+    soundtech: ["It's not the sound, it's the lights!", 'Your dimmers are buzzing!', 'Check... one, two... one, two...',
+      'Who moved my fader?', 'It sounded great at rehearsal!', "That hum? That's your lights!", "Don't touch the desk!", "It's not feedback, it's art!", 'Who unplugged channel twelve?', 'I need silence. And coffee.',
+      'Can your fans spin quieter?', 'Louder? It is loud!', 'I was here first. This is my socket!', 'Have you tried turning it off?', 'The actor sat on his mic again!', 'Gaffer tape fixes everything!'],
+    security: ['No wristband, no entry!', "Where's your pass?", "I don't care who you're with.",
+      'Wrong gate. Try the other side!', 'Crew? Everybody says that!', 'That pass is from yesterday!', 'No umbrellas!', "You can't park that here!", 'Open the bag, please!', 'Blue wristband? You need the green!',
+      'The headliner? Never heard of them.', 'Back behind the barrier!', 'No glowing past this point!', "You're not on my list!", 'I need to call my supervisor!', 'Wings are not allowed in the pit!'],
+    manager: ['Not through the main entrance!', 'No tape on the marble!', 'Could you do it silently?',
+      'Mind the chandelier!', 'The guests are sleeping!', 'Use the service lift, please!', 'The service lift is broken!', 'That carpet is older than you!', 'Is that fog? The alarm!', 'Loading only from 3 to 4 a.m.!',
+      'Who scratched the parquet?', 'That socket is for the vacuum!', 'Please, no boots in the lobby!', 'Breakfast is not included!', 'Your truck is blocking the taxis!', 'Checkout is at eleven!'],
+    tourmanager: ['Doors in five minutes!', "That's not on the rider!", 'The trucks leave at two!',
+      'Load-in was an hour ago!', 'Who has the day sheet?', "Sleep? There's a bus for that!", 'Same again tomorrow, 800 km away!', 'The artist wants warmer light!', 'Which city is this?', 'Where are the local hands?',
+      'Wrong truck! Unload it again!', 'No brown sweets backstage!', 'Soundcheck is cancelled!', "We're already behind schedule!", 'Lobby call at five a.m.!', 'Who left the spare parts in Berlin?'],
+    groundskeeper: ['Get off my grass!', 'No forklifts on the pitch!', 'Do you know how long this took to grow?',
+      'Who drove over the penalty spot?', 'Is that a cable on my lawn?', 'Take those shoes off!', 'The grass needs to breathe!', 'I cut this with scissors!', 'Rock bands... worse than moles!', 'The sprinklers start at six!',
+      'That stage weighs how much?!', 'Every blade has a name!', 'Kick-off is on Saturday!', 'Put that turf back!', 'No confetti! I pick it up by hand!', "Fireflies eat grass, don't they?"],
+    designer: ['Darling, the light is wrong!', 'Whiter white, please!', 'The models need five more minutes!',
+      "It's not black. It's midnight!", 'More drama! Less light!', 'Who is wearing trainers?!', 'The runway must float!', 'Beige is the new laser!', 'That shadow is so last season!', 'Make them glow, not sweat!',
+      'I said ivory, not cream!', 'Is that gaffer tape? I love it!', 'The front row is freezing!', 'Your wings are off-trend!', 'Cut the music! Start again!', 'Fabulous! Now change everything!'],
+    stockman: ['Who took my pallet jack?!', "That's not on the list!", 'It all fits. Trust me.', "Where's the other case?",
+      'Who coiled this cable?!', 'Sign here. And here. And here.', 'It was here yesterday!', 'Label it or lose it!', 'You break it, you fix it!', 'Heavy cases at the bottom!', 'That one is only half broken!',
+      'We close at four!', 'Bring back my ratchet straps!', 'Who mixed up the adapters?', 'The van is full. Push harder!', "No, you can't have a spare one!", 'Scan it before you fly it!'],
+    host: ['Ten! Nine! Eight... lights!', 'Is it midnight yet?', 'More confetti!',
+      'Who hid the champagne?', 'My watch says midnight. Again!', 'New year, same cables!', 'Everybody say cheese!', 'Same time next year?', 'Wait, which year is it?', 'The countdown is stuck on three!',
+      'Resolution: more sleep!', 'One more toast!', "Don't light that in here!", "Louder! They can't hear us in Brno!", 'Kiss the person next to the truss!', 'Who starts the fireworks?'],
+  };
+  // Hlášky se berou jako z balíčku karet: žádná se nevrátí, dokud nezazní všechny. Balíček přežije i nový pokus.
+  const decks = {};
+  const nextLine = k => {
+    const d = decks[k] ||= { left: [], last: '' };
+    if (!d.left.length) { d.left = [...SAYS[k]]; for (let i = d.left.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [d.left[i], d.left[j]] = [d.left[j], d.left[i]]; } if (d.left.at(-1) === d.last) d.left.reverse(); }
+    return d.last = d.left.pop();
   };
   // Showtime: tolik sestřelů bez ztráty žárovky ho spustí, tolik vteřin trvá a body jsou dvojnásobné
   const ROW = 15, SHOW = 8;
@@ -906,7 +935,7 @@ window.LB = (() => {
       bug: { x: 180, y: BUG_Y, lives: run.lives ?? 5, inv: 0, slow: 0, flip: 0 }, shots: [], enemies: [], bubbles: [], pickups: [], puddles: [], fog: [], fx: [],
       coffee: 0, coffeeAt: Infinity, cool: 0, id: run.id || newId(), saved: run.saved || '', score: run.score || 0, speed: row.speed * (1 + .15 * (run.loop || 0)), release: row.release, max: row.max,
       boss: { kind: own.boss, x: 180, y: STAGES[1].y, hp: row.hp, max: row.hp, hit: 0, open: 2 }, specials: own.kinds.slice(5),
-      rel: .6, say: 3, sayNo: Math.floor(rng() * 3), plate: null, plateAt: 8 + rng() * 40, bulbStage: rng() < .5 ? 2 : 3, bulbAt: 3 + rng() * 5, events: [],
+      rel: .6, say: 3, plate: null, plateAt: 8 + rng() * 40, bulbStage: rng() < .5 ? 2 : 3, bulbAt: 3 + rng() * 5, events: [],
       bag, crate: null, crateAt: 10 + rng() * 25, perk: { splitter: 0, laser: 0, stagehand: 0, soundcheck: 0, laptop: 0 }, vest: !!run.vest, mates: [], note: null, combo: 0, show: 0, load: null,
     };
   }
@@ -1037,7 +1066,7 @@ window.LB = (() => {
     // boss
     B.x = 180 + sin(s.t * .75 * s.speed) * 108; B.y += (STAGES[s.stage].y - B.y) * min(1, dt * 4); B.hit = max(0, B.hit - dt); B.open = min(2, B.open + 6 * dt); // boss snese nejvýš šest zásahů za vteřinu, ať ho žádná kombinace nesmaže
     if ((s.rel -= dt) <= 0) { if (s.enemies.length < s.max) { release(s); s.rel = releaseGap(s); } else s.rel = .1; }
-    if ((s.say -= dt) <= 0 && s.bubbles.length < 2) { s.say = s.stage === 3 ? 4 : 6; const t = SAYS[B.kind]; s.events.push('say'); s.bubbles.push({ text: t[s.sayNo++ % t.length], x: clamp(B.x + (B.x < 180 ? 82 : -82), 72, 288), y: B.y + 70, vx: 0, vy: 0, grow: .5, hp: 10 }); }
+    if ((s.say -= dt) <= 0 && s.bubbles.length < 2) { s.say = s.stage === 3 ? 4 : 6; s.events.push('say'); s.bubbles.push({ text: nextLine(B.kind), x: clamp(B.x + (B.x < 180 ? 82 : -82), 72, 288), y: B.y + 70, vx: 0, vy: 0, grow: .5, hp: 10 }); }
     // invadeři
     const slow = s.perk.soundcheck > 0 ? dt / 2 : dt; for (const e of [...s.enemies]) moveEnemy(s, e, slow);
     for (const q of s.shots) {
@@ -1635,7 +1664,7 @@ window.LB = (() => {
   ui.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'name') { e.target.blur(); if (app.screen !== 'start') save(); } });
   app.name = String(load('-name', '')); app.coat = +load('-color', 0) || 0; setCoat(app.coat);
   app.duel = duelFrom(location.search); show(app.duel ? 'duel' : 'start'); shownAt = -1; tally.open();
-  const LBx = { W, H, BUG_Y, PERKS, KINDS, COMMON, LEVELS, SAYS, COATS, makeRoute, firstRoute, newGame, nextRun, step, toField, drag, touch, app, sound, show, press, begin, golden, setHidden, pause, interrupted, tick, render, cleanName, soundWanted, board, boardView, renderBoard, saveScore, tally, duelFrom, duelLink, drawCard, get card() { return card; } };
+  const LBx = { W, H, BUG_Y, PERKS, KINDS, COMMON, LEVELS, SAYS, nextLine, COATS, makeRoute, firstRoute, newGame, nextRun, step, toField, drag, touch, app, sound, show, press, begin, golden, setHidden, pause, interrupted, tick, render, cleanName, soundWanted, board, boardView, renderBoard, saveScore, tally, duelFrom, duelLink, drawCard, get card() { return card; } };
   if (!/[?&]test/.test(location.search)) { let last = performance.now(), pace = .016; requestAnimationFrame(function loop(n) { if (app.screen === 'play' && !app.hold && !app.paused && n - last < 400) { pace += ((n - last) / 1000 - pace) * .02; if (pace > .045) app.bright = true; } // když telefon nestíhá, světla se vypnou
     const dt = min(.05, max(0, (n - last) / 1000)); last = n; tick(dt); render(); requestAnimationFrame(loop); }); }
   return LBx;
