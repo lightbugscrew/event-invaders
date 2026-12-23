@@ -243,7 +243,7 @@ li.me{background:#FFD27A;color:#17171A;font-weight:700;margin-top:2px}
     const lives = o.lives ?? 5;
     c.save(); c.rotate(PI); // zadečkem nahoru
     const g = c.createLinearGradient(0, 95, 0, 215);
-    g.addColorStop(0, 'rgba(255,226,150,.85)'); g.addColorStop(1, 'rgba(255,210,122,0)');
+    g.addColorStop(0, `rgba(255,226,150,${.85 * (o.beam ?? 1)})`); g.addColorStop(1, 'rgba(255,210,122,0)');
     path(c, 'M-24 96 L-58 215 H58 L24 96 Z', g);
     for (const s of [-1, 1]) for (let i = 0; i < 9; i++) {
       const a = (24 + i * 6.6 + sin(t * 22) * 5) * PI / 180, l = i % 2 ? 104 : 114;
@@ -891,17 +891,17 @@ window.LB = (() => {
   const COMMON = ['tape', 'cable', 'leatherman', 'glove', 'helmet'];
   // Rychlost, životy bosse, vypouštění a počet platí pro POŘADÍ akce (první řádek = první akce), zbytek pro prostředí.
   const LEVELS = [
-    { name: 'The Club', speed: 1, boss: 'musician', bossName: 'The Musician', hp: 22, release: 1.2, max: 6, kinds: [...COMMON, 'ledpar', 'speaker'], floor: 'club', color: '#C22428', dusk: .5 },
-    { name: 'The Wedding', speed: 1.04, boss: 'producer', bossName: 'The Producer', hp: 22, release: 1.16, max: 6, kinds: [...COMMON, 'mic', 'mirrorball'], floor: 'wedding', color: '#3B7F38', dusk: 0.66 },
-    { name: 'The Corporate Party', speed: 1.08, boss: 'waiter', bossName: 'The Waiter', hp: 22, release: 1.12, max: 7, kinds: [...COMMON, 'baguette', 'case'], floor: 'party', color: '#3563A6', dusk: 0.6 },
-    { name: 'The Theatre', speed: 1.12, boss: 'soundtech', bossName: 'The Sound Engineer', hp: 21, release: 1.08, max: 7, kinds: [...COMMON, 'fogmachine', 'dmx'], floor: 'theatre', color: '#8A5A2E', dusk: 0.54 },
-    { name: 'The Festival', speed: 1.16, boss: 'security', bossName: 'Security', hp: 21, release: 1.04, max: 7, kinds: [...COMMON, 'beer', 'boot'], floor: 'festival', color: '#6B4B31', dusk: 0.56 },
-    { name: 'The Hotel Lobby', speed: 1.2, boss: 'manager', bossName: 'The Hotel Manager', hp: 20, release: 1, max: 8, kinds: [...COMMON, 'pen', 'cart'], floor: 'lobby', color: '#86662A', dusk: 0.64 },
-    { name: 'The Arena', speed: 1.24, boss: 'tourmanager', bossName: 'The Tour Manager', hp: 20, release: 0.96, max: 8, kinds: [...COMMON, 'movinghead', 'truss'], floor: 'arena', color: '#565D68', dusk: 0.54 },
-    { name: 'The Stadium', speed: 1.28, boss: 'groundskeeper', bossName: 'The Groundskeeper', hp: 21, release: 0.92, max: 8, kinds: [...COMMON, 'football', 'vuvuzela'], floor: 'stadium', color: '#2F7A3A', dusk: 0.62 },
-    { name: 'The Fashion Show', speed: 1.32, boss: 'designer', bossName: 'The Designer', hp: 22, release: 0.88, max: 9, kinds: [...COMMON, 'heel', 'camera'], floor: 'fashion', color: '#8E3F81', dusk: 0.56 },
-    { name: 'The New Year\'s Eve Party', speed: 1.36, boss: 'host', bossName: 'The Host', hp: 24, release: 0.84, max: 9, kinds: [...COMMON, 'bottle', 'firecracker'], floor: 'newyear', color: '#1F7573', dusk: 0.56 },
-    { name: 'The Warehouse', speed: 1.36, boss: 'stockman', bossName: 'The Warehouseman', hp: 24, release: 0.84, max: 9, kinds: [...COMMON, 'pallet', 'wrap', 'palletjack'], floor: 'warehouse', color: '#B5561C', dusk: 0.6 },
+    { name: 'The Club', speed: 1, boss: 'musician', bossName: 'The Musician', hp: 17, release: 1.2, max: 5, kinds: [...COMMON, 'ledpar', 'speaker'], floor: 'club', color: '#C22428', dusk: .5 },
+    { name: 'The Wedding', speed: 1.04, boss: 'producer', bossName: 'The Producer', hp: 17, release: 1.16, max: 5, kinds: [...COMMON, 'mic', 'mirrorball'], floor: 'wedding', color: '#3B7F38', dusk: 0.66 },
+    { name: 'The Corporate Party', speed: 1.08, boss: 'waiter', bossName: 'The Waiter', hp: 17, release: 1.12, max: 5, kinds: [...COMMON, 'baguette', 'case'], floor: 'party', color: '#3563A6', dusk: 0.6 },
+    { name: 'The Theatre', speed: 1.12, boss: 'soundtech', bossName: 'The Sound Engineer', hp: 16, release: 1.08, max: 5, kinds: [...COMMON, 'fogmachine', 'dmx'], floor: 'theatre', color: '#8A5A2E', dusk: 0.54 },
+    { name: 'The Festival', speed: 1.16, boss: 'security', bossName: 'Security', hp: 16, release: 1.04, max: 5, kinds: [...COMMON, 'beer', 'boot'], floor: 'festival', color: '#6B4B31', dusk: 0.56 },
+    { name: 'The Hotel Lobby', speed: 1.2, boss: 'manager', bossName: 'The Hotel Manager', hp: 16, release: 1, max: 6, kinds: [...COMMON, 'pen', 'cart'], floor: 'lobby', color: '#86662A', dusk: 0.64 },
+    { name: 'The Arena', speed: 1.24, boss: 'tourmanager', bossName: 'The Tour Manager', hp: 16, release: 0.96, max: 6, kinds: [...COMMON, 'movinghead', 'truss'], floor: 'arena', color: '#565D68', dusk: 0.54 },
+    { name: 'The Stadium', speed: 1.28, boss: 'groundskeeper', bossName: 'The Groundskeeper', hp: 16, release: 0.92, max: 6, kinds: [...COMMON, 'football', 'vuvuzela'], floor: 'stadium', color: '#2F7A3A', dusk: 0.62 },
+    { name: 'The Fashion Show', speed: 1.32, boss: 'designer', bossName: 'The Designer', hp: 17, release: 0.88, max: 7, kinds: [...COMMON, 'heel', 'camera'], floor: 'fashion', color: '#8E3F81', dusk: 0.56 },
+    { name: 'The New Year\'s Eve Party', speed: 1.36, boss: 'host', bossName: 'The Host', hp: 18, release: 0.84, max: 7, kinds: [...COMMON, 'bottle', 'firecracker'], floor: 'newyear', color: '#1F7573', dusk: 0.56 },
+    { name: 'The Warehouse', speed: 1.36, boss: 'stockman', bossName: 'The Warehouseman', hp: 18, release: 0.84, max: 7, kinds: [...COMMON, 'pallet', 'wrap', 'palletjack'], floor: 'warehouse', color: '#B5561C', dusk: 0.6 },
   ];
   const ITEM = { pallet: 'Pallet', wrap: 'Stretch wrap', palletjack: 'Pallet jack', ledpar: 'LED PAR', speaker: 'Speaker', mic: 'Microphone', mirrorball: 'Mirror ball', baguette: 'Baguette', case: 'Flight case',
     fogmachine: 'Fog machine', dmx: 'DMX desk', beer: 'Beer cup', boot: 'Muddy boot', pen: 'Hotel pen', cart: 'Luggage cart', movinghead: 'Moving head', truss: 'Truss', football: 'Football', vuvuzela: 'Vuvuzela', heel: 'High heel', camera: 'Camera', bottle: 'Bottle', firecracker: 'Firecracker' };
@@ -957,8 +957,8 @@ window.LB = (() => {
   const LOAD = ['case', 'speaker', 'movinghead', 'cable', 'case', 'ledpar', 'mirrorball'];
   const COATS = [['Black', '#17171A'], ['Blue', '#2F4678'], ['Purple', '#573F80'], ['Green', '#2C5D4B'], ['Red', '#B3262B'], ['Orange', '#EE7B22'], ['Yellow', '#F7C531'], ['Lime', '#8CC63E'], ['Turquoise', '#1FA7A0'], ['Sky', '#6CB8EC'], ['Pink', '#F27FB2'], ['White', '#F4F4F6']]; // barvy světlušky
   // úrovně: délka, násobek vypouštění, kolik speciálních druhů, výška bosse
-  const ROUND = 48; // kolo 1 a 2: 45 s hry a 3 s odpočtu
-  const TIRED = 45; // po téhle době s bossem mu každý zásah sebere dvojnásob, ať se kolo netáhne
+  const ROUND = 33; // kolo 1 a 2: 30 s hry a 3 s odpočtu
+  const TIRED = 30; // po téhle době s bossem mu každý zásah sebere dvojnásob, ať se kolo netáhne
   const STAGES = [null, { len: ROUND, rel: 1.75, sp: 0, y: 58 }, { len: ROUND, rel: 1.4, sp: 1, y: 58 }, { len: Infinity, rel: .85, sp: 9, y: 146 }];
 
   // ---------- pravidla ----------
@@ -978,8 +978,8 @@ window.LB = (() => {
       bug: { x: 180, y: BUG_Y, lives: run.lives ?? 5, inv: 0, slow: 0, flip: 0 }, shots: [], enemies: [], bubbles: [], pickups: [], puddles: [], fog: [], fx: [],
       coffee: 0, coffeeAt: Infinity, cool: 0, id: run.id || newId(), saved: run.saved || '', score: run.score || 0, speed: row.speed * (1 + .15 * (run.loop || 0)), release: row.release, max: row.max,
       boss: { kind: own.boss, x: 180, y: STAGES[1].y, hp: row.hp, max: row.hp, hit: 0, open: 2 }, specials: own.kinds.slice(5),
-      rel: .6, say: 3, plate: null, plateAt: 8 + rng() * 30, bulbStage: rng() < .5 ? 2 : 3, bulbAt: 3 + rng() * 5, events: [],
-      bag, crate: null, crateAt: 10 + rng() * 20, perk: { splitter: 0, laser: 0, stagehand: 0, soundcheck: 0, laptop: 0 }, vest: !!run.vest, mates: [], note: null, combo: 0, show: 0, load: null,
+      rel: .6, say: 3, plate: null, plateAt: 6 + rng() * 19, bulbStage: rng() < .5 ? 2 : 3, bulbAt: 3 + rng() * 5, events: [],
+      bag, crate: null, crateAt: 7 + rng() * 14, perk: { splitter: 0, laser: 0, stagehand: 0, soundcheck: 0, laptop: 0 }, vest: !!run.vest, mates: [], note: null, combo: 0, show: 0, load: null,
     };
   }
   const nextRun = s => {
@@ -995,7 +995,8 @@ window.LB = (() => {
     if (s.bug.lives <= 0) { s.phase = 'lose'; s.events.push('lose'); }
   }
   // hliník se nedá zničit a zasahuje jako točící se úsečka
-  const near = (e, x, y) => { if (e.kind !== 'truss') return hypot(e.x - x, e.y - y); const a = e.t * .7, c = cos(a), n = sin(a), k = clamp((x - e.x) * c + (y - e.y) * n, -34, 34); return hypot(e.x + c * k - x, e.y + n * k - y); };
+  const FOE = .8, BIG = .72; // velikost invaderů (kresba i zásah) a bosse; zmenšeno kvůli malým displejům
+  const near = (e, x, y) => { if (e.kind !== 'truss') return hypot(e.x - x, e.y - y); const a = e.t * .7, c = cos(a), n = sin(a), k = clamp((x - e.x) * c + (y - e.y) * n, -34 * FOE, 34 * FOE); return hypot(e.x + c * k - x, e.y + n * k - y); };
   // body za sestřel; série bez zásahu spustí Showtime
   function scored(s, e) {
     const n = KINDS[e.kind].score * (s.show > 0 ? 2 : 1); if (!n) return; s.score += n; pop(s, e.x, e.y, '+' + n);
@@ -1026,7 +1027,7 @@ window.LB = (() => {
     if (e.kind === 'baguette') { spawn(s, 'halfbaguette', e.x - 12, e.y, -.7); spawn(s, 'halfbaguette', e.x + 12, e.y, .7); }
   }
   function moveEnemy(s, e, dt) {
-    const K = KINDS[e.kind], v = K.speed * s.speed, r = K.r, dx = s.bug.x - e.x, dy = s.bug.y - e.y, d = hypot(dx, dy) || 1;
+    const K = KINDS[e.kind], v = K.speed * s.speed, r = K.r * FOE, dx = s.bug.x - e.x, dy = s.bug.y - e.y, d = hypot(dx, dy) || 1;
     e.t += dt; e.hit = max(0, (e.hit || 0) - dt);
     if (e.kind === 'cable') e.x += 25 * 5 * cos(e.t * 5) * dt;
     if (e.kind === 'glove') {
@@ -1087,7 +1088,7 @@ window.LB = (() => {
     dt = clamp(dt, 0, .05); s.show = max(0, s.show - dt); s.t += dt; s.stageT += dt; s.scroll += 190 * s.speed * dt; s.banner = max(0, s.banner - dt);
     const b = s.bug, B = s.boss, z = s.size;
     // úrovně
-    if (s.stageT >= STAGES[s.stage].len) { s.stage++; s.stageT = 0; s.banner = 1.2; s.plateAt = 8 + s.rng() * 30; s.crateAt = s.stage === 3 ? 12 + s.rng() * 8 : 10 + s.rng() * 20; s.events.push('stage'); s.coffeeAt = s.stage === 3 ? 15 : 0; }
+    if (s.stageT >= STAGES[s.stage].len) { s.stage++; s.stageT = 0; s.banner = 1.2; s.plateAt = 6 + s.rng() * 19; s.crateAt = s.stage === 3 ? 7 + s.rng() * 6 : 7 + s.rng() * 14; s.events.push('stage'); s.coffeeAt = s.stage === 3 ? 10 : 0; }
     if (s.stageT >= s.coffeeAt) { s.coffeeAt = Infinity; s.pickups.push({ kind: 'coffee', x: 60 + s.rng() * 240, y: -20 }); } // s bossem až po chvíli, ne hned na uvítanou
     // světluška: gafa zpomalí, reproduktor odtlačuje
     b.inv = max(0, b.inv - dt); b.slow = max(0, b.slow - dt); s.coffee = max(0, s.coffee - dt); for (const k in s.perk) s.perk[k] = max(0, s.perk[k] - dt); if (s.note && (s.note.t -= dt) <= 0) s.note = null;
@@ -1113,7 +1114,7 @@ window.LB = (() => {
     // invadeři
     const slow = s.perk.soundcheck > 0 ? dt / 2 : dt; for (const e of [...s.enemies]) moveEnemy(s, e, slow);
     for (const q of s.shots) {
-      for (const e of [...s.enemies]) if (!q.gone && !e.gone && (e.kind === 'truss' ? near(e, q.x, q.y) < 10 + q.w / 2 : abs(e.x - q.x) < KINDS[e.kind].r * z + q.w / 2 && abs(e.y - q.y) < KINDS[e.kind].r * z + 10) && take(q, e)) hitEnemy(s, e);
+      for (const e of [...s.enemies]) if (!q.gone && !e.gone && (e.kind === 'truss' ? near(e, q.x, q.y) < 8 + q.w / 2 : abs(e.x - q.x) < KINDS[e.kind].r * FOE * z + q.w / 2 && abs(e.y - q.y) < KINDS[e.kind].r * FOE * z + 10) && take(q, e)) hitEnemy(s, e);
       if (q.gone) continue;
       const u = s.bubbles.find(u => !u.gone && u.grow <= 0 && abs(u.x - q.x) < 58 + q.w / 2 && abs(u.y - q.y) < 26);
       if (u && take(q, u)) { // desátý zásah hlášku rozstřelí a vyletí z ní dva běžní invadeři
@@ -1127,13 +1128,13 @@ window.LB = (() => {
         if (q.gone) continue;
       }
       if (s.plate && abs(s.plate.x - q.x) < 22 && abs(s.plate.y - q.y) < 18) { const n = [50, 100, 150, 300][Math.floor(s.rng() * 4)]; s.score += n; s.events.push('plate'); pop(s, s.plate.x, s.plate.y, '+' + n, '#7FE9FF'); s.plate = null; if (!q.laser) { q.gone = true; continue; } }
-      if (abs(B.x - q.x) < 34 + q.w / 2 && q.y < B.y + 48 && q.y > B.y - 60) {
+      if (abs(B.x - q.x) < 30 + q.w / 2 && q.y < B.y + 42 && q.y > B.y - 52) {
         q.gone = true; if (s.stage < 3) continue;
         if (B.open >= 1) { B.open--; B.hp -= s.stageT > TIRED ? 2 : 1; } B.hit = .12; s.events.push('hit');
         if (B.hp <= 0) { s.bonus = speedBonus(s); s.score += 200 + s.bonus; s.phase = 'win'; s.enemies = []; s.bubbles = []; s.shots = []; s.events.push('win'); return; }
       }
     }
-    for (const e of s.enemies) if (!e.gone && near(e, b.x, b.y) < (e.kind === 'truss' ? 7 : KINDS[e.kind].r * z) + 20 * z) {
+    for (const e of s.enemies) if (!e.gone && near(e, b.x, b.y) < (e.kind === 'truss' ? 6 : KINDS[e.kind].r * FOE * z) + 20 * z) {
       e.gone = true; if (e.kind === 'tape') { stick(s, 1.5); b.taped = 1.5; s.events.push('stick'); } else if (e.kind === 'wrap') { stick(s, 2); s.events.push('stick'); pop(s, b.x, b.y - 40, 'Wrapped!'); } else if (e.kind === 'dmx') { b.flip = 2; b.flipX = b.x; s.events.push('stick'); pop(s, b.x, b.y - 40, 'Left is right!'); } else hurt(s);
     }
     b.taped = max(0, (b.taped || 0) - dt);
@@ -1586,8 +1587,9 @@ window.LB = (() => {
   function shade(g, s, dusk, k) {
     const m = lamp.getContext('2d'), b = s.bug, t = s.t, c = k => Math.round(255 * dusk * k); m.setTransform(.25, 0, 0, .25, 0, 0); m.globalCompositeOperation = 'source-over'; m.globalAlpha = 1; m.fillStyle = `rgb(${c(.86)},${c(.82)},${c(1.08)})`; m.fillRect(0, 0, W, H); m.globalCompositeOperation = 'lighter';
     const spot = (x, y, r, c, a) => { const q = m.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, c); q.addColorStop(1, 'rgba(0,0,0,0)'); m.globalAlpha = a; m.fillStyle = q; m.fillRect(x - r, y - r, r * 2, r * 2); };
-    const cone = (x, y, k) => { const q = m.createLinearGradient(0, y, 0, 0); q.addColorStop(0, '#FFE9C0'); q.addColorStop(1, '#8A7A5C'); m.fillStyle = q; for (const [w, a] of [[215, .1], [180, .12], [145, .14], [105, .16], [65, .16]]) { m.globalAlpha = a * k; m.beginPath(); m.moveTo(x - 10, y); m.lineTo(x - w * k, 0); m.lineTo(x + w * k, 0); m.lineTo(x + 10, y); m.fill(); } };
-    if (b.lives > 0) { cone(b.x, b.y - 32, 1); spot(b.x, b.y, 105, '#FFF0D8', .5); for (const o of s.mates) cone(o.x, o.y - 20, .5); }
+    const cone = (x, y, k) => { const q = m.createLinearGradient(0, y, 0, 0); q.addColorStop(0, '#FFEFD8'); q.addColorStop(.5, '#A89B84'); q.addColorStop(1, '#2A2721'); m.fillStyle = q; for (let i = 0; i < 12; i++) { const w = 200 - i * 14; m.globalAlpha = .045 * k; // hodně tenkých vrstev = měkký okraj
+      m.beginPath(); m.moveTo(x - 10, y); m.lineTo(x - w * k, 0); m.lineTo(x + w * k, 0); m.lineTo(x + 10, y); m.fill(); } };
+    if (b.lives > 0) { cone(b.x, b.y - 32, 1); spot(b.x, b.y, 95, '#FFF0D8', .3); for (const o of s.mates) cone(o.x, o.y - 20, .5); }
     [['#FF4A6E', 0], ['#3E7BFF', 2.1], ['#FFB23E', 4.2]].forEach(([c, p]) => spot(180 + sin(t * .55 + p) * 150, 300 + cos(t * .4 + p * 1.7) * 210, 115, c, .4));
     for (const e of s.enemies) spot(e.x, e.y, 46, '#E8FAFF', .4);
     if (!s.load) spot(s.boss.x, s.boss.y, 105, '#FFE0F0', .4);
@@ -1606,9 +1608,9 @@ window.LB = (() => {
   }
   const glow = (g, kind, boss, t, k) => { g.save(); g.globalAlpha *= k; if (kind === 'truss') g.rotate(t * .7); g.drawImage(aura(kind, boss), -120, -120, 240, 240); g.restore(); };
   function rays(g, s, dark) { // viditelný paprsek s prachem
-    const b = s.bug, y = b.y - 34; g.save(); g.globalCompositeOperation = 'lighter'; const q = g.createLinearGradient(0, y, 0, 40); q.addColorStop(0, 'rgba(255,214,130,.13)'); q.addColorStop(1, 'rgba(255,200,120,0)'); g.fillStyle = q; g.globalAlpha = dark;
-    for (const w of [170, 105, 55]) { g.beginPath(); g.moveTo(b.x - 9, y); g.lineTo(b.x - w, 40); g.lineTo(b.x + w, 40); g.lineTo(b.x + 9, y); g.fill(); }
-    for (let i = 0; i < 16; i++) { const k = (i * .137 + s.t * (.05 + i % 4 * .015)) % 1, x = b.x + sin(i * 2.4 + s.t * .6) * 130 * k; g.globalAlpha = .55 * sin(k * PI) * dark; ART.dot(g, x, y - k * (y - 60), 1.3, '#FFE9B0'); } g.restore();
+    const b = s.bug, y = b.y - 34; g.save(); g.globalCompositeOperation = 'lighter'; const q = g.createLinearGradient(0, y, 0, 40); q.addColorStop(0, 'rgba(255,222,160,.035)'); q.addColorStop(1, 'rgba(255,200,120,0)'); g.fillStyle = q; g.globalAlpha = dark;
+    for (const w of [150, 125, 100, 75, 50]) { g.beginPath(); g.moveTo(b.x - 9, y); g.lineTo(b.x - w, 40); g.lineTo(b.x + w, 40); g.lineTo(b.x + 9, y); g.fill(); }
+    for (let i = 0; i < 16; i++) { const k = (i * .137 + s.t * (.05 + i % 4 * .015)) % 1, x = b.x + sin(i * 2.4 + s.t * .6) * 130 * k; g.globalAlpha = .35 * sin(k * PI) * dark; ART.dot(g, x, y - k * (y - 60), 1.3, '#FFE9B0'); } g.restore();
   }
   function draw(g, s, bug = true) {
     const L = LEVELS[s.level], z = s.size, t = s.t; ART.floor(g, L.floor, s.scroll); const lit = gloom(s); if (lit) shade(g, s, L.dusk, lit);
@@ -1625,10 +1627,10 @@ window.LB = (() => {
     if (s.crate) { const c = s.crate; put(g, c.x, c.y, .85 * (c.hit > 0 ? 1.12 : 1), () => drawItem(g, 'crate', t)); tag(g, 'Shoot!', c.x, c.y + 42, '#7FE9FF'); }
     if (lit && s.bug.lives > 0) rays(g, s, lit);
     for (const q of s.bubbles) ART.bubble(g, q.text, q.x, q.y, s.boss.x, s.boss.y, q.grow > 0 ? max(.05, 1 - q.grow / .5) : 1 + (10 - q.hp) * .02 + (q.hit > 0 ? .06 : 0));
-    for (const e of s.enemies) put(g, e.x, e.y, .72 * z * (e.hit > 0 ? 1.18 : 1), () => { if (e.kind === 'heel') { if (e.vx < 0) g.scale(-1, 1); g.rotate(Math.atan2(e.vy, abs(e.vx)) - .55); } if (lit) glow(g, e.kind, false, e.t, lit); ART.INV[e.kind](g, e.t); });
+    for (const e of s.enemies) put(g, e.x, e.y, .72 * FOE * z * (e.hit > 0 ? 1.18 : 1), () => { if (e.kind === 'heel') { if (e.vx < 0) g.scale(-1, 1); g.rotate(Math.atan2(e.vy, abs(e.vx)) - .55); } if (lit) glow(g, e.kind, false, e.t, lit); ART.INV[e.kind](g, e.t); });
     for (const e of s.enemies) if (e.aim) { const { x, y, t: left } = e.aim, w = 35 + left * 12; g.lineWidth = 3; g.strokeStyle = '#fff'; g.beginPath(); for (const i of [-1, 1]) for (const j of [-1, 1]) { g.moveTo(x + i * w, y + j * (w - 14)); g.lineTo(x + i * w, y + j * w); g.lineTo(x + i * (w - 14), y + j * w); } g.stroke(); }
     if (s.plate) { put(g, s.plate.x, s.plate.y, .7, () => ART.INV.plate(g, t)); tag(g, 'Shoot!', s.plate.x, s.plate.y + 28, '#7FE9FF'); }
-    if (!s.load) put(g, s.boss.x + (s.boss.hit > 0 ? sin(t * 90) * 3 : 0), s.boss.y, .85, () => { if (lit) glow(g, s.boss.kind, true, 0, lit); ART.BOSS[s.boss.kind](g, t); });
+    if (!s.load) put(g, s.boss.x + (s.boss.hit > 0 ? sin(t * 90) * 3 : 0), s.boss.y, BIG, () => { if (lit) glow(g, s.boss.kind, true, 0, lit); ART.BOSS[s.boss.kind](g, t); });
     for (const q of s.shots) put(g, q.x, q.y, 1, () => {
       if (q.a) g.rotate(q.a);
       if (q.laser) { g.globalAlpha = q.color ? .85 : .5; ART.box(g, -q.w / 2, -46, q.w, 92, 4, q.color || '#5CFFB0'); g.globalAlpha = 1; ART.box(g, -q.w * (q.color ? .14 : .25), -46, q.w * (q.color ? .28 : .5), 92, 1, '#F2FFF8'); }
@@ -1636,7 +1638,7 @@ window.LB = (() => {
     });
     if (bug) for (const m of s.mates) put(g, m.x, m.y, .23 * z, () => ART.firefly(g, t + m.side * .3, { lives: 5 }));
     if (bug && s.vest) { g.lineWidth = 7; g.strokeStyle = '#17171A'; g.beginPath(); g.arc(s.bug.x, s.bug.y, 46 * z, 0, PI * 2); g.stroke(); g.lineWidth = 4; g.strokeStyle = '#D9F23A'; g.stroke(); }
-    if (bug) { g.save(); if (s.bug.inv > 0 && sin(s.t * 26) > 0) g.globalAlpha = .45; put(g, s.bug.x, s.bug.y, .36 * z, () => ART.firefly(g, t, { lives: s.bug.lives })); g.restore(); if (s.bug.taped > 0) put(g, s.bug.x, s.bug.y + 4, .5 * z, () => ART.INV.tape(g, t)); }
+    if (bug) { g.save(); if (s.bug.inv > 0 && sin(s.t * 26) > 0) g.globalAlpha = .45; put(g, s.bug.x, s.bug.y, .36 * z, () => ART.firefly(g, t, { lives: s.bug.lives, beam: 1 - .6 * lit })); g.restore(); if (s.bug.taped > 0) put(g, s.bug.x, s.bug.y + 4, .5 * z, () => ART.INV.tape(g, t)); }
     for (const p of s.fog) { const a = min(1, p.t, (3 - p.t) * 3) * .8, r = p.r * (1.25 - p.t * .08), h = g.createRadialGradient(p.x, p.y, r * .2, p.x, p.y, r); h.addColorStop(0, `rgba(245,245,250,${a})`); h.addColorStop(1, 'rgba(245,245,250,0)'); g.fillStyle = h; g.fillRect(p.x - r, p.y - r, r * 2, r * 2); }
     for (const f of s.fx) if (f.boom) for (let i = 0; i < 26; i++) { const a = i * 2.4, r = (30 + i % 5 * 16) * Math.sqrt(f.t / .8); g.globalAlpha = 1 - f.t / .8; put(g, f.x + cos(a) * r, f.y + sin(a) * r + f.t * f.t * 40, 1, () => { g.rotate(i + f.t * 9); ART.box(g, -4, -2.5, 8, 5, 1, ['#FFD27A', '#F2A0B8', '#7FD0FF', '#7FE0A8', '#F0384A'][i % 5]); }); g.globalAlpha = 1; }
     for (const f of s.fx) if (!f.boom) { g.globalAlpha = 1 - f.t / .8; tag(g, f.txt, f.x, f.y - f.t * 34, f.color); g.globalAlpha = 1; }
