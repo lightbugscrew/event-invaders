@@ -979,7 +979,7 @@ window.LB = (() => {
     mic: { hp: 1, score: 30, speed: 70, r: 22 }, ledpar: { hp: 1, score: 30, speed: 120, r: 16 }, speaker: { hp: 2, score: 40, speed: 80, r: 18 },
     mirrorball: { hp: 2, score: 40, speed: 100, r: 18 }, case: { hp: 4, score: 50, speed: 55, r: 24 }, movinghead: { hp: 2, score: 50, speed: 90, r: 17 },
     fogmachine: { hp: 1, score: 30, speed: 80, r: 18 }, dmx: { hp: 1, score: 40, speed: 85, r: 20 }, beer: { hp: 1, score: 30, speed: 100, r: 16 }, boot: { hp: 3, score: 40, speed: 60, r: 20 },
-    pen: { hp: 1, score: 30, speed: 110, r: 16 }, cart: { hp: 4, score: 50, speed: 55, r: 24 }, suitcase: { hp: 1, score: 10, speed: 120, r: 13 }, truss: { hp: Infinity, score: 0, speed: 115, r: 34 },
+    pen: { hp: 1, score: 30, speed: 110, r: 16 }, cart: { hp: 4, score: 50, speed: 55, r: 24 }, suitcase: { hp: 1, score: 10, speed: 120, r: 13 }, truss: { hp: 4, score: 60, speed: 115, r: 34 },
     football: { hp: 1, score: 30, speed: 190, r: 14 }, vuvuzela: { hp: 2, score: 40, speed: 85, r: 18 }, heel: { hp: 1, score: 30, speed: 170, r: 14 }, camera: { hp: 1, score: 40, speed: 90, r: 17 },
     bottle: { hp: 2, score: 40, speed: 90, r: 17 }, cork: { hp: 1, score: 10, speed: 150, r: 9 }, firecracker: { hp: 1, score: 30, speed: 95, r: 16 },
     pallet: { hp: 3, score: 40, speed: 60, r: 23 }, parcel: { hp: 1, score: 10, speed: 115, r: 13 }, wrap: { hp: 1, score: 30, speed: 95, r: 16 }, palletjack: { hp: 2, score: 40, speed: 120, r: 21 },
@@ -1091,7 +1091,7 @@ window.LB = (() => {
     s.bug.lives--; s.combo = 0; s.bug.inv = 1.5; s.events.push('hurt');
     if (s.bug.lives <= 0) { s.phase = 'lose'; s.events.push('lose'); }
   }
-  // hliník se nedá zničit a zasahuje jako točící se úsečka
+  // truss zasahuje jako točící se úsečka
   const TALKS = .8; // velikost bublin s hláškami
   const FOE = .8, BIG = .72; // velikost invaderů (kresba i zásah) a bosse; zmenšeno kvůli malým displejům
   const near = (e, x, y) => { if (e.kind !== 'truss') return hypot(e.x - x, e.y - y); const a = e.t * .7, c = cos(a), n = sin(a), k = clamp((x - e.x) * c + (y - e.y) * n, -34 * FOE, 34 * FOE); return hypot(e.x + c * k - x, e.y + n * k - y); };
@@ -1108,7 +1108,6 @@ window.LB = (() => {
   }
   const stick = (s, t) => { s.bug.slow = max(s.bug.slow, t); };
   function hitEnemy(s, e) {
-    if (e.kind === 'truss') { s.events.push('hit'); return; }
     const K = KINDS[e.kind], v = K.speed * s.speed; e.hp--; e.hit = .12;
     if (e.hp > 0) {
       s.events.push('hit');
