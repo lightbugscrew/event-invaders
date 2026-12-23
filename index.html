@@ -126,6 +126,7 @@ li.me{background:#FFD27A;color:#17171A;font-weight:700;margin-top:2px}
 #ui .shr .fol{margin:0;padding:6px 14px;text-align:center;line-height:1.3}
 #ui .card{position:absolute;inset:0;z-index:5;background:#17171A;display:flex;flex-direction:column;align-items:center;gap:12px;padding:16px 28px 20px;pointer-events:auto}
 #ui .card img{flex:1;min-height:0;max-width:100%;object-fit:contain;border-radius:12px;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+#ui .out{text-align:center;margin:0 0 -10px}#ui .out .fol{display:inline-block;margin:0;padding:8px 14px 6px;line-height:1.2}
 #ui .card .pair,#ui .card>.sec{width:100%;margin:0}
 #ui .card p{margin:0;color:#DDE0E6;font-size:13px;line-height:1.3;text-align:center}
 #ui .vs{margin:0 0 8px;color:#FFD27A;font-weight:700;font-size:16px}
@@ -1542,7 +1543,8 @@ window.LB = (() => {
   const NAME = '<div class="name"><input id="name" aria-label="Your name" placeholder="Your name" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></div>';
   const TABS = '<div class="tabs"><button data-kind="tonight">Tonight</button><button data-kind="all">All time</button></div>';
   const SHARE = `<div class="pair shr"><button class="sec" data-do="share">Battle me</button>${LINK}</div>`;
-  const foot = (act, txt) => `<div id="ask"></div><div class="pair"><button class="sec" data-do="save">Save score</button><button class="main" data-do="${act}">${txt}</button></div>${act === 'next' && app.screen === 'win' ? LINK : SHARE}</div>`;
+  const MENU = '<button class="sec" data-do="menu">Main menu</button>';
+  const foot = (act, txt) => `<div id="ask"></div><div class="pair"><button class="sec" data-do="save">Save score</button><button class="main" data-do="${act}">${txt}</button></div>${act === 'next' && app.screen === 'win' ? `<div class="pair shr">${MENU}${LINK}</div>` : `<div class="pair shr"><button class="sec" data-do="share">Battle me</button>${MENU}</div><div class="out">${LINK}</div>`}</div>`;
   const HTML = {
     duel: () => '<div class="go"><button class="main" data-do="back">Challenge accepted</button></div>',
     board: () => `<div class="full"><h2>Leaderboard</h2>${TABS}<ol id="board"></ol>${board.url ? '' : '<p class="here">Scores on this device only.</p>'}<button class="main" data-do="back">Back</button></div>`,
@@ -1562,7 +1564,7 @@ window.LB = (() => {
     win: () => `<div class="panel off"><div class="score"><b>${num(app.state.score)}</b><span class="plus">${app.state.bonus ? `<b>Speed bonus +${app.state.bonus}</b>` : ''}+200 boss${app.state.bug.lives < 5 ? ', +1 bulb' : ''}</span></div><p class="thx">${THANKS}</p><div class="place"><span id="place"></span>${TABS}</div><ol id="board"></ol>${foot('next', 'Next gig')}`,
     podium: () => { const p = app.podium, [head, line] = [['Headliner!', 'The stage is yours. So is the load-out.'], ['Main support!', 'So close! Just blame the sound engineer.'], ['Opening act!', 'On the podium, and first in line for catering.']][p.rank - 1];
       return `<div class="panel pod"><h2>${head}</h2><p class="big3">#${p.rank} of all time with ${num(app.state.score)} points</p><p class="thx">${line}</p><div class="pair"><button class="sec" data-do="board">Leaderboard</button><button class="main" data-do="${p.from === 'end' ? 'next' : 'retry'}">${p.from === 'end' ? 'Start tour ' + (app.state.loop + 2) : 'Play again'}</button></div>${SHARE}</div>`; },
-    packed: () => { const l = app.state.load, all = l.got === l.total; return `<div class="panel pod"><h2>${all ? 'Truck packed!' : 'Load-out done!'}</h2><p class="big3">${l.got} of ${l.total} on the truck${all ? `, bonus +${l.bonus}` : ''}</p><p class="thx">${all ? 'Not a single cable left behind. Legendary.' : 'The rest goes on your lap. Drive safe.'}</p><button class="main" data-do="next">Next gig</button></div>`; },
+    packed: () => { const l = app.state.load, all = l.got === l.total; return `<div class="panel pod"><h2>${all ? 'Truck packed!' : 'Load-out done!'}</h2><p class="big3">${l.got} of ${l.total} on the truck${all ? `, bonus +${l.bonus}` : ''}</p><p class="thx">${all ? 'Not a single cable left behind. Legendary.' : 'The rest goes on your lap. Drive safe.'}</p><div class="pair">${MENU}<button class="main" data-do="next">Next gig</button></div></div>`; },
     lose: () => `<div class="panel off"><div class="score"><b>${num(app.state.score)}</b><span id="place"></span></div>${verdict()}<ol id="board"></ol>${foot('retry', 'Lights on again')}`,
     end: () => `<div class="panel"><div class="score"><b>${num(app.state.score)}</b><span>${LEVELS.length} of ${LEVELS.length} gigs</span></div>${verdict()}<p class="thx">${WORD[LEVELS.length] || LEVELS.length} gigs, one light. ${THANKS}</p><div class="place"><span id="place"></span></div><ol id="board"></ol>${foot('next', 'Start tour ' + (app.state.loop + 2))}`,
   };
@@ -1595,6 +1597,10 @@ window.LB = (() => {
     if (action === 'pause') pause();
     else if (action === 'resume') resume();
     else if (action === 'quit') { app.state.phase = 'lose'; show('lose'); }
+    else if (action === 'menu') { // jedno klepnutí navíc, když by se ztratilo rozjeté turné nebo neuložené skóre
+      const b = $('[data-do=menu]'), s = app.state, lost = s.score > 0 && !s.saved, going = app.screen === 'win' || app.screen === 'packed';
+      if ((lost || going) && b && !b.dataset.sure) { b.dataset.sure = 1; b.textContent = lost ? 'Leave unsaved?' : 'End this tour?'; } else show('start');
+    }
     else if (action === 'save') save();
     else if (action === 'again') refresh();
     else if (action === 'share') openCard();
