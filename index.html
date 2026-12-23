@@ -1166,16 +1166,25 @@ window.LB = (() => {
   }
   const speedBonus = s => s.stage === 3 ? max(0, 500 - 10 * Math.floor(s.stageT)) : 0; // čím dřív boss padne, tím víc
   const loadDue = s => !s.load && s.pos % 2 === 1 && s.pos + 1 < s.route.length;
+  // náhodný pád: místo, rychlost, rozestup i druh; další kus je ale vždy tam, kam se dá včas doletět
+  function loadPlan(rng, total) {
+    const plan = []; let at = 4.4, x = 180;
+    for (let i = 0; i < total; i++) {
+      const gap = .3 + rng() * .5, far = i ? 40 + gap * 260 : 140, v = 150 + rng() * 110, lo = max(40, x - far), hi = min(320, x + far);
+      at += i ? gap : 0; was = x; do x = lo + rng() * (hi - lo); while (abs(x - was) < 45); plan.push({ kind: LOAD[Math.floor(rng() * LOAD.length)], x, v, t: at - 545 / v });
+    }
+    return plan.sort((a, b) => a.t - b.t);
+  }
   function startLoad(s) {
-    Object.assign(s, { load: { t: 0, n: 0, got: 0, total: 20, x: 180 }, phase: 'run', stage: 2, stageT: 0, banner: 1.6, enemies: [], shots: [], bubbles: [], pickups: [], puddles: [], fog: [], fx: [], mates: [], crate: null, plate: null, note: null, coffee: 0, show: 0, combo: 0 });
+    Object.assign(s, { load: { t: 0, n: 0, got: 0, total: 20, plan: loadPlan(s.rng, 20) }, phase: 'run', stage: 2, stageT: 0, banner: 1.6, enemies: [], shots: [], bubbles: [], pickups: [], puddles: [], fog: [], fx: [], mates: [], crate: null, plate: null, note: null, coffee: 0, show: 0, combo: 0 });
     for (const k in s.perk) s.perk[k] = 0; Object.assign(s.bug, { inv: 0, slow: 0, flip: 0, taped: 0 });
   }
   function loadStep(s, dt, tx, ty) {
     const l = s.load, b = s.bug, dx = clamp(tx, 30, 330) - b.x, dy = clamp(ty, 220, 590) - b.y, d = hypot(dx, dy), k = min(1, 420 * dt / (d || 1));
     s.t += dt; l.t += dt; s.scroll += 70 * dt; s.banner = max(0, s.banner - dt); b.x += dx * k; b.y += dy * k;
-    if (l.n < l.total && l.t > 1 + l.n * .55) { l.x = clamp(l.x + (s.rng() * 2 - 1) * 140, 40, 320); s.pickups.push({ kind: LOAD[l.n++ % LOAD.length], x: l.x, y: -20 }); }
+    while (l.n < l.total && l.t > l.plan[l.n].t) { const q = l.plan[l.n++]; s.pickups.push({ kind: q.kind, x: q.x, y: -20, v: q.v }); }
     for (const p of s.pickups) {
-      p.y += 185 * dt; if (p.y > H + 30) p.gone = true;
+      p.y += p.v * dt; if (p.y > H + 30) p.gone = true;
       if (!p.gone && hypot(p.x - b.x, p.y - b.y) < 42) { p.gone = true; l.got++; s.score += 10; s.events.push('load'); pop(s, p.x, p.y, '+10'); }
     }
     for (const f of s.fx) f.t += dt; s.fx = s.fx.filter(f => f.t < .8); s.pickups = s.pickups.filter(p => !p.gone);
@@ -1746,7 +1755,7 @@ window.LB = (() => {
     }
     if (s.load) { ART.box(g, 0, 606, W, 34, 0, '#23262E'); ART.box(g, 0, 604, W, 5, 0, '#C6CAD2'); for (let i = 0; i < s.load.got; i++) { ART.box(g, 6 + i * 17.5, 616, 15, 19, 2, i % 3 ? '#4A4A52' : '#A82528', '#C6CAD2', 1.5); } }
     for (const p of s.puddles) { g.globalAlpha = min(1, p.t * 2) * .85; g.fillStyle = p.color; g.beginPath(); g.ellipse(p.x, p.y, p.r, p.r * .72, 0, 0, PI * 2); g.fill(); g.globalAlpha = 1; }
-    for (const p of s.pickups) { put(g, p.x, p.y, s.load ? .8 : .62, () => s.load ? g.drawImage(golden(p.kind), -50, -50, 100, 100) : drawItem(g, p.kind, t)); if (!s.load) tag(g, 'Catch!', p.x, p.y + 33, '#FFD27A', 15); }
+    for (const p of s.pickups) { put(g, p.x, p.y, s.load ? .56 : .62, () => s.load ? g.drawImage(golden(p.kind), -50, -50, 100, 100) : drawItem(g, p.kind, t)); if (!s.load) tag(g, 'Catch!', p.x, p.y + 33, '#FFD27A', 15); }
     if (app.screen === 'play' && !app.hold && lastSec(s)) { const q = lastSec(s), k = q % 1 || 1; g.globalAlpha = .35 + .5 * k; tag(g, String(Math.ceil(q)), 180, 350, '#FFD27A', 90 + 34 * k); g.globalAlpha = 1; } // pod postavami, ať nic nezakryje
     if (s.note) { g.globalAlpha = min(1, s.note.t * 3); line(g, s.note.txt, 236, 26, '#FFD27A', 340); tag(g, s.note.sub, 180, 264, '#fff', 15); g.globalAlpha = 1; } // co chycený bonus dělá, pod postavami
     if (s.crate) { const c = s.crate; put(g, c.x, c.y, .66 * (c.hit > 0 ? 1.12 : 1), () => drawItem(g, 'crate', t)); tag(g, 'Shoot!', c.x, c.y + 33, '#7FE9FF', 15); }
