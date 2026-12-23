@@ -1003,8 +1003,9 @@ window.LB = (() => {
   const ITEM = { pallet: 'Pallet', wrap: 'Stretch wrap', palletjack: 'Pallet jack', ledpar: 'LED PAR', speaker: 'Speaker', mic: 'Microphone', mirrorball: 'Mirror ball', baguette: 'Baguette', case: 'Flight case',
     fogmachine: 'Fog machine', dmx: 'DMX desk', beer: 'Beer cup', boot: 'Muddy boot', pen: 'Hotel pen', cart: 'Luggage cart', movinghead: 'Moving head', truss: 'Truss', football: 'Football', vuvuzela: 'Vuvuzela', heel: 'High heel', camera: 'Camera', bottle: 'Bottle', firecracker: 'Firecracker' };
   // bonusy ze zlatého casu: název, co dělá, jak dlouho (0 = hned nebo do prvního nárazu)
-  const PERKS = { splitter: ['Splitter!', 'Two beams at once', 10], laser: ['Laser!', 'Cuts through everything', 8], stagehand: ['Stagehands!', 'Two buddies shoot with you', 10],
-    confetti: ['Confetti!', 'Sweeps the whole stage', 0], vest: ['Safety vest!', 'Next hit is free', 0], soundcheck: ['Soundcheck!', 'Everybody slows down', 8], laptop: ['Laptop!', 'Runs the whole light show', 9] };
+  const LASTS = 9; // kolik vteřin trvá každý chycený bonus i káva
+  const PERKS = { splitter: ['Splitter!', 'Two beams at once', LASTS], laser: ['Laser!', 'Cuts through everything', LASTS], stagehand: ['Stagehands!', 'Two buddies shoot with you', LASTS],
+    confetti: ['Confetti!', 'Sweeps the whole stage', 0], vest: ['Safety vest!', 'Next hit is free', 0], soundcheck: ['Soundcheck!', 'Everybody slows down', LASTS], laptop: ['Laptop!', 'Runs the whole light show', LASTS] };
   const FAN = [[-.62, '#FF5D6C'], [-.31, '#FFD27A'], [0, '#7FE0A8'], [.31, '#7FD0FF'], [.62, '#C79BFF']]; // vějíř laptopu: úhel a barva
   const SAYS = {
     musician: ['More me in the monitor!', 'Is this thing on?', 'Just one more song!',
@@ -1049,7 +1050,7 @@ window.LB = (() => {
     return d.last = d.left.pop();
   };
   // Showtime: tolik sestřelů bez ztráty žárovky ho spustí, tolik vteřin trvá a body jsou dvojnásobné
-  const ROW = 15, SHOW = 8, COFFEE = 9;
+  const ROW = 15, SHOW = 8;
   // Load-out po každé druhé akci: nic neútočí, jen se chytá
   const LOAD = ['case', 'speaker', 'movinghead', 'cable', 'case', 'ledpar', 'mirrorball'];
   const COATS = [['Black', '#17171A'], ['Blue', '#2F4678'], ['Purple', '#573F80'], ['Green', '#2C5D4B'], ['Red', '#B3262B'], ['Orange', '#EE7B22'], ['Yellow', '#F7C531'], ['Lime', '#8CC63E'], ['Turquoise', '#1FA7A0'], ['Sky', '#6CB8EC'], ['Pink', '#F27FB2'], ['White', '#F4F4F6']]; // barvy světlušky
@@ -1255,7 +1256,7 @@ window.LB = (() => {
       p.t = (p.t || 0) + dt; p.y += 90 * dt; if (p.kind === 'bulb') p.x += 22 * 3 * cos(p.t * 3) * dt; if (p.y > H + 40) p.gone = true;
       if (hypot(p.x - b.x, p.y - b.y) < 40) {
         p.gone = true; s.events.push(p.kind);
-        if (PERKS[p.kind]) perk(s, p.kind, p.x, p.y); else if (p.kind === 'coffee') { s.coffee = COFFEE; pop(s, p.x, p.y, 'Coffee!'); } else if (b.lives < 5) { b.lives++; pop(s, p.x, p.y, '+1 bulb'); } else { if (b.lives === 5) s.score += 50; pop(s, p.x, p.y, '+50'); }
+        if (PERKS[p.kind]) perk(s, p.kind, p.x, p.y); else if (p.kind === 'coffee') { s.coffee = LASTS; pop(s, p.x, p.y, 'Coffee!'); } else if (b.lives < 5) { b.lives++; pop(s, p.x, p.y, '+1 bulb'); } else { if (b.lives === 5) s.score += 50; pop(s, p.x, p.y, '+50'); }
       }
     }
     for (const f of s.fx) f.t += dt;
@@ -1777,7 +1778,7 @@ window.LB = (() => {
     if (app.duel && !app.passed && app.screen === 'play') { g.font = ART.font(13); g.textAlign = 'left'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = '#17171A'; const x = `${num(app.duel.score - s.score + 1)} to beat ${rival()}`; g.strokeText(x, 12, 100); g.fillStyle = '#FFD27A'; g.fillText(x, 12, 100); }
     if (speedBonus(s) > 0) { g.font = ART.font(15); g.textAlign = 'right'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = '#17171A'; const x = `Bonus ${speedBonus(s)}`; g.strokeText(x, 348, 56); g.fillStyle = '#FFD27A'; g.fillText(x, 348, 56); }
     // běžící bonusy vpravo nahoře, proužek ukazuje zbývající čas
-    [['coffee', s.coffee / COFFEE], ...Object.keys(s.perk).map(k => [k, s.perk[k] / PERKS[k][2]]), ['vest', s.vest ? 1 : 0]].filter(p => p[1] > 0).forEach(([k, q], i) => {
+    [['coffee', s.coffee / LASTS], ...Object.keys(s.perk).map(k => [k, s.perk[k] / PERKS[k][2]]), ['vest', s.vest ? 1 : 0]].filter(p => p[1] > 0).forEach(([k, q], i) => {
       const y = (s.stage === 3 ? 86 : 62) + i * 32; put(g, 338, y, .42, () => ART.INV[k](g, t)); if (k !== 'vest') { ART.box(g, 280, y - 4, 38, 8, 3, '#17171A'); ART.box(g, 282, y - 2, 34 * min(1, q), 4, 2, '#FFD27A'); }
     });
     if (s.banner > 0) { ART.box(g, 0, 262, W, 66, 0, 'rgba(23,23,26,.9)'); let q = 30; const x = s.load ? 'Load-out! Catch it all' : `${L.name} ${s.stage}`; do g.font = ART.font(q--, true); while (g.measureText(x).width > 330); g.fillStyle = '#FFD27A'; g.textAlign = 'center'; g.fillText(x, 180, 295); }
