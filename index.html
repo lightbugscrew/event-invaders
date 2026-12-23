@@ -962,10 +962,10 @@ window.LB = (() => {
   const STAGES = [null, { len: ROUND, rel: 1.75, sp: 0, y: 58 }, { len: ROUND, rel: 1.4, sp: 1, y: 58 }, { len: Infinity, rel: .85, sp: 9, y: 146 }];
 
   // ---------- pravidla ----------
-  function makeRoute(rng = random) { // sklad (nakládka), klub, zamíchaný zbytek a silvestrovský mejdan nakonec
-    const at = f => LEVELS.findIndex(l => l.floor === f), ends = [at('warehouse'), at('club'), at('newyear')], a = LEVELS.map((_, i) => i).filter(i => !ends.includes(i));
+  function makeRoute(rng = random) { // deset zamíchaných prostředí a silvestrovský mejdan nakonec; obtížnost určuje pořadí, ne prostředí
+    const last = LEVELS.findIndex(l => l.floor === 'newyear'), a = LEVELS.map((_, i) => i).filter(i => i !== last);
     for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
-    return [ends[0], ends[1], ...a, ends[2]];
+    return [...a, last];
   }
   // Jen pro zkoušení: index.html?gig=7 začne sedmým prostředím. Před vydáním odebrat.
   function firstRoute(q) { const a = makeRoute(), g = +(/[?&]gig=(\d+)/.exec(q) || [])[1] - 1; return LEVELS[g] ? [g, ...a.filter(i => i !== g)] : a; }
@@ -995,6 +995,7 @@ window.LB = (() => {
     if (s.bug.lives <= 0) { s.phase = 'lose'; s.events.push('lose'); }
   }
   // hliník se nedá zničit a zasahuje jako točící se úsečka
+  const TALKS = .8; // velikost bublin s hláškami
   const FOE = .8, BIG = .72; // velikost invaderů (kresba i zásah) a bosse; zmenšeno kvůli malým displejům
   const near = (e, x, y) => { if (e.kind !== 'truss') return hypot(e.x - x, e.y - y); const a = e.t * .7, c = cos(a), n = sin(a), k = clamp((x - e.x) * c + (y - e.y) * n, -34 * FOE, 34 * FOE); return hypot(e.x + c * k - x, e.y + n * k - y); };
   // body za sestřel; série bez zásahu spustí Showtime
@@ -1110,13 +1111,13 @@ window.LB = (() => {
     // boss
     B.x = 180 + sin(s.t * .75 * s.speed) * 108; B.y += (STAGES[s.stage].y - B.y) * min(1, dt * 4); B.hit = max(0, B.hit - dt); B.open = min(2, B.open + 6 * dt); // boss snese nejvýš šest zásahů za vteřinu, ať ho žádná kombinace nesmaže
     if ((s.rel -= dt) <= 0) { if (s.enemies.length < s.max) { release(s); s.rel = releaseGap(s); } else s.rel = .1; }
-    if ((s.say -= dt) <= 0 && s.bubbles.length < 2) { s.say = s.stage === 3 ? 4 : 6; s.events.push('say'); s.bubbles.push({ text: nextLine(B.kind), x: clamp(B.x + (B.x < 180 ? 82 : -82), 72, 288), y: B.y + 70, vx: 0, vy: 0, grow: .5, hp: 10 }); }
+    if ((s.say -= dt) <= 0 && s.bubbles.length < 2) { s.say = s.stage === 3 ? 4 : 6; s.events.push('say'); s.bubbles.push({ text: nextLine(B.kind), x: clamp(B.x + (B.x < 180 ? 70 : -70), 60, 300), y: B.y + 62, vx: 0, vy: 0, grow: .5, hp: 10 }); }
     // invadeři
     const slow = s.perk.soundcheck > 0 ? dt / 2 : dt; for (const e of [...s.enemies]) moveEnemy(s, e, slow);
     for (const q of s.shots) {
       for (const e of [...s.enemies]) if (!q.gone && !e.gone && (e.kind === 'truss' ? near(e, q.x, q.y) < 8 + q.w / 2 : abs(e.x - q.x) < KINDS[e.kind].r * FOE * z + q.w / 2 && abs(e.y - q.y) < KINDS[e.kind].r * FOE * z + 10) && take(q, e)) hitEnemy(s, e);
       if (q.gone) continue;
-      const u = s.bubbles.find(u => !u.gone && u.grow <= 0 && abs(u.x - q.x) < 58 + q.w / 2 && abs(u.y - q.y) < 26);
+      const u = s.bubbles.find(u => !u.gone && u.grow <= 0 && abs(u.x - q.x) < 58 * TALKS + q.w / 2 && abs(u.y - q.y) < 26 * TALKS);
       if (u && take(q, u)) { // desátý zásah hlášku rozstřelí a vyletí z ní dva běžní invadeři
         u.hit = .12; s.events.push('hit');
         if (--u.hp <= 0) { u.gone = true; s.events.push('pop'); pop(s, u.x, u.y, 'Pop!'); for (const d of [-1, 1]) { spawn(s, COMMON[Math.floor(s.rng() * COMMON.length)], clamp(u.x + d * 52, 20, 340), u.y, d * (.7 + s.rng() * .5)); s.enemies[s.enemies.length - 1].used = true; } }
@@ -1396,11 +1397,18 @@ window.LB = (() => {
     for (const r of view) { const li = document.createElement('li'); if (r.me) li.className = 'me'; for (const t of [r.rank, r.name, num(r.score)]) { const s = document.createElement('span'); s.textContent = t; li.append(s); } o.append(li); }
     if (!view.length) { const li = document.createElement('li'); li.className = 'note'; li.textContent = 'No scores yet. Be the first!'; o.append(li); }
   }
+  // Google odpovídá 2 až 3 s. Celkové pořadí se proto stáhne hned při spuštění a poslední známé se ukáže okamžitě.
+  const known = { all: board.url ? load('-top', null) : null };
+  const keep = (k, rows) => { known[k] = rows; if (k === 'all' && board.url && rows.length) store('-top', rows); };
+  const warm = async () => { const r = await board.top('all', 0, ''); if (r) { keep('all', r.rows); if (app.screen === 'board' && kind === 'all') renderBoard(boardView(r.rows)); } };
+  const note = t => { const o = $('#board'); if (o) { o.className = ''; o.innerHTML = `<li class="note">${t}</li>`; } };
   let kind = 'tonight', asked = 0, saving = null;
   async function refresh() {
     const n = ++asked, s = app.screen === 'board' ? null : app.state; if (!['board', 'win', 'lose', 'end'].includes(app.screen)) return;
     for (const b of ui.querySelectorAll('[data-kind]')) b.setAttribute('aria-pressed', b.dataset.kind === kind);
-    const r = await board.top(kind, s ? s.score : 0, s ? s.id : ''); if (n !== asked) return; const o = $('#board'), p = $('#place'); if (!o) return;
+    const k = kind, had = !s && known[k]; if (had) renderBoard(boardView(had)); else note('Loading scores...');
+    const r = await board.top(k, s ? s.score : 0, s ? s.id : ''); if (n !== asked) return; const o = $('#board'), p = $('#place'); if (!o) return;
+    if (r && !s) keep(k, r.rows); if (!r && had) return;
     if (!r) { o.innerHTML = '<li class="note"><button class="sec" data-do="again">No signal. Try again?</button></li>'; if (p) p.textContent = ''; return; }
     if (p) p.textContent = board.url ? `You're #${r.rank} ${kind === 'all' ? 'of all time' : 'tonight'}` : `#${r.rank} on this device`;
     renderBoard(boardView(r.rows, s && { name: s.saved || (app.name ? cleanName(app.name) : 'You'), score: s.score, rank: r.rank }));
@@ -1463,7 +1471,7 @@ window.LB = (() => {
   function setCoat(i) { app.coat = COATS[i] ? i : 0; ART.coat(COATS[app.coat][1]); for (const b of ui.querySelectorAll('[data-color]')) b.setAttribute('aria-pressed', +b.dataset.color === app.coat); }
   function setFace(i) { app.face = ART.face(i); for (const b of ui.querySelectorAll('[data-face]')) b.setAttribute('aria-pressed', +b.dataset.face === app.face); }
   function show(screen) {
-    shutCard(); app.screen = screen; app.hold = false; app.count = 0; shownAt = clock; ui.innerHTML = HTML[screen](); labels(); finger = null; kind = 'tonight'; resize();
+    shutCard(); app.screen = screen; app.hold = false; app.count = 0; shownAt = clock; ui.innerHTML = HTML[screen](); labels(); finger = null; kind = screen === 'board' ? 'all' : 'tonight'; resize();
     if (screen === 'custom') { setCoat(app.coat); setFace(app.face); } if ($('#name')) $('#name').value = app.name;
     if (['win', 'lose', 'end'].includes(screen) && app.state.saved) { $('[data-do=save]').disabled = true; $('[data-do=save]').textContent = 'Saved'; const s = app.state; if (screen === 'end') checkPodium(); else saveScore(s.saved).then(ok => { if (ok) checkPodium(); if (!ok && app.state === s && $('[data-do=save]')) { $('[data-do=save]').disabled = false; $('[data-do=save]').textContent = 'No signal. Again?'; } }); }
     refresh();
@@ -1621,15 +1629,15 @@ window.LB = (() => {
     }
     if (s.load) { ART.box(g, 0, 606, W, 34, 0, '#23262E'); ART.box(g, 0, 604, W, 5, 0, '#C6CAD2'); for (let i = 0; i < s.load.got; i++) { ART.box(g, 6 + i * 17.5, 616, 15, 19, 2, i % 3 ? '#4A4A52' : '#A82528', '#C6CAD2', 1.5); } }
     for (const p of s.puddles) { g.globalAlpha = min(1, p.t * 2) * .85; g.fillStyle = p.color; g.beginPath(); g.ellipse(p.x, p.y, p.r, p.r * .72, 0, 0, PI * 2); g.fill(); g.globalAlpha = 1; }
-    for (const p of s.pickups) { put(g, p.x, p.y, .8, () => s.load ? g.drawImage(golden(p.kind), -50, -50, 100, 100) : drawItem(g, p.kind, t)); if (!s.load) tag(g, 'Catch!', p.x, p.y + 42); }
+    for (const p of s.pickups) { put(g, p.x, p.y, s.load ? .8 : .62, () => s.load ? g.drawImage(golden(p.kind), -50, -50, 100, 100) : drawItem(g, p.kind, t)); if (!s.load) tag(g, 'Catch!', p.x, p.y + 33, '#FFD27A', 15); }
     if (app.screen === 'play' && !app.hold && lastSec(s)) { const q = lastSec(s), k = q % 1 || 1; g.globalAlpha = .35 + .5 * k; tag(g, String(Math.ceil(q)), 180, 350, '#FFD27A', 90 + 34 * k); g.globalAlpha = 1; } // pod postavami, ať nic nezakryje
     if (s.note) { g.globalAlpha = min(1, s.note.t * 3); line(g, s.note.txt, 236, 26, '#FFD27A', 340); tag(g, s.note.sub, 180, 264, '#fff', 15); g.globalAlpha = 1; } // co chycený bonus dělá, pod postavami
-    if (s.crate) { const c = s.crate; put(g, c.x, c.y, .85 * (c.hit > 0 ? 1.12 : 1), () => drawItem(g, 'crate', t)); tag(g, 'Shoot!', c.x, c.y + 42, '#7FE9FF'); }
+    if (s.crate) { const c = s.crate; put(g, c.x, c.y, .66 * (c.hit > 0 ? 1.12 : 1), () => drawItem(g, 'crate', t)); tag(g, 'Shoot!', c.x, c.y + 33, '#7FE9FF', 15); }
     if (lit && s.bug.lives > 0) rays(g, s, lit);
-    for (const q of s.bubbles) ART.bubble(g, q.text, q.x, q.y, s.boss.x, s.boss.y, q.grow > 0 ? max(.05, 1 - q.grow / .5) : 1 + (10 - q.hp) * .02 + (q.hit > 0 ? .06 : 0));
+    for (const q of s.bubbles) ART.bubble(g, q.text, q.x, q.y, s.boss.x, s.boss.y, TALKS * (q.grow > 0 ? max(.05, 1 - q.grow / .5) : 1 + (10 - q.hp) * .02 + (q.hit > 0 ? .06 : 0)));
     for (const e of s.enemies) put(g, e.x, e.y, .72 * FOE * z * (e.hit > 0 ? 1.18 : 1), () => { if (e.kind === 'heel') { if (e.vx < 0) g.scale(-1, 1); g.rotate(Math.atan2(e.vy, abs(e.vx)) - .55); } if (lit) glow(g, e.kind, false, e.t, lit); ART.INV[e.kind](g, e.t); });
     for (const e of s.enemies) if (e.aim) { const { x, y, t: left } = e.aim, w = 35 + left * 12; g.lineWidth = 3; g.strokeStyle = '#fff'; g.beginPath(); for (const i of [-1, 1]) for (const j of [-1, 1]) { g.moveTo(x + i * w, y + j * (w - 14)); g.lineTo(x + i * w, y + j * w); g.lineTo(x + i * (w - 14), y + j * w); } g.stroke(); }
-    if (s.plate) { put(g, s.plate.x, s.plate.y, .7, () => ART.INV.plate(g, t)); tag(g, 'Shoot!', s.plate.x, s.plate.y + 28, '#7FE9FF'); }
+    if (s.plate) { put(g, s.plate.x, s.plate.y, .56, () => ART.INV.plate(g, t)); tag(g, 'Shoot!', s.plate.x, s.plate.y + 23, '#7FE9FF', 15); }
     if (!s.load) put(g, s.boss.x + (s.boss.hit > 0 ? sin(t * 90) * 3 : 0), s.boss.y, BIG, () => { if (lit) glow(g, s.boss.kind, true, 0, lit); ART.BOSS[s.boss.kind](g, t); });
     for (const q of s.shots) put(g, q.x, q.y, 1, () => {
       if (q.a) g.rotate(q.a);
@@ -1711,8 +1719,8 @@ window.LB = (() => {
   ui.addEventListener('focusout', () => setTimeout(resize, 100));
   ui.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'name') { e.target.blur(); if (app.screen !== 'start') save(); } });
   app.name = String(load('-name', '')); app.coat = +load('-color', 0) || 0; setCoat(app.coat); setFace(+load('-face', 0) || 0);
-  app.duel = duelFrom(location.search); show(app.duel ? 'duel' : 'start'); shownAt = -1; tally.open();
-  const LBx = { W, H, BUG_Y, PERKS, KINDS, COMMON, LEVELS, SAYS, nextLine, COATS, setCoat, setFace, makeRoute, firstRoute, newGame, nextRun, step, toField, drag, touch, app, sound, show, press, begin, golden, setHidden, pause, interrupted, tick, render, cleanName, soundWanted, board, boardView, renderBoard, saveScore, tally, duelFrom, duelLink, drawCard, get card() { return card; } };
+  app.duel = duelFrom(location.search); show(app.duel ? 'duel' : 'start'); shownAt = -1; tally.open(); if (board.url) warm();
+  const LBx = { W, H, BUG_Y, PERKS, KINDS, COMMON, LEVELS, SAYS, nextLine, COATS, setCoat, setFace, makeRoute, firstRoute, newGame, nextRun, step, toField, drag, touch, app, sound, show, press, begin, golden, setHidden, pause, interrupted, tick, render, cleanName, soundWanted, board, known, warm, boardView, renderBoard, saveScore, tally, duelFrom, duelLink, drawCard, get card() { return card; } };
   if (!/[?&]test/.test(location.search)) { let last = performance.now(), pace = .016; requestAnimationFrame(function loop(n) { if (app.screen === 'play' && !app.hold && !app.paused && n - last < 400) { pace += ((n - last) / 1000 - pace) * .02; if (pace > .045) app.bright = true; } // když telefon nestíhá, světla se vypnou
     const dt = min(.05, max(0, (n - last) / 1000)); last = n; tick(dt); render(); requestAnimationFrame(loop); }); }
   return LBx;
