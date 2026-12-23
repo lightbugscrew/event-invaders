@@ -478,10 +478,12 @@ li.me{background:#FFD27A;color:#17171A;font-weight:700;margin-top:2px}
   };
 
   // --- bossové, zhruba 120 × 150 ---
+  let OUCH = false; // zasažený boss: křížky místo očí, ruce nahoru, věci pustil
   let CLAP = false; // poražený boss odloží věci a tleská
   function person(c, t, o) {
     if (CLAP) { const h = 5 + abs(sin(t * 8)) * 13; o = { ...o, calm: true, armsBehind: false, mid: null, front: null, l: [-(o.w || 27) - 17, 24, -h, 15], r: [(o.w || 27) + 17, 24, h, 15] }; }
-    const w = o.w || 27, step = sin(t * 7) * 3, skin = o.skin || SKIN;
+    if (OUCH) { const h = sin(t * 22) * 6, q = o.w || 27; o = { ...o, calm: true, armsBehind: false, mid: null, front: null, l: [-q - 22, -4, -q - 15, -42 + h], r: [q + 22, -4, q + 15, -42 - h] }; }
+    const w = o.w || 27, step = sin(t * (OUCH ? 24 : 7)) * 3, skin = o.skin || SKIN;
     o.back && o.back();
     for (const s of [-1, 1]) { box(c, s * 10 - 7.5, 36, 15, 26 + s * step, 4, o.legs || K); box(c, s * 11 - 10, 58 + s * step, 20, 10, 5, o.shoes || K); }
     path(c, `M${-w} 2 Q${-w} -13 ${-w + 14} -13 H${w - 14} Q${w} -13 ${w} 2 L${w - 5} 46 H${5 - w} Z`, o.top, K, 2.2);
@@ -490,9 +492,11 @@ li.me{background:#FFD27A;color:#17171A;font-weight:700;margin-top:2px}
     const head = () => {
       for (const s of [-1, 1]) dot(c, s * 25, -37, 6, skin, K, 2);
       box(c, -25, -64, 50, 52, 23, skin, K, 2.2); o.hair && o.hair();
-      if (!o.shades) eyes(c, 0, -39, 10, 7.5, false);
+      if (!o.shades && OUCH) for (const s of [-1, 1]) for (const d of [-1, 1]) line(c, [[s * 10 - 5.5, -39 - d * 5.5], [s * 10 + 5.5, -39 + d * 5.5]], K, 3.5);
+      else if (!o.shades) eyes(c, 0, -39, 10, 7.5, false);
       if (!o.shades) for (const s of [-1, 1]) line(c, [[s * 17, -53 + (o.calm ? 0 : -1)], [s * 5, o.calm ? -53 : -48]], o.brow || K, 3.5);
-      if (!o.beard && CLAP) path(c, 'M-12 -26 Q0 -21 12 -26 Q9 -13 0 -13 Q-9 -13 -12 -26 Z', '#6E1626', K, 1.8);
+      if (!o.beard && OUCH) oval(c, 0, -20, 7, 6 + abs(sin(t * 16)) * 2, '#6E1626', K, 1.8);
+      else if (!o.beard && CLAP) path(c, 'M-12 -26 Q0 -21 12 -26 Q9 -13 0 -13 Q-9 -13 -12 -26 Z', '#6E1626', K, 1.8);
       else if (!o.beard) path(c, sin(t * 6) > 0 ? 'M-8 -23 Q0 -27 8 -23 Q6 -15 0 -15 Q-6 -15 -8 -23 Z' : 'M-7 -21 Q0 -25 7 -21 Q5 -17 0 -17 Q-5 -17 -7 -21 Z', '#6E1626', K, 1.8);
       o.face && o.face();
     };
@@ -869,7 +873,95 @@ li.me{background:#FFD27A;color:#17171A;font-weight:700;margin-top:2px}
     wordmark(c, t); at(c, 180, 356, 0, .48, () => firefly(c, t));
   }
 
-  window.ART = { coat, face, FACES, head, intro, wordmark, TYPE, font, bulbs, encore, logo, firefly, INV, BOSS, STAGE, finale, podium, floor, bubble, shot, text, box, dot };
+  // --- konec bosse: každý odejde ze scény po svém ---
+  // q = vteřiny od posledního zásahu (celé trvá 2,9 s), x, y = kde boss stál. Nejdřív se dopotácí doprostřed, pak přijde jeho konec.
+  const star = (c, x, y, r, f) => { c.beginPath(); for (let i = 0; i < 10; i++) { const a = i * PI / 5 - PI / 2, d = i % 2 ? r * .45 : r; c.lineTo(x + cos(a) * d, y + sin(a) * d); } c.closePath(); paint(c, f, K, 1.8); };
+  const dizzy = (c, x, y, t) => { for (let i = 0; i < 5; i++) { const a = t * 5 + i * 1.257; star(c, x + cos(a) * 38, y + sin(a) * 11, 8, i % 2 ? W : L); } };
+  const dust = (c, x, y, k, w = 70) => { if (k <= 0 || k >= 1) return; c.save(); c.globalAlpha *= 1 - k; for (let i = 0; i < 8; i++) dot(c, x + (i - 3.5) / 3.5 * w * (.5 + k * .8), y - sin(i * 2.1) ** 2 * 26 * k, 9 + k * 9, W, '#C9CDD6', 1.5); c.restore(); };
+  const heart = (c, x, y, k, f) => at(c, x, y, 0, k, () => { path(c, 'M0 18 C-30 -4 -18 -26 0 -11 C18 -26 30 -4 0 18 Z', f, K, 2.2); oval(c, -9, -8, 3.5, 5, 'rgba(255,255,255,.75)'); });
+  const EXIT = {
+    musician(c, p, u, me, t) { // skočí do publika a to ho odnese
+      const run = -330 + 330 * u(.1, .8) + 420 * u(1.3, 2.4) ** 1.6, j = u(.35, .95), lift = sin(j * PI) * 90;
+      for (const front of [false, true]) {
+        for (let i = 0; i < 6; i++) if (i % 2 === +front) { const x = run - 95 + i * 38, y = 190 + (front ? 14 : 0) + abs(sin(t * 9 + i)) * 7, f = ['#4C9BE8', '#5DB04C', '#B565A7', Y, '#3C9A98', '#E9EEF6'][i];
+          for (const s of [-1, 1]) { line(c, [[x + s * 11, y + 16], [x + s * 15, y - 34]], K, 10); line(c, [[x + s * 11, y + 16], [x + s * 15, y - 34]], SKIN, 6); } box(c, x - 17, y + 8, 34, 46, 12, f, K, 2.2); dot(c, x, y - 4, 15, SKIN, K, 2.2); path(c, `M${x - 15} ${y - 5} A15 15 0 0 1 ${x + 15} ${y - 5} Q${x} ${y - 12} ${x - 15} ${y - 5} Z`, ['#2C2C31', '#8A4B22', '#F5D35E'][i % 3], K, 1.8); }
+        if (!front) at(c, run * (j >= 1 ? 1 : 0), 135 * j - lift + (j >= 1 ? sin(t * 9) * 5 : 0), -PI / 2 * j, 1, me);
+      }
+    },
+    producer(c, p, u, me, t) { // srdíčkové balonky ho odnesou i s harmonogramem
+      const up = u(.75, 2.3) ** 1.7 * 400, sway = sin(t * 3) * 14 * u(.6, 1), n = 6;
+      at(c, sway, -up, sin(t * 3) * .1, 1, () => { for (let i = 0; i < n; i++) { const k = u(.05 + i * .09, .3 + i * .09), x = (i - 2.5) * 29, y = -138 - (i % 2) * 30 - sin(i * PI / 5) * 14; if (k) { line(c, [[i < 3 ? -40 : 40, -46], [x, y + 16]], K, 1.6); heart(c, x + sin(t * 4 + i) * 3, y, k * 1.15, [R, '#F2A0B8', '#D94B8A'][i % 3]); } } me(); });
+      const f = u(1.1, 1.8) ** 2; if (f) at(c, 26 + sway, -60 + f * 128, f * 9, 1, () => box(c, -10, -5, 20, 10, 5, '#D94B8A', K, 2)); // zapomenutá bota
+    },
+    waiter(c, p, u, me, t) { // uklouzne a naservíruje sám sebe
+      const j = u(.1, .7), y = -sin(j * PI) * 85 + 46 * j, lid = u(1.15, 1.45);
+      oval(c, 0, 72, 74 * u(0, .2), 13, '#F6D98C', '#B98A26', 1.5);
+      if (lid < 1) { at(c, 0, y, -PI / 2 * j * (1 + (1 - j) * 2), 1, me); if (j >= 1) dizzy(c, -58, 4, t); }
+      for (let i = 0; i < 4; i++) { const k = u(.1, .85 + i * .09), x = (i - 1.5) * 52; at(c, x * k, -40 - sin(k * PI) * 100 + 108 * k, k * (7.85 + i % 2 * 3.14) * (i % 2 ? 1 : -1), 1.25, () => { path(c, 'M-4 -15 H4 L3 4 Q0 7 -3 4 Z', W, K, 1.6); line(c, [[0, 5], [0, 13]], K, 2); oval(c, 0, 14, 6, 2, W, K, 1.4); }); }
+      if (lid) { const b = sin(u(1.45, 1.75) * PI) * 9; at(c, 0, 78 - (1 - lid) * 340 - b, 0, 1, () => { path(c, 'M-104 0 C-104 -122 104 -122 104 0 Z', S, K, 3); path(c, 'M-84 -14 C-80 -78 -34 -88 -14 -90', null, W, 7); dot(c, 0, -97, 9, M, K, 2.5); box(c, -116, -5, 232, 12, 6, M, K, 2.5); }); dust(c, 0, 80, u(1.45, 1.95), 120); }
+    },
+    soundtech(c, p, u, me, t) { // propadlo
+      const o = sin(PI / 2 * u(.1, .25)) * (1 - u(1.75, 1.95)), f = u(.7, 1.25) ** 2 * 230, cap = u(.95, 1.6);
+      if (o > 0) { box(c, -56, 60, 112, 32, 3, '#120B08', '#5D3A1E', 3); for (const s of [-1, 1]) { const w = 56 * (1 - o * .82); path(c, `M${s * 56} 60 L${s * (56 - w)} 60 V92 L${s * 56} 92 Z`, '#9E6C3E', '#5D3A1E', 2); } } else if (p > 1.7) { box(c, -56, 60, 112, 32, 3, '#9E6C3E', '#5D3A1E', 3); line(c, [[0, 60], [0, 92]], '#5D3A1E', 3); }
+      c.save(); c.beginPath(); c.rect(-200, -420, 400, 500); c.clip(); at(c, 0, f, 0, 1, me);
+      if (cap && cap < 1) at(c, sin(cap * 9) * 22, -70 + cap * cap * 190, sin(cap * 9) * .5, 1, () => { path(c, 'M-27 5 Q-27 -22 0 -22 Q27 -22 27 5 Z', '#2F7F86', K, 2.2); box(c, -28, 0, 56, 9, 4, '#25666C', K, 2); }); c.restore();
+      dust(c, 0, 76, u(1.9, 2.35), 50);
+    },
+    security(c, p, u, me, t) { // spadne na něj mobilní toaleta
+      const d = u(.45, .72) ** 2, land = u(.72, .95), sq = 1 - sin(land * PI) * .14, shake = p > 1.15 && p < 2 ? sin(t * 45) * .035 : 0;
+      if (d < 1) { oval(c, 0, 74, 62 * u(0, .5), 12, 'rgba(20,14,8,.4)'); me(); }
+      if (d) at(c, 0, 80 - (1 - d) * 420, shake, 1, () => { c.scale(2 - sq, sq); box(c, -62, -186, 124, 186, 8, '#2E7FC2', K, 3); box(c, -68, -198, 136, 18, 8, '#E9EEF6', K, 3); box(c, -45, -166, 90, 158, 4, '#4C9BE8', K, 2.4); box(c, -24, -154, 48, 25, 4, '#101426', K, 2.2);
+        if (land >= 1) { const b = sin(t * 5) > -.85; for (const s of [-1, 1]) if (b) { oval(c, s * 9, -142, 6, 6.5, W); dot(c, s * 9 + sin(t * 6) * 2.5, -142, 2.6, K); } } text(c, 'WC', 0, -103, 28, W, 800); box(c, 18, -80, 20, 11, 3, R, K, 2); for (const y of [-36, -28, -20]) line(c, [[-28, y], [28, y]], '#2E7FC2', 3); });
+      dust(c, 0, 82, u(.72, 1.25), 100);
+    },
+    manager(c, p, u, me, t) { // výtah dolů, a rovnou hodně dolů
+      const k = u(0, .25), d = u(.65, 1.05), n = p < 1.25 ? '3' : p < 1.5 ? '2' : p < 1.75 ? '1' : p < 2 ? '0' : '-99', shake = p > 1.15 ? sin(t * 50) * 1.6 : 0;
+      at(c, shake, 0, 0, max(.01, k), () => { box(c, -74, -104, 148, 186, 4, '#3A2A1C', '#E0B14A', 6); c.save(); c.beginPath(); c.rect(-66, -96, 132, 174); c.clip(); box(c, -66, -96, 132, 174, 0, '#6B4B31'); me(); for (const s of [-1, 1]) { const x = s < 0 ? -66 - 66 * (1 - d) : 66 * (1 - d); box(c, x, -96, 66, 174, 0, '#C6CAD2', '#7C828E', 2.5); line(c, [[x + 14, -84], [x + 14, 64]], W, 4); } c.restore();
+        box(c, -42, -140, 84, 32, 6, K, '#E0B14A', 3); text(c, n, 13, -123, 21, '#FF6A5C', 800); path(c, 'M-30 -129 H-12 L-21 -115 Z', d >= 1 && sin(t * 16) > 0 ? '#FF6A5C' : '#5A2420'); });
+    },
+    tourmanager(c, p, u, me, t) { // zabalí ho do bedny a odjede s ostatní technikou
+      const k = u(0, .35), sit = u(.4, .7), lid = u(.8, 1), go = u(1.35, 2.3) ** 2 * 420, b = -sin(u(1, 1.25) * PI) * 10;
+      at(c, go, b, 0, 1, () => { if (lid < 1) { c.save(); c.beginPath(); c.rect(-200, -400, 400, 480); c.clip(); at(c, 0, sit * 78, 0, 1, () => { c.scale(1 + sit * .12, 1 - sit * .42); me(); }); c.restore(); }
+        at(c, 0, (1 - k) * 330, 0, 1, () => { for (const x of [-50, 50]) { at(c, x, 92, go * .06, 1, () => { dot(c, 0, 0, 11, G, K, 2.5); line(c, [[-6, 0], [6, 0]], S, 3); }); } box(c, -76, 0, 152, 84, 5, '#A82528', K, 3); c.strokeStyle = S; c.lineWidth = 6; c.strokeRect(-70, 6, 140, 72); for (const x of [-68, 68]) for (const y of [8, 76]) dot(c, x, y, 7, S, K, 2); at(c, 0, 42, PI, 1, () => { box(c, -48, -17, 96, 34, 3, W, K, 2); text(c, 'THIS SIDE UP', 0, 0, 12, K, 800); }); });
+        if (lid) at(c, 0, -((1 - lid) ** 2) * 220, 0, 1, () => { box(c, -78, -24, 156, 27, 5, '#C22428', K, 3); box(c, -70, -18, 140, 5, 2, S); for (const x of [-42, 42]) box(c, x - 7, -5, 14, 13, 2, S, K, 2); }); });
+      dust(c, 0, 92, u(1, 1.45), 90);
+    },
+    groundskeeper(c, p, u, me, t) { // přejede ho obří míč
+      const x = -360 + 720 * u(.2, 1.25), flat = u(.6, .78), pop = u(1.7, 1.9), k = 1 - .86 * flat * (1 - pop) + sin(u(1.9, 2.2) * PI) * .12;
+      at(c, 0, 70, 0, 1, () => { c.scale(1 + .55 * flat * (1 - pop), k); at(c, 0, -70, 0, 1, me); });
+      if (flat >= 1) dizzy(c, 0, pop ? -92 : 34, t); if (x < 350) at(c, x, -22, x / 95, 3.5, () => INV.football(c, t)); dust(c, 0, 76, u(.7, 1.2), 90);
+    },
+    designer(c, p, u, me, t) { // zamotá se do přehlídkového mola a odkutálí se
+      const k = u(.15, .85), fall = u(1.05, 1.35) ** 2, go = u(1.45, 2.35) ** 1.6 * 430, h = 104, w = 46;
+      at(c, go, 60 * fall - 6, PI / 2 * fall, 1, () => { me(); c.save(); c.beginPath(); c.rect(-90, -20, 180, (h + 4) * k); c.clip(); box(c, -w, -18, w * 2, h - 6, 10, '#D94B8A', K, 3);
+        c.beginPath(); c.rect(-w + 2, -16, w * 2 - 4, h - 10); c.clip(); for (let i = -1; i < 5; i++) { const a = ((i * 34 + p * 190 * (fall < 1 ? 1 : 1.6)) % 170 + 170) % 170 - 85; line(c, [[a - 20, -18], [a + 20, h]], '#F6B7D2', 9); } for (const y of [-12, h - 30]) box(c, -w, y, w * 2, 6, 0, L); c.restore(); });
+      dust(c, 0, 96, u(1.35, 1.8), 110);
+    },
+    stockman(c, p, u, me, t) { // zabalí ho strečovkou a odveze na paletě
+      const k = u(.15, 1), go = u(1.5, 2.4) ** 2 * 460, x = go;
+      at(c, x, 0, 0, 1, () => { box(c, -66, 70, 132, 9, 2, '#D9A766', K, 2.2); for (const i of [-54, -9, 36]) box(c, i, 79, 18, 12, 1, '#B98350', K, 2); me(); c.save(); c.beginPath(); c.rect(-90, 72 - 152 * k, 180, 152 * k); c.clip(); path(c, 'M-54 72 Q-60 10 -46 -14 Q-40 -76 0 -76 Q40 -76 46 -14 Q60 10 54 72 Z', 'rgba(214,236,250,.62)', W, 3);
+        for (let i = 0; i < 9; i++) { const w = [52, 53, 53, 50, 45, 42, 39, 32, 14][i]; line(c, [[-w, 66 - i * 17], [w, 60 - i * 17]], 'rgba(255,255,255,.8)', 3); } c.restore();
+        if (k < 1) { const a = p * 22; at(c, cos(a) * 66, 66 - 142 * k, 0, .75, () => INV.wrap(c, t)); }
+        const s = u(1.12, 1.24); if (s) at(c, 0, 22, -.14, 1 + (1 - s) * 1.6, () => { box(c, -50, -15, 100, 30, 3, '#E03A3C', K, 2.4); text(c, 'FRAGILE', 0, 1, 20, W, 800); }); });
+    },
+    host(c, p, u, me, t) { // odletí se silvestrovskou raketou
+      const f = u(.75, 1.5) ** 2, y = -f * 480, sh = p > .25 && p < .8 ? sin(t * 60) * 2 : 0, b = u(1.55, 2.4);
+      if (f < 1) at(c, sh, y, 0, 1, () => { if (p > .3) for (let i = 0; i < 7; i++) dot(c, sin(t * 40 + i * 2) * 9, 98 + i * 11, 13 - i * 1.5, [W, L, '#F28A2E', R][i % 4]);
+        line(c, [[34, 0], [34, 128]], K, 7); line(c, [[34, 0], [34, 128]], '#D9A766', 4); box(c, -40, -62, 80, 146, 8, '#3E7BFF', K, 3); path(c, 'M-46 -60 H46 L0 -142 Z', R, K, 3); for (const q of [-30, 22, 66]) box(c, -40, q, 80, 9, 0, L); me(); for (const q of [4, 28]) box(c, -44, q, 88, 9, 2, '#8A8F99', K, 2); });
+      dust(c, 0, 84, u(.78, 1.4), 120);
+      if (b) { c.save(); c.globalAlpha *= 1 - b ** 3; for (let r = 0; r < 3; r++) for (let i = 0; i < 16; i++) { const a = i * PI / 8 + r * .2, d = (60 + r * 42) * (1 - (1 - b) ** 3), x = cos(a) * d, q = -20 + sin(a) * d + b * b * 40; line(c, [[x * .8, -20 + (q + 20) * .8], [x, q]], ['#FFD27A', '#FF5D9E', '#7FD0FF'][r], 5); dot(c, x, q, 5, W); } c.restore();
+        at(c, sin(t * 4) * 20, -100 + b * 170, sin(t * 4) * .3, 1, () => { for (const s of [-1, 1]) star(c, s * 16, 0, 16, '#7FD0FF'); line(c, [[-4, 0], [4, 0]], K, 3); }); } // zbydou jen brýle
+    },
+  };
+  function exit(c, kind, q, t, x, y, k0, say) {
+    const a = Math.min(1, q / .45), e = a * a * (3 - 2 * a), p = max(0, q - .5), u = (i, j) => max(0, Math.min(1, (p - i) / (j - i))), X = x + (180 - x) * e, Y = y + (235 - y) * e;
+    const me = () => { OUCH = true; try { BOSS[kind](c, t); } finally { OUCH = false; } };
+    at(c, X, Y, q < .5 ? sin(q * 26) * .16 * (1 - q) : 0, k0 + (1.08 - k0) * e, () => q < .5 ? me() : EXIT[kind](c, p, u, me, t));
+    if (q < .45) for (let i = 0; i < 7; i++) star(c, X + cos(i * .9) * (30 + q * 170), Y + sin(i * .9) * (30 + q * 150), 9, i % 2 ? W : L);
+    if (say && q > .3 && q < 1.25) bubble(c, say, 215, 118, X, Y - 60, .95 * Math.min(1, (q - .3) * 9));
+  }
+
+  window.ART = { exit, EXIT, coat, face, FACES, head, intro, wordmark, TYPE, font, bulbs, encore, logo, firefly, INV, BOSS, STAGE, finale, podium, floor, bubble, shot, text, box, dot };
 })();
 
 </script>
@@ -1201,6 +1293,9 @@ window.LB = (() => {
     tick: [[660, 660, .09, .12, SQ, 0]], go: [[1320, 1320, .28, .12, SQ, 0]],
     showtime: [...seq([523, 659, 784, 1047, 784, 1047, 1319], .07, .1, .1), [262, 262, .6, .14, TR, .1], [2500, 2500, .5, .1, NO, .42]], load: seq([392, 587], .05, .07, .1),
     click: [[660, 990, .05, .09, SQ, 0]], win: [...seq([523, 523, 523, 698, 880, 784, 880, 1047], .13, .13, .12), [1047, 1047, .7, .12, SQ, 1.04], [523, 523, .7, .14, TR, 1.04], [659, 659, .7, .08, SQ, 1.04]],
+    // konce bossů
+    slip: [[1100, 160, .5, .1, TR, 0]], rise: [[260, 1300, 1.3, .08, TR, 0]], thud: [[130, 38, .28, .3, TR, 0], [600, 600, .14, .2, NO, 0]], ding: [[1568, 1568, .5, .1, TR, 0], [2093, 2093, .4, .06, TR, .02]],
+    roll: [[500, 500, .8, .16, NO, 0], [70, 55, .8, .16, TR, 0]], wind: [0, .16, .32, .48, .64].map((d, i) => [3200, 3200, .1, .08 + i * .01, NO, d]), launch: [[180, 1900, .85, .09, SW, 0], [1500, 1500, .8, .2, NO, 0]], cheer: [[2400, 2400, .9, .1, NO, 0], ...seq([523, 659, 784], .09, .1, .07)],
     // zhasnutí: prasklá žárovka, dvě marná bliknutí a smutné finále
     lose: [[5000, 5000, .12, .18, NO, 0], [440, 60, .45, .12, SQ, .05], [880, 880, .05, .08, SQ, .85], [780, 780, .05, .08, SQ, 1.6], ...[392, 370, 349].map((f, i) => [f, f, .2, .12, SQ, 2 + i * .26]), [330, 294, .8, .12, SQ, 2.78], [82, 73, .8, .2, TR, 2.78]],
   };
@@ -1559,18 +1654,30 @@ window.LB = (() => {
   // Odpočet 3, 2, 1: před akcí hra stojí (app.count), na konci kola 1 a 2 běží dál a čísla jen odpočítají poslední vteřiny.
   const lastSec = s => { const q = STAGES[s.stage].len - s.stageT; return s.load || s.phase !== 'run' || q > 3 || q <= 0 ? 0 : q; };
   const digit = () => app.screen !== 'play' ? 0 : app.hold ? Math.ceil(app.count / .6 - 1e-9) : Math.ceil(lastSec(app.state));
+  // Konec bosse: po posledním zásahu se hraje ještě BOW vteřin v prostředí, pak přijde finále. [poslední slova, zvuky [čas, název]]
+  const BOW = 2.9, LAST = {
+    musician: ['Stage dive!', [[.85, 'slip'], [1.45, 'cheer']]], producer: ['This is not in the timeline!', [[.6, 'pop'], [.8, 'pop'], [1.2, 'rise']]], waiter: ['Not the prosecco!', [[.6, 'slip'], [1.2, 'crate'], [1.95, 'thud'], [2.05, 'ding']]],
+    soundtech: ['Who gave that cue?', [[.65, 'stick'], [1.2, 'slip'], [2.4, 'thud']]], security: ['You are not on the list!', [[.85, 'slip'], [1.22, 'thud'], [1.7, 'stick'], [2.1, 'stick']]], manager: ['I will call the manager!', [[.55, 'ding'], [1.5, 'thud'], [1.75, 'tick'], [2, 'tick'], [2.5, 'ding']]],
+    tourmanager: ['That is not my case!', [[.75, 'stick'], [1.5, 'thud'], [1.9, 'roll']]], groundskeeper: ['Get off my grass!', [[.7, 'roll'], [1.1, 'thud'], [2.2, 'pop']]], designer: ['Darling, my runway!', [[.65, 'wind'], [1.85, 'thud'], [2, 'roll']]],
+    stockman: ['Sign here first!', [[.65, 'wind'], [1.62, 'thud'], [2.05, 'roll']]], host: ['Three, two... oh no!', [[.7, 'zap'], [.95, 'zap'], [1.2, 'launch'], [2.05, 'boom']]] };
+  function bow(s, dt) {
+    const was = s.bow; s.bow += dt; s.t += dt; for (const [at, fx] of LAST[s.boss.kind][1]) if (was < at && s.bow >= at) sound.play(fx);
+    s.fx = s.fx.filter(f => (f.t += dt) < .8); if (s.note && (s.note.t -= dt) <= 0) s.note = null;
+    if (s.bow >= BOW) { show('win'); sound.play('win'); }
+  }
   let told = 0, waited = false;
   function tell() { const n = digit(), was = told; if (n === was) return; told = n; if (n) { waited = app.hold; sound.play('tick'); } else if (was === 1 && waited && app.screen === 'play' && !app.hold) sound.play('go'); }
   const ready = () => { app.hold = true; app.count = 1.8; };
   function tick(dt) {
     if (app.paused) return; clock += dt; sound.watch(dt); sound.music(tuneFor());
     if (app.screen === 'play' && app.hold) { if (app.count > 0 && (app.count = max(0, app.count - dt)) === 0) app.hold = false; }
+    else if (app.screen === 'play' && app.state.phase === 'win') bow(app.state, dt);
     else if (app.screen === 'play') {
       const s = app.state, kx = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0), ky = (keys.ArrowDown ? 1 : 0) - (keys.ArrowUp ? 1 : 0);
       if (kx || ky) app.target = inField({ x: s.bug.x + kx * 40, y: s.bug.y + ky * 40 });
-      step(s, dt, app.target.x, app.target.y); for (const e of new Set(s.events)) sound.play(e, e === 'say' ? TALK[s.boss.kind] : e === 'shot' ? .94 + random() * .12 : 1);
+      step(s, dt, app.target.x, app.target.y); for (const e of new Set(s.events)) sound.play(e === 'win' && s.phase === 'win' ? 'boom' : e, e === 'say' ? TALK[s.boss.kind] : e === 'shot' ? .94 + random() * .12 : 1);
       if (app.duel && !app.passed && s.score > app.duel.score) { app.passed = true; s.note = { txt: `You beat ${rival()}!`, sub: 'Keep going', t: 2.6 }; sound.play('win'); }
-      if (s.phase === 'lose') tally.add('finish'); if (s.phase !== 'run') show(s.phase);
+      if (s.phase === 'lose') tally.add('finish'); if (s.phase === 'win') { s.bow = 0; s.crate = s.plate = null; s.pickups = []; s.fog = []; } else if (s.phase !== 'run') show(s.phase);
     }
     if (!card && app.podium?.ready && app.podium.state === app.state && app.screen === app.podium.from && since() > (app.screen === 'lose' ? 5 : 2.5)) { app.podium.ready = false; show('podium'); sound.play('win'); }
     tell(); const p = ui.querySelector('.panel.off'); if (p && since() > (app.screen === 'win' ? 3.6 : 3.3)) p.classList.remove('off');
@@ -1625,7 +1732,7 @@ window.LB = (() => {
     for (let i = 0; i < 16; i++) { const k = (i * .137 + s.t * (.05 + i % 4 * .015)) % 1, x = b.x + sin(i * 2.4 + s.t * .6) * 130 * k; g.globalAlpha = .35 * sin(k * PI) * dark; ART.dot(g, x, y - k * (y - 60), 1.3, '#FFE9B0'); } g.restore();
   }
   function draw(g, s, bug = true) {
-    const L = LEVELS[s.level], z = s.size, t = s.t; ART.floor(g, L.floor, s.scroll); const lit = gloom(s); if (lit) shade(g, s, L.dusk, lit);
+    const L = LEVELS[s.level], z = s.size, t = s.t; ART.floor(g, L.floor, s.scroll); const out = s.bow >= 0 && !s.load, lit = gloom(s) * (out ? max(0, 1 - s.bow * 3) : 1); if (lit) shade(g, s, L.dusk, lit);
     if (s.show > 0) { // Showtime: barevné reflektory a konfety pod postavami
       const a = min(1, s.show, (SHOW - s.show) * 4); g.save(); g.globalCompositeOperation = 'lighter';
       ['#FF5D9E', '#FFD27A', '#7FD0FF', '#B58CFF'].forEach((c, i) => { const x = 45 + i * 90, tx = x + sin(t * 2.2 + i * 1.7) * 110, h = g.createLinearGradient(x, 34, tx, H); h.addColorStop(0, c); h.addColorStop(1, 'rgba(0,0,0,0)'); g.globalAlpha = .5 * a; g.fillStyle = h; g.beginPath(); g.moveTo(x - 6, 34); g.lineTo(tx - 75, H); g.lineTo(tx + 75, H); g.lineTo(x + 6, 34); g.fill(); }); g.restore();
@@ -1642,7 +1749,8 @@ window.LB = (() => {
     for (const e of s.enemies) put(g, e.x, e.y, .72 * FOE * z * (e.hit > 0 ? 1.18 : 1), () => { if (e.kind === 'heel') { if (e.vx < 0) g.scale(-1, 1); g.rotate(Math.atan2(e.vy, abs(e.vx)) - .55); } if (lit) glow(g, e.kind, false, e.t, lit); ART.INV[e.kind](g, e.t); });
     for (const e of s.enemies) if (e.aim) { const { x, y, t: left } = e.aim, w = 35 + left * 12; g.lineWidth = 3; g.strokeStyle = '#fff'; g.beginPath(); for (const i of [-1, 1]) for (const j of [-1, 1]) { g.moveTo(x + i * w, y + j * (w - 14)); g.lineTo(x + i * w, y + j * w); g.lineTo(x + i * (w - 14), y + j * w); } g.stroke(); }
     if (s.plate) { put(g, s.plate.x, s.plate.y, .56, () => ART.INV.plate(g, t)); tag(g, 'Shoot!', s.plate.x, s.plate.y + 23, '#7FE9FF', 15); }
-    if (!s.load) put(g, s.boss.x + (s.boss.hit > 0 ? sin(t * 90) * 3 : 0), s.boss.y, BIG, () => { if (lit) glow(g, s.boss.kind, true, 0, lit); ART.BOSS[s.boss.kind](g, t); });
+    if (out) ART.exit(g, s.boss.kind, s.bow, t, s.boss.x, s.boss.y, BIG, LAST[s.boss.kind][0]); // světla se rozsvítí a boss odchází po svém
+    else if (!s.load) put(g, s.boss.x + (s.boss.hit > 0 ? sin(t * 90) * 3 : 0), s.boss.y, BIG, () => { if (lit) glow(g, s.boss.kind, true, 0, lit); ART.BOSS[s.boss.kind](g, t); });
     for (const q of s.shots) put(g, q.x, q.y, 1, () => {
       if (q.a) g.rotate(q.a);
       if (q.laser) { g.globalAlpha = q.color ? .85 : .5; ART.box(g, -q.w / 2, -46, q.w, 92, 4, q.color || '#5CFFB0'); g.globalAlpha = 1; ART.box(g, -q.w * (q.color ? .14 : .25), -46, q.w * (q.color ? .28 : .5), 92, 1, '#F2FFF8'); }
