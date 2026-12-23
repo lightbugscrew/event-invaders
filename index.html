@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- Event INVADERS. © 2026 Light Bugs Crew. All rights reserved. Fonts VT323 and Share Tech Mono: SIL Open Font License 1.1. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -100,7 +101,7 @@ li.me{background:#FFD27A;color:#17171A;font-weight:700;margin-top:2px}
 #ui .pass.tri [data-mini=boss]{object-fit:cover;height:122px}
 #ui .pass.tri .new canvas{width:36px;height:36px}
 #ui .pass.tri h3{margin-top:5px}
-#ui .menu{bottom:26px}
+#ui .menu{bottom:37px}
 #ui .menu p{margin:8px -20px 9px}
 #ui .me2{display:grid;grid-template-columns:1fr auto;gap:6px;margin-bottom:9px}
 #ui .menu .main{min-height:50px!important;height:50px;font-size:calc(22px*var(--hk));line-height:1}
@@ -108,7 +109,7 @@ li.me{background:#FFD27A;color:#17171A;font-weight:700;margin-top:2px}
 #ui .cols button{width:38px;height:44px;min-height:0;padding:0;background:none;display:flex;align-items:center;justify-content:center}
 #ui .cols i{width:27px;height:27px;border-radius:50%;border:2px solid #A9AEB8}
 #ui .cols [aria-pressed=true] i{width:32px;height:32px;border:3px solid #FFD27A}
-#ui .made{position:absolute;right:28px;bottom:6px;color:#C6CAD2;font-size:11px;line-height:1.2}
+#ui .made{position:absolute;right:28px;bottom:6px;color:#C6CAD2;font-size:11px;line-height:1.25;text-align:right}
 #ui .shr{align-items:center}
 #ui .shr .fol{margin:0;padding:6px 14px;text-align:center;line-height:1.3}
 #ui .card{position:absolute;inset:0;z-index:5;background:#17171A;display:flex;flex-direction:column;align-items:center;gap:12px;padding:16px 28px 20px;pointer-events:auto}
@@ -1365,7 +1366,7 @@ window.LB = (() => {
     duel: () => '<div class="go"><button class="main" data-do="back">Challenge accepted</button></div>',
     board: () => `<div class="full"><h2>Leaderboard</h2>${TABS}<ol id="board"></ol>${board.url ? '' : '<p class="here">Scores on this device only.</p>'}<button class="main" data-do="back">Back</button></div>`,
     start: () => `<div class="by">by Light Bugs Crew</div><div class="ded"><a href="https://spaceinvaders.jp/" target="_blank" rel="noopener">Dedicated to the developers of Space Invaders</a></div>
-      <div class="menu"><div class="me2">${NAME}<div class="cols" role="group" aria-label="Firefly colour">${COATS.map(([n, c], i) => `<button data-color="${i}" aria-label="${n}"><i style="background:${c}"></i></button>`).join('')}</div></div><button class="main" data-do="play">Play</button><p>Drag to fly. Your light does the rest.</p><div class="pair"><button class="sec" data-do="board">Leaderboard</button><button class="sec" data-do="sound"></button></div></div><div class="made">Created by Wocier, design by Claude Code</div>`,
+      <div class="menu"><div class="me2">${NAME}<div class="cols" role="group" aria-label="Firefly colour">${COATS.map(([n, c], i) => `<button data-color="${i}" aria-label="${n}"><i style="background:${c}"></i></button>`).join('')}</div></div><button class="main" data-do="play">Play</button><p>Drag to fly. Your light does the rest.</p><div class="pair"><button class="sec" data-do="board">Leaderboard</button><button class="sec" data-do="sound"></button></div></div><div class="made">© 2026 Light Bugs Crew<br>Created by Wocier, design by Claude Code</div>`,
     pass: () => {
       const { level, run } = app.pending, L = LEVELS[level], n = LEVELS.length, gig = `ig ${run.pos + 1} of ${n}`;
       return `<div class="lan"></div><div class="clip"></div><div class="pass${L.kinds.length > 7 || L.name.length > 17 ? ' tri' : ''}"><div class="top" style="background:${L.color}"><span>${run.loop ? `Tour ${run.loop + 1}, g${gig}` : 'G' + gig}</span><span>Crew</span></div><h2>${L.name}</h2><canvas data-mini="boss" width="292" height="134"></canvas><div class="who"><b>${L.bossName}</b></div>
