@@ -888,17 +888,17 @@ window.LB = (() => {
   const COMMON = ['tape', 'cable', 'leatherman', 'glove', 'helmet'];
   // Rychlost, životy bosse, vypouštění a počet platí pro POŘADÍ akce (první řádek = první akce), zbytek pro prostředí.
   const LEVELS = [
-    { name: 'The Club', speed: 1, boss: 'musician', bossName: 'The Musician', hp: 36, release: 1.2, max: 6, kinds: [...COMMON, 'ledpar', 'speaker'], floor: 'club', color: '#C22428', dusk: .5 },
-    { name: 'The Wedding', speed: 1.04, boss: 'producer', bossName: 'The Producer', hp: 36, release: 1.16, max: 6, kinds: [...COMMON, 'mic', 'mirrorball'], floor: 'wedding', color: '#3B7F38', dusk: 0.66 },
-    { name: 'The Corporate Party', speed: 1.08, boss: 'waiter', bossName: 'The Waiter', hp: 36, release: 1.12, max: 7, kinds: [...COMMON, 'baguette', 'case'], floor: 'party', color: '#3563A6', dusk: 0.6 },
-    { name: 'The Theatre', speed: 1.12, boss: 'soundtech', bossName: 'The Sound Engineer', hp: 35, release: 1.08, max: 7, kinds: [...COMMON, 'fogmachine', 'dmx'], floor: 'theatre', color: '#8A5A2E', dusk: 0.54 },
-    { name: 'The Festival', speed: 1.16, boss: 'security', bossName: 'Security', hp: 35, release: 1.04, max: 7, kinds: [...COMMON, 'beer', 'boot'], floor: 'festival', color: '#6B4B31', dusk: 0.56 },
-    { name: 'The Hotel Lobby', speed: 1.2, boss: 'manager', bossName: 'The Hotel Manager', hp: 34, release: 1, max: 8, kinds: [...COMMON, 'pen', 'cart'], floor: 'lobby', color: '#86662A', dusk: 0.64 },
-    { name: 'The Arena', speed: 1.24, boss: 'tourmanager', bossName: 'The Tour Manager', hp: 34, release: 0.96, max: 8, kinds: [...COMMON, 'movinghead', 'truss'], floor: 'arena', color: '#565D68', dusk: 0.54 },
-    { name: 'The Stadium', speed: 1.28, boss: 'groundskeeper', bossName: 'The Groundskeeper', hp: 35, release: 0.92, max: 8, kinds: [...COMMON, 'football', 'vuvuzela'], floor: 'stadium', color: '#2F7A3A', dusk: 0.62 },
-    { name: 'The Fashion Show', speed: 1.32, boss: 'designer', bossName: 'The Designer', hp: 36, release: 0.88, max: 9, kinds: [...COMMON, 'heel', 'camera'], floor: 'fashion', color: '#8E3F81', dusk: 0.56 },
-    { name: 'The New Year\'s Eve Party', speed: 1.36, boss: 'host', bossName: 'The Host', hp: 38, release: 0.84, max: 9, kinds: [...COMMON, 'bottle', 'firecracker'], floor: 'newyear', color: '#1F7573', dusk: 0.56 },
-    { name: 'The Warehouse', speed: 1.36, boss: 'stockman', bossName: 'The Warehouseman', hp: 38, release: 0.84, max: 9, kinds: [...COMMON, 'pallet', 'wrap', 'palletjack'], floor: 'warehouse', color: '#B5561C', dusk: 0.6 },
+    { name: 'The Club', speed: 1, boss: 'musician', bossName: 'The Musician', hp: 22, release: 1.2, max: 6, kinds: [...COMMON, 'ledpar', 'speaker'], floor: 'club', color: '#C22428', dusk: .5 },
+    { name: 'The Wedding', speed: 1.04, boss: 'producer', bossName: 'The Producer', hp: 22, release: 1.16, max: 6, kinds: [...COMMON, 'mic', 'mirrorball'], floor: 'wedding', color: '#3B7F38', dusk: 0.66 },
+    { name: 'The Corporate Party', speed: 1.08, boss: 'waiter', bossName: 'The Waiter', hp: 22, release: 1.12, max: 7, kinds: [...COMMON, 'baguette', 'case'], floor: 'party', color: '#3563A6', dusk: 0.6 },
+    { name: 'The Theatre', speed: 1.12, boss: 'soundtech', bossName: 'The Sound Engineer', hp: 21, release: 1.08, max: 7, kinds: [...COMMON, 'fogmachine', 'dmx'], floor: 'theatre', color: '#8A5A2E', dusk: 0.54 },
+    { name: 'The Festival', speed: 1.16, boss: 'security', bossName: 'Security', hp: 21, release: 1.04, max: 7, kinds: [...COMMON, 'beer', 'boot'], floor: 'festival', color: '#6B4B31', dusk: 0.56 },
+    { name: 'The Hotel Lobby', speed: 1.2, boss: 'manager', bossName: 'The Hotel Manager', hp: 20, release: 1, max: 8, kinds: [...COMMON, 'pen', 'cart'], floor: 'lobby', color: '#86662A', dusk: 0.64 },
+    { name: 'The Arena', speed: 1.24, boss: 'tourmanager', bossName: 'The Tour Manager', hp: 20, release: 0.96, max: 8, kinds: [...COMMON, 'movinghead', 'truss'], floor: 'arena', color: '#565D68', dusk: 0.54 },
+    { name: 'The Stadium', speed: 1.28, boss: 'groundskeeper', bossName: 'The Groundskeeper', hp: 21, release: 0.92, max: 8, kinds: [...COMMON, 'football', 'vuvuzela'], floor: 'stadium', color: '#2F7A3A', dusk: 0.62 },
+    { name: 'The Fashion Show', speed: 1.32, boss: 'designer', bossName: 'The Designer', hp: 22, release: 0.88, max: 9, kinds: [...COMMON, 'heel', 'camera'], floor: 'fashion', color: '#8E3F81', dusk: 0.56 },
+    { name: 'The New Year\'s Eve Party', speed: 1.36, boss: 'host', bossName: 'The Host', hp: 24, release: 0.84, max: 9, kinds: [...COMMON, 'bottle', 'firecracker'], floor: 'newyear', color: '#1F7573', dusk: 0.56 },
+    { name: 'The Warehouse', speed: 1.36, boss: 'stockman', bossName: 'The Warehouseman', hp: 24, release: 0.84, max: 9, kinds: [...COMMON, 'pallet', 'wrap', 'palletjack'], floor: 'warehouse', color: '#B5561C', dusk: 0.6 },
   ];
   const ITEM = { pallet: 'Pallet', wrap: 'Stretch wrap', palletjack: 'Pallet jack', ledpar: 'LED PAR', speaker: 'Speaker', mic: 'Microphone', mirrorball: 'Mirror ball', baguette: 'Baguette', case: 'Flight case',
     fogmachine: 'Fog machine', dmx: 'DMX desk', beer: 'Beer cup', boot: 'Muddy boot', pen: 'Hotel pen', cart: 'Luggage cart', movinghead: 'Moving head', truss: 'Truss', football: 'Football', vuvuzela: 'Vuvuzela', heel: 'High heel', camera: 'Camera', bottle: 'Bottle', firecracker: 'Firecracker' };
@@ -955,6 +955,7 @@ window.LB = (() => {
   const COATS = [['Black', '#17171A'], ['Blue', '#2F4678'], ['Purple', '#573F80'], ['Green', '#2C5D4B'], ['Red', '#B3262B'], ['Orange', '#EE7B22'], ['Yellow', '#F7C531'], ['Lime', '#8CC63E'], ['Turquoise', '#1FA7A0'], ['Sky', '#6CB8EC'], ['Pink', '#F27FB2'], ['White', '#F4F4F6']]; // barvy světlušky
   // úrovně: délka, násobek vypouštění, kolik speciálních druhů, výška bosse
   const ROUND = 48; // kolo 1 a 2: 45 s hry a 3 s odpočtu
+  const TIRED = 45; // po téhle době s bossem mu každý zásah sebere dvojnásob, ať se kolo netáhne
   const STAGES = [null, { len: ROUND, rel: 1.75, sp: 0, y: 58 }, { len: ROUND, rel: 1.4, sp: 1, y: 58 }, { len: Infinity, rel: .85, sp: 9, y: 146 }];
 
   // ---------- pravidla ----------
@@ -1125,7 +1126,7 @@ window.LB = (() => {
       if (s.plate && abs(s.plate.x - q.x) < 22 && abs(s.plate.y - q.y) < 18) { const n = [50, 100, 150, 300][Math.floor(s.rng() * 4)]; s.score += n; s.events.push('plate'); pop(s, s.plate.x, s.plate.y, '+' + n, '#7FE9FF'); s.plate = null; if (!q.laser) { q.gone = true; continue; } }
       if (abs(B.x - q.x) < 34 + q.w / 2 && q.y < B.y + 48 && q.y > B.y - 60) {
         q.gone = true; if (s.stage < 3) continue;
-        if (B.open >= 1) { B.open--; B.hp--; } B.hit = .12; s.events.push('hit');
+        if (B.open >= 1) { B.open--; B.hp -= s.stageT > TIRED ? 2 : 1; } B.hit = .12; s.events.push('hit');
         if (B.hp <= 0) { s.bonus = speedBonus(s); s.score += 200 + s.bonus; s.phase = 'win'; s.enemies = []; s.bubbles = []; s.shots = []; s.events.push('win'); return; }
       }
     }
