@@ -833,17 +833,17 @@ window.LB = (() => {
   const COMMON = ['tape', 'cable', 'leatherman', 'glove', 'helmet'];
   // Rychlost, životy bosse, vypouštění a počet platí pro POŘADÍ akce (první řádek = první akce), zbytek pro prostředí.
   const LEVELS = [
-    { name: 'The Club', speed: 1, boss: 'musician', bossName: 'The Musician', hp: 36, release: 1.2, max: 6, kinds: [...COMMON, 'ledpar', 'speaker'], floor: 'club', color: '#C22428' },
-    { name: 'The Wedding', speed: 1.04, boss: 'producer', bossName: 'The Producer', hp: 36, release: 1.16, max: 6, kinds: [...COMMON, 'mic', 'mirrorball'], floor: 'wedding', color: '#3B7F38' },
-    { name: 'The Corporate Party', speed: 1.08, boss: 'waiter', bossName: 'The Waiter', hp: 36, release: 1.12, max: 7, kinds: [...COMMON, 'baguette', 'case'], floor: 'party', color: '#3563A6' },
-    { name: 'The Theatre', speed: 1.12, boss: 'soundtech', bossName: 'The Sound Engineer', hp: 35, release: 1.08, max: 7, kinds: [...COMMON, 'fogmachine', 'dmx'], floor: 'theatre', color: '#8A5A2E' },
-    { name: 'The Festival', speed: 1.16, boss: 'security', bossName: 'Security', hp: 35, release: 1.04, max: 7, kinds: [...COMMON, 'beer', 'boot'], floor: 'festival', color: '#6B4B31' },
-    { name: 'The Hotel Lobby', speed: 1.2, boss: 'manager', bossName: 'The Hotel Manager', hp: 34, release: 1, max: 8, kinds: [...COMMON, 'pen', 'cart'], floor: 'lobby', color: '#86662A' },
-    { name: 'The Arena', speed: 1.24, boss: 'tourmanager', bossName: 'The Tour Manager', hp: 34, release: 0.96, max: 8, kinds: [...COMMON, 'movinghead', 'truss'], floor: 'arena', color: '#565D68' },
-    { name: 'The Stadium', speed: 1.28, boss: 'groundskeeper', bossName: 'The Groundskeeper', hp: 35, release: 0.92, max: 8, kinds: [...COMMON, 'football', 'vuvuzela'], floor: 'stadium', color: '#2F7A3A' },
-    { name: 'The Fashion Show', speed: 1.32, boss: 'designer', bossName: 'The Designer', hp: 36, release: 0.88, max: 9, kinds: [...COMMON, 'heel', 'camera'], floor: 'fashion', color: '#8E3F81' },
-    { name: 'The New Year\'s Eve Party', speed: 1.36, boss: 'host', bossName: 'The Host', hp: 38, release: 0.84, max: 9, kinds: [...COMMON, 'bottle', 'firecracker'], floor: 'newyear', color: '#1F7573' },
-    { name: 'The Warehouse', speed: 1.36, boss: 'stockman', bossName: 'The Warehouseman', hp: 38, release: 0.84, max: 9, kinds: [...COMMON, 'pallet', 'wrap', 'palletjack'], floor: 'warehouse', color: '#B5561C' },
+    { name: 'The Club', speed: 1, boss: 'musician', bossName: 'The Musician', hp: 36, release: 1.2, max: 6, kinds: [...COMMON, 'ledpar', 'speaker'], floor: 'club', color: '#C22428', dusk: .5 },
+    { name: 'The Wedding', speed: 1.04, boss: 'producer', bossName: 'The Producer', hp: 36, release: 1.16, max: 6, kinds: [...COMMON, 'mic', 'mirrorball'], floor: 'wedding', color: '#3B7F38', dusk: 0.66 },
+    { name: 'The Corporate Party', speed: 1.08, boss: 'waiter', bossName: 'The Waiter', hp: 36, release: 1.12, max: 7, kinds: [...COMMON, 'baguette', 'case'], floor: 'party', color: '#3563A6', dusk: 0.6 },
+    { name: 'The Theatre', speed: 1.12, boss: 'soundtech', bossName: 'The Sound Engineer', hp: 35, release: 1.08, max: 7, kinds: [...COMMON, 'fogmachine', 'dmx'], floor: 'theatre', color: '#8A5A2E', dusk: 0.54 },
+    { name: 'The Festival', speed: 1.16, boss: 'security', bossName: 'Security', hp: 35, release: 1.04, max: 7, kinds: [...COMMON, 'beer', 'boot'], floor: 'festival', color: '#6B4B31', dusk: 0.56 },
+    { name: 'The Hotel Lobby', speed: 1.2, boss: 'manager', bossName: 'The Hotel Manager', hp: 34, release: 1, max: 8, kinds: [...COMMON, 'pen', 'cart'], floor: 'lobby', color: '#86662A', dusk: 0.64 },
+    { name: 'The Arena', speed: 1.24, boss: 'tourmanager', bossName: 'The Tour Manager', hp: 34, release: 0.96, max: 8, kinds: [...COMMON, 'movinghead', 'truss'], floor: 'arena', color: '#565D68', dusk: 0.54 },
+    { name: 'The Stadium', speed: 1.28, boss: 'groundskeeper', bossName: 'The Groundskeeper', hp: 35, release: 0.92, max: 8, kinds: [...COMMON, 'football', 'vuvuzela'], floor: 'stadium', color: '#2F7A3A', dusk: 0.62 },
+    { name: 'The Fashion Show', speed: 1.32, boss: 'designer', bossName: 'The Designer', hp: 36, release: 0.88, max: 9, kinds: [...COMMON, 'heel', 'camera'], floor: 'fashion', color: '#8E3F81', dusk: 0.56 },
+    { name: 'The New Year\'s Eve Party', speed: 1.36, boss: 'host', bossName: 'The Host', hp: 38, release: 0.84, max: 9, kinds: [...COMMON, 'bottle', 'firecracker'], floor: 'newyear', color: '#1F7573', dusk: 0.56 },
+    { name: 'The Warehouse', speed: 1.36, boss: 'stockman', bossName: 'The Warehouseman', hp: 38, release: 0.84, max: 9, kinds: [...COMMON, 'pallet', 'wrap', 'palletjack'], floor: 'warehouse', color: '#B5561C', dusk: 0.6 },
   ];
   const ITEM = { pallet: 'Pallet', wrap: 'Stretch wrap', palletjack: 'Pallet jack', ledpar: 'LED PAR', speaker: 'Speaker', mic: 'Microphone', mirrorball: 'Mirror ball', baguette: 'Baguette', case: 'Flight case',
     fogmachine: 'Fog machine', dmx: 'DMX desk', beer: 'Beer cup', boot: 'Muddy boot', pen: 'Hotel pen', cart: 'Luggage cart', movinghead: 'Moving head', truss: 'Truss', football: 'Football', vuvuzela: 'Vuvuzela', heel: 'High heel', camera: 'Camera', bottle: 'Bottle', firecracker: 'Firecracker' };
@@ -1210,12 +1210,27 @@ window.LB = (() => {
   }
   const effect = (c, to, at, name, k = 1) => { for (const [f, t, len, vol, type, d] of FX[name]) voice(c, to, at + d, { f: type === NO ? f : f * k, to: t * k, len, vol, type }); };
   function mixer(c) { const g = c.createGain(), l = c.createDynamicsCompressor(); g.gain.value = .85; l.threshold.value = -12; l.ratio.value = 8; l.attack.value = .003; l.release.value = .12; g.connect(l).connect(c.destination); return g; }
-  let ac = null, bus = null, song = null, songBus = null, nextAt = 0, beatNo = 0, stuck = 0;
+  let ac = null, bus = null, song = null, songBus = null, nextAt = 0, beatNo = 0, stuck = 0, ran = false, stale = false, still = 0, heard = 0;
   const sound = {
     on: false, FX, THEME, notes, bpm, length: songLength,
     toggle() { sound.on = !sound.on; if (sound.on) sound.wake(); else sound.stop(); },
-    wake() { try { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); bus = mixer(ac); const me = ac; let ran = false; ac.addEventListener('statechange', () => { if (me !== ac) return; if (ac.state === 'running') { ran = true; stuck = 0; } else if (ac.state === 'interrupted' && ran) interrupted(); }); }
-      else if (ac.state === 'interrupted' && ++stuck > 3) { ac.close(); ac = null; song = songBus = null; stuck = 0; return sound.wake(); } /* po hovoru se zvuk někdy zasekne */ if (ac.state !== 'running') ac.resume(); } catch { ac = null; } },
+    wake() {
+      try {
+        if (stale || (ac && ac.state === 'interrupted' && ++stuck > 3)) sound.drop();
+        if (!ac) {
+          const me = ac = new (window.AudioContext || window.webkitAudioContext)(); bus = mixer(ac);
+          ac.addEventListener('statechange', () => { if (me === ac && ran && !app.paused && ac.state !== 'running') sound.cut(); });
+        }
+        if (ac.state !== 'running') ac.resume();
+      } catch { ac = null; }
+    },
+    // Safari po hovoru nebo návratu z jiné aplikace tvrdí, že zvuk hraje, a přitom mlčí. Starý se proto zahodí a další klepnutí založí nový.
+    drop() { const old = ac; ac = bus = song = songBus = null; ran = stale = false; stuck = still = heard = 0; try { old?.close()?.catch?.(() => {}); } catch { /* nevadí */ } },
+    cut() { stale = true; interrupted(); },
+    watch(dt) { // hodiny zvuku stojí = telefon ho přerušil (hovor)
+      if (!sound.on || !ac || stale) return; const now = ac.currentTime;
+      if (now !== heard) { heard = now; still = 0; ran = true; } else if (ran && (still += dt) > .7) sound.cut();
+    },
     stop() { song = null; if (songBus) { try { songBus.gain.setTargetAtTime(0, ac.currentTime, .03); } catch { /* nevadí */ } songBus = null; } },
     play(name, k) { if (sound.on && ac && ac.state === 'running' && FX[name]) try { effect(ac, bus, ac.currentTime, name, k); } catch { /* bez zvuku se hraje dál */ } },
     music(o) { // volá se každý snímek, plánuje tóny kousek dopředu; o = null je ticho
@@ -1371,9 +1386,9 @@ window.LB = (() => {
     else if (action === 'go') begin(app.pending.level, app.pending.run);
     else if (action === 'next') { if (app.screen === 'win' && loadDue(app.state)) { startLoad(app.state); app.target = { x: app.state.bug.x, y: app.state.bug.y }; show('play'); } else if (app.screen === 'win' || app.screen === 'packed') { app.pending = nextRun(app.state); show(app.state.pos + 1 >= app.state.route.length ? 'end' : 'pass'); } else show('pass'); }
   }
-  function setHidden(h) { app.paused = h; if (h) pause(); if (ac && sound.on) try { if (h) ac.suspend(); else ac.resume(); } catch { /* nevadí */ } finger = null; for (const k in keys) keys[k] = false; }
+  function setHidden(h) { app.paused = h; if (h) { pause(); sound.drop(); } else if (sound.on && !matchMedia('(pointer:coarse)').matches) sound.wake(); finger = null; for (const k in keys) keys[k] = false; }
   function tick(dt) {
-    if (app.paused) return; clock += dt; sound.music(tuneFor());
+    if (app.paused) return; clock += dt; sound.watch(dt); sound.music(tuneFor());
     if (app.screen === 'play' && app.hold) { if (app.count > 0 && (app.count = max(0, app.count - dt)) === 0) app.hold = false; }
     else if (app.screen === 'play') {
       const s = app.state, kx = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0), ky = (keys.ArrowDown ? 1 : 0) - (keys.ArrowUp ? 1 : 0);
@@ -1400,8 +1415,40 @@ window.LB = (() => {
   const GOLD = k => k === 'coffee' || k === 'bulb' || k === 'crate' || k in PERKS;
   const drawItem = (g, k, t) => { if (GOLD(k)) g.drawImage(golden(k), -50, -50, 100, 100); else ART.INV[k](g, t); };
   function tag(g, txt, x, y, color = '#FFD27A', size = 18) { g.font = ART.font(size, true); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 5; g.strokeStyle = '#17171A'; g.strokeText(txt, x, y); g.fillStyle = color; g.fillText(txt, x, y); }
+  // Světlo a tma: malá mapa světla se vynásobí s podlahou (dusk = kolik světla zbývá ve stínu).
+  // Světlo dělá světluška, střely, věci k chytání a barevné reflektory. Postavy zůstávají v plných barvách a mají zářící obrys.
+  const lamp = document.createElement('canvas'); lamp.width = 90; lamp.height = 160;
+  // Zhasne se až ve třetí fázi, když jde boss sestřelit: světla dvakrát bliknou a zůstane tma (0 = světlo, 1 = tma).
+  const gloom = s => { if (app.bright || s.load || s.stage < 3) return 0; const t = s.stageT; return t < .12 ? .7 : t < .3 ? .1 : t < .42 ? .85 : t < .6 ? .25 : min(1, .25 + (t - .6) * 1.5); };
+  function shade(g, s, dusk, k) {
+    const m = lamp.getContext('2d'), b = s.bug, t = s.t, c = k => Math.round(255 * dusk * k); m.setTransform(.25, 0, 0, .25, 0, 0); m.globalCompositeOperation = 'source-over'; m.globalAlpha = 1; m.fillStyle = `rgb(${c(.86)},${c(.82)},${c(1.08)})`; m.fillRect(0, 0, W, H); m.globalCompositeOperation = 'lighter';
+    const spot = (x, y, r, c, a) => { const q = m.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, c); q.addColorStop(1, 'rgba(0,0,0,0)'); m.globalAlpha = a; m.fillStyle = q; m.fillRect(x - r, y - r, r * 2, r * 2); };
+    const cone = (x, y, k) => { const q = m.createLinearGradient(0, y, 0, 0); q.addColorStop(0, '#FFE9C0'); q.addColorStop(1, '#8A7A5C'); m.fillStyle = q; for (const [w, a] of [[215, .1], [180, .12], [145, .14], [105, .16], [65, .16]]) { m.globalAlpha = a * k; m.beginPath(); m.moveTo(x - 10, y); m.lineTo(x - w * k, 0); m.lineTo(x + w * k, 0); m.lineTo(x + 10, y); m.fill(); } };
+    if (b.lives > 0) { cone(b.x, b.y - 32, 1); spot(b.x, b.y, 105, '#FFF0D8', .5); for (const o of s.mates) cone(o.x, o.y - 20, .5); }
+    [['#FF4A6E', 0], ['#3E7BFF', 2.1], ['#FFB23E', 4.2]].forEach(([c, p]) => spot(180 + sin(t * .55 + p) * 150, 300 + cos(t * .4 + p * 1.7) * 210, 115, c, .4));
+    for (const e of s.enemies) spot(e.x, e.y, 46, '#E8FAFF', .4);
+    if (!s.load) spot(s.boss.x, s.boss.y, 105, '#FFE0F0', .4);
+    for (const q of s.shots) spot(q.x, q.y, 34, q.color || '#FFD27A', .4);
+    for (const p of [...s.pickups, ...(s.crate ? [s.crate] : []), ...(s.plate ? [s.plate] : [])]) spot(p.x, p.y, 66, '#FFE9B0', .5);
+    m.globalAlpha = 1; g.save(); g.globalAlpha = k; g.globalCompositeOperation = 'multiply'; g.imageSmoothingEnabled = true; g.drawImage(lamp, 0, 0, W, H); g.restore();
+  }
+  // Zářící obrys: silueta se jednou vyrobí a pak se jen kreslí pod postavu. Invadeři modře, boss růžově, věci k chytání mají zlatý.
+  const auras = {};
+  function aura(kind, boss) {
+    const id = (boss ? 'b' : 'i') + kind; if (auras[id]) return auras[id];
+    const n = 480, k = 2, mk = () => { const c = document.createElement('canvas'); c.width = c.height = n; return c; }, a = mk(), x = a.getContext('2d'), rim = mk(), y = rim.getContext('2d'), out = mk(), o = out.getContext('2d');
+    x.translate(n / 2, n / 2); x.scale(k, k); if (kind === 'truss') x.rotate(0); (boss ? ART.BOSS : ART.INV)[kind](x, 0); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = boss ? '#FFD9F0' : '#DDF7FF'; x.fillRect(0, 0, n, n);
+    for (let i = 0; i < 24; i++) y.drawImage(a, cos(i * PI / 12) * 5, sin(i * PI / 12) * 5);
+    o.shadowColor = boss ? '#FF5DB8' : '#4CC8FF'; for (const r of [44, 24]) { o.shadowBlur = r; o.drawImage(rim, 0, 0); } return auras[id] = out;
+  }
+  const glow = (g, kind, boss, t, k) => { g.save(); g.globalAlpha *= k; if (kind === 'truss') g.rotate(t * .7); g.drawImage(aura(kind, boss), -120, -120, 240, 240); g.restore(); };
+  function rays(g, s, dark) { // viditelný paprsek s prachem
+    const b = s.bug, y = b.y - 34; g.save(); g.globalCompositeOperation = 'lighter'; const q = g.createLinearGradient(0, y, 0, 40); q.addColorStop(0, 'rgba(255,214,130,.13)'); q.addColorStop(1, 'rgba(255,200,120,0)'); g.fillStyle = q; g.globalAlpha = dark;
+    for (const w of [170, 105, 55]) { g.beginPath(); g.moveTo(b.x - 9, y); g.lineTo(b.x - w, 40); g.lineTo(b.x + w, 40); g.lineTo(b.x + 9, y); g.fill(); }
+    for (let i = 0; i < 16; i++) { const k = (i * .137 + s.t * (.05 + i % 4 * .015)) % 1, x = b.x + sin(i * 2.4 + s.t * .6) * 130 * k; g.globalAlpha = .55 * sin(k * PI) * dark; ART.dot(g, x, y - k * (y - 60), 1.3, '#FFE9B0'); } g.restore();
+  }
   function draw(g, s, bug = true) {
-    const L = LEVELS[s.level], z = s.size, t = s.t; ART.floor(g, L.floor, s.scroll);
+    const L = LEVELS[s.level], z = s.size, t = s.t; ART.floor(g, L.floor, s.scroll); const lit = gloom(s); if (lit) shade(g, s, L.dusk, lit);
     if (s.show > 0) { // Showtime: barevné reflektory a konfety pod postavami
       const a = min(1, s.show, (SHOW - s.show) * 4); g.save(); g.globalCompositeOperation = 'lighter';
       ['#FF5D9E', '#FFD27A', '#7FD0FF', '#B58CFF'].forEach((c, i) => { const x = 45 + i * 90, tx = x + sin(t * 2.2 + i * 1.7) * 110, h = g.createLinearGradient(x, 34, tx, H); h.addColorStop(0, c); h.addColorStop(1, 'rgba(0,0,0,0)'); g.globalAlpha = .5 * a; g.fillStyle = h; g.beginPath(); g.moveTo(x - 6, 34); g.lineTo(tx - 75, H); g.lineTo(tx + 75, H); g.lineTo(x + 6, 34); g.fill(); }); g.restore();
@@ -1412,11 +1459,12 @@ window.LB = (() => {
     for (const p of s.pickups) { put(g, p.x, p.y, .8, () => s.load ? g.drawImage(golden(p.kind), -50, -50, 100, 100) : drawItem(g, p.kind, t)); if (!s.load) tag(g, 'Catch!', p.x, p.y + 42); }
     if (s.note) { g.globalAlpha = min(1, s.note.t * 3); tag(g, s.note.txt, 180, 236, '#FFD27A', 26); tag(g, s.note.sub, 180, 264, '#fff', 15); g.globalAlpha = 1; } // co chycený bonus dělá, pod postavami
     if (s.crate) { const c = s.crate; put(g, c.x, c.y, .85 * (c.hit > 0 ? 1.12 : 1), () => drawItem(g, 'crate', t)); tag(g, 'Shoot!', c.x, c.y + 42, '#7FE9FF'); }
+    if (lit && s.bug.lives > 0) rays(g, s, lit);
     for (const q of s.bubbles) ART.bubble(g, q.text, q.x, q.y, s.boss.x, s.boss.y, q.grow > 0 ? max(.05, 1 - q.grow / .5) : 1 + (10 - q.hp) * .02 + (q.hit > 0 ? .06 : 0));
-    for (const e of s.enemies) put(g, e.x, e.y, .72 * z * (e.hit > 0 ? 1.18 : 1), () => { if (e.kind === 'heel') { if (e.vx < 0) g.scale(-1, 1); g.rotate(Math.atan2(e.vy, abs(e.vx)) - .55); } ART.INV[e.kind](g, e.t); });
+    for (const e of s.enemies) put(g, e.x, e.y, .72 * z * (e.hit > 0 ? 1.18 : 1), () => { if (e.kind === 'heel') { if (e.vx < 0) g.scale(-1, 1); g.rotate(Math.atan2(e.vy, abs(e.vx)) - .55); } if (lit) glow(g, e.kind, false, e.t, lit); ART.INV[e.kind](g, e.t); });
     for (const e of s.enemies) if (e.aim) { const { x, y, t: left } = e.aim, w = 35 + left * 12; g.lineWidth = 3; g.strokeStyle = '#fff'; g.beginPath(); for (const i of [-1, 1]) for (const j of [-1, 1]) { g.moveTo(x + i * w, y + j * (w - 14)); g.lineTo(x + i * w, y + j * w); g.lineTo(x + i * (w - 14), y + j * w); } g.stroke(); }
     if (s.plate) { put(g, s.plate.x, s.plate.y, .7, () => ART.INV.plate(g, t)); tag(g, 'Shoot!', s.plate.x, s.plate.y + 28, '#7FE9FF'); }
-    if (!s.load) put(g, s.boss.x + (s.boss.hit > 0 ? sin(t * 90) * 3 : 0), s.boss.y, .85, () => ART.BOSS[s.boss.kind](g, t));
+    if (!s.load) put(g, s.boss.x + (s.boss.hit > 0 ? sin(t * 90) * 3 : 0), s.boss.y, .85, () => { if (lit) glow(g, s.boss.kind, true, 0, lit); ART.BOSS[s.boss.kind](g, t); });
     for (const q of s.shots) put(g, q.x, q.y, 1, () => {
       if (q.a) g.rotate(q.a);
       if (q.laser) { g.globalAlpha = q.color ? .85 : .5; ART.box(g, -q.w / 2, -46, q.w, 92, 4, q.color || '#5CFFB0'); g.globalAlpha = 1; ART.box(g, -q.w * (q.color ? .14 : .25), -46, q.w * (q.color ? .28 : .5), 92, 1, '#F2FFF8'); }
@@ -1478,9 +1526,10 @@ window.LB = (() => {
   addEventListener('resize', resize); resize();
   document.addEventListener('visibilitychange', () => setHidden(document.hidden));
   addEventListener('blur', pause); addEventListener('pagehide', pause);
+  try { navigator.audioSession?.addEventListener('statechange', () => { if (navigator.audioSession.state === 'interrupted' && sound.on) sound.cut(); }); } catch { /* jen novější Safari */ }
   // prohlížeč pustí zvuk až po klepnutí
   if (KEY === 'event-invaders') sound.on = soundWanted(load('-sound', true));
-  for (const n of ['pointerdown', 'pointerup', 'keydown']) addEventListener(n, () => { if (sound.on && !app.paused) sound.wake(); });
+  for (const n of ['pointerdown', 'pointerup', 'click', 'keydown']) addEventListener(n, () => { if (sound.on && !app.paused) sound.wake(); });
   const at = e => raw(e.clientX, e.clientY, stage.getBoundingClientRect());
   addEventListener('pointerdown', e => { if (app.screen === 'play' && e.pointerType !== 'mouse') touch('down', e.pointerId, at(e)); });
   addEventListener('pointermove', e => { if (app.screen !== 'play') return; if (e.pointerType === 'mouse') app.target = inField(at(e)); else touch('move', e.pointerId, at(e)); });
@@ -1496,7 +1545,8 @@ window.LB = (() => {
   app.name = String(load('-name', '')); app.coat = +load('-color', 0) || 0; setCoat(app.coat);
   show('start'); shownAt = -1;
   const LBx = { W, H, BUG_Y, PERKS, KINDS, COMMON, LEVELS, SAYS, COATS, makeRoute, firstRoute, newGame, nextRun, step, toField, drag, touch, app, sound, show, press, begin, golden, setHidden, pause, interrupted, tick, render, cleanName, soundWanted, board, boardView, renderBoard, saveScore };
-  if (!/[?&]test/.test(location.search)) { let last = performance.now(); requestAnimationFrame(function loop(n) { const dt = min(.05, max(0, (n - last) / 1000)); last = n; tick(dt); render(); requestAnimationFrame(loop); }); }
+  if (!/[?&]test/.test(location.search)) { let last = performance.now(), pace = .016; requestAnimationFrame(function loop(n) { if (app.screen === 'play' && !app.hold && !app.paused && n - last < 400) { pace += ((n - last) / 1000 - pace) * .02; if (pace > .045) app.bright = true; } // když telefon nestíhá, světla se vypnou
+    const dt = min(.05, max(0, (n - last) / 1000)); last = n; tick(dt); render(); requestAnimationFrame(loop); }); }
   return LBx;
 })();
 
