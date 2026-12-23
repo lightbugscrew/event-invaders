@@ -1170,13 +1170,13 @@ window.LB = (() => {
   function loadPlan(rng, total) {
     const plan = []; let at = 4.4, x = 180;
     for (let i = 0; i < total; i++) {
-      const gap = .3 + rng() * .5, far = i ? 40 + gap * 260 : 140, v = 150 + rng() * 110, lo = max(40, x - far), hi = min(320, x + far);
+      const gap = .25 + rng() * .4, far = i ? 40 + gap * 260 : 140, v = 150 + rng() * 110, lo = max(40, x - far), hi = min(320, x + far);
       at += i ? gap : 0; was = x; do x = lo + rng() * (hi - lo); while (abs(x - was) < 45); plan.push({ kind: LOAD[Math.floor(rng() * LOAD.length)], x, v, t: at - 545 / v });
     }
     return plan.sort((a, b) => a.t - b.t);
   }
   function startLoad(s) {
-    Object.assign(s, { load: { t: 0, n: 0, got: 0, total: 20, plan: loadPlan(s.rng, 20) }, phase: 'run', stage: 2, stageT: 0, banner: 1.6, enemies: [], shots: [], bubbles: [], pickups: [], puddles: [], fog: [], fx: [], mates: [], crate: null, plate: null, note: null, coffee: 0, show: 0, combo: 0 });
+    Object.assign(s, { load: { t: 0, n: 0, got: 0, total: 30, plan: loadPlan(s.rng, 30) }, phase: 'run', stage: 2, stageT: 0, banner: 1.6, enemies: [], shots: [], bubbles: [], pickups: [], puddles: [], fog: [], fx: [], mates: [], crate: null, plate: null, note: null, coffee: 0, show: 0, combo: 0 });
     for (const k in s.perk) s.perk[k] = 0; Object.assign(s.bug, { inv: 0, slow: 0, flip: 0, taped: 0 });
   }
   function loadStep(s, dt, tx, ty) {
@@ -1753,7 +1753,7 @@ window.LB = (() => {
       ['#FF5D9E', '#FFD27A', '#7FD0FF', '#B58CFF'].forEach((c, i) => { const x = 45 + i * 90, tx = x + sin(t * 2.2 + i * 1.7) * 110, h = g.createLinearGradient(x, 34, tx, H); h.addColorStop(0, c); h.addColorStop(1, 'rgba(0,0,0,0)'); g.globalAlpha = .5 * a; g.fillStyle = h; g.beginPath(); g.moveTo(x - 6, 34); g.lineTo(tx - 75, H); g.lineTo(tx + 75, H); g.lineTo(x + 6, 34); g.fill(); }); g.restore();
       for (let i = 0; i < 30; i++) put(g, (i * 83 + sin(t * 1.5 + i) * 14 + 360) % 360, (i * 61 + t * (50 + i % 5 * 12)) % 640, 1, () => { g.globalAlpha = a * .8; g.rotate(t * 2 + i); ART.box(g, -3, -2, 6, 4, 1, ['#FFD27A', '#fff', '#FF9AD2', '#7FD0FF'][i % 4]); }); g.globalAlpha = 1;
     }
-    if (s.load) { ART.box(g, 0, 606, W, 34, 0, '#23262E'); ART.box(g, 0, 604, W, 5, 0, '#C6CAD2'); for (let i = 0; i < s.load.got; i++) { ART.box(g, 6 + i * 17.5, 616, 15, 19, 2, i % 3 ? '#4A4A52' : '#A82528', '#C6CAD2', 1.5); } }
+    if (s.load) { ART.box(g, 0, 606, W, 34, 0, '#23262E'); ART.box(g, 0, 604, W, 5, 0, '#C6CAD2'); for (let i = 0; i < s.load.got; i++) { ART.box(g, 6 + i * 11.65, 616, 9.6, 19, 2, i % 3 ? '#4A4A52' : '#A82528', '#C6CAD2', 1.5); } }
     for (const p of s.puddles) { g.globalAlpha = min(1, p.t * 2) * .85; g.fillStyle = p.color; g.beginPath(); g.ellipse(p.x, p.y, p.r, p.r * .72, 0, 0, PI * 2); g.fill(); g.globalAlpha = 1; }
     for (const p of s.pickups) { put(g, p.x, p.y, s.load ? .56 : .62, () => s.load ? g.drawImage(golden(p.kind), -50, -50, 100, 100) : drawItem(g, p.kind, t)); if (!s.load) tag(g, 'Catch!', p.x, p.y + 33, '#FFD27A', 15); }
     if (app.screen === 'play' && !app.hold && lastSec(s)) { const q = lastSec(s), k = q % 1 || 1; g.globalAlpha = .35 + .5 * k; tag(g, String(Math.ceil(q)), 180, 350, '#FFD27A', 90 + 34 * k); g.globalAlpha = 1; } // pod postavami, ať nic nezakryje
