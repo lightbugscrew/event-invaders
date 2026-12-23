@@ -371,6 +371,10 @@ li.me{background:#FFD27A;color:#17171A;font-weight:700;margin-top:2px}
       path(c, 'M-20 -26 L-8 -26 L0 -10 L8 -26 L20 -26 L25 -6 L22 28 H-22 L-25 -6 Z', '#D9F23A', K, 2.5); line(c, [[0, -9], [0, 27]], K, 2); for (const y of [4, 16]) { line(c, [[-22, y], [22, y]], S, 5); line(c, [[-22, y + 3], [22, y + 3]], M, 1.2); }
       for (const s of [-1, 1]) line(c, [[s * 14, -24], [s * 14, 2]], S, 5);
     },
+    laptop(c, t) {
+      box(c, -25, -25, 50, 35, 4, G, K, 2.5); box(c, -21, -21, 42, 27, 2, '#101426'); ['#FF5D6C', L, '#7FE0A8', '#7FD0FF', '#C79BFF'].forEach((f, i) => { const h = 7 + abs(sin(t * 3 + i * 1.7)) * 13; box(c, -18 + i * 7.6, 4 - h, 5.6, h, 1, f); });
+      path(c, 'M-25 12 H25 L33 25 Q33 28 30 28 H-30 Q-33 28 -33 25 Z', S, K, 2.5); line(c, [[-22, 16], [22, 16]], M, 2.4); line(c, [[-25, 20.5], [25, 20.5]], M, 2.4); box(c, -7, 23, 14, 3, 1, M);
+    },
     soundcheck(c) {
       path(c, 'M-20 8 V-4 A20 20 0 0 1 20 -4 V8', null, K, 10); path(c, 'M-20 8 V-4 A20 20 0 0 1 20 -4 V8', null, '#4A90D9', 5); for (const s of [-1, 1]) { box(c, s * 20 - 8, 0, 16, 24, 6, G, K, 2.5); box(c, s * 14 - 3, 3, 6, 18, 3, '#4A90D9', K, 1.6); }
       for (const [x, y] of [[-5, 3], [5, 3]]) line(c, [[x, y + 1], [x, y + 13]], W, 4);
@@ -779,8 +783,9 @@ window.LB = (() => {
   const ITEM = { ledpar: 'LED PAR', speaker: 'Speaker', mic: 'Microphone', mirrorball: 'Mirror ball', baguette: 'Baguette', case: 'Flight case',
     fogmachine: 'Fog machine', dmx: 'DMX desk', beer: 'Beer cup', boot: 'Muddy boot', pen: 'Hotel pen', cart: 'Luggage cart', movinghead: 'Moving head', truss: 'Truss', football: 'Football', vuvuzela: 'Vuvuzela', heel: 'High heel', camera: 'Camera', bottle: 'Bottle', firecracker: 'Firecracker' };
   // bonusy ze zlatého casu: název, co dělá, jak dlouho (0 = hned nebo do prvního nárazu)
-  const PERKS = { splitter: ['Splitter!', 'Two beams at once', 8], laser: ['Laser!', 'Cuts through everything', 5], stagehand: ['Stagehand!', 'A buddy shoots with you', 8],
-    confetti: ['Confetti!', 'Sweeps the whole stage', 0], vest: ['Safety vest!', 'Next hit is free', 0], soundcheck: ['Soundcheck!', 'Everybody slows down', 5] };
+  const PERKS = { splitter: ['Splitter!', 'Two beams at once', 8], laser: ['Laser!', 'Cuts through everything', 5], stagehand: ['Stagehands!', 'Two buddies shoot with you', 8],
+    confetti: ['Confetti!', 'Sweeps the whole stage', 0], vest: ['Safety vest!', 'Next hit is free', 0], soundcheck: ['Soundcheck!', 'Everybody slows down', 5], laptop: ['Laptop!', 'Runs the whole light show', 6] };
+  const FAN = [[-.62, '#FF5D6C'], [-.31, '#FFD27A'], [0, '#7FE0A8'], [.31, '#7FD0FF'], [.62, '#C79BFF']]; // vějíř laptopu: úhel a barva
   const SAYS = {
     musician: ['More me in the monitor!', 'Is this thing on?', 'Just one more song!'],
     producer: ['Just one more tiny thing!', 'Can we make it more purple?', 'We start an hour early!'],
@@ -806,7 +811,7 @@ window.LB = (() => {
   function firstRoute(q) { const a = makeRoute(), g = +(/[?&]gig=(\d+)/.exec(q) || [])[1] - 1; return LEVELS[g] ? [g, ...a.filter(i => i !== g)] : a; }
   function newGame(level, rng = random, run = {}) {
     const pos = run.pos ?? level, row = LEVELS[pos], own = LEVELS[level], stage = 1, bag = Object.keys(PERKS);
-    for (let i = 5; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; }
+    for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; }
     return {
       level, pos, route: run.route || LEVELS.map((_, i) => i), loop: run.loop || 0, rng, size: 1,
       stage, stageT: 0, t: 0, scroll: 0, phase: 'run', banner: 1.4,
@@ -814,7 +819,7 @@ window.LB = (() => {
       coffee: 0, cool: 0, id: run.id || newId(), saved: run.saved || '', score: run.score || 0, speed: row.speed * (1 + .15 * (run.loop || 0)), release: row.release, max: row.max,
       boss: { kind: own.boss, x: 180, y: STAGES[1].y, hp: row.hp, max: row.hp, hit: 0 }, specials: own.kinds.slice(5),
       rel: .6, say: 3, sayNo: Math.floor(rng() * 3), plate: null, plateAt: 8 + rng() * 40, bulbStage: rng() < .5 ? 2 : 3, bulbAt: 3 + rng() * 5, events: [],
-      bag, crate: null, crateAt: 10 + rng() * 25, perk: { splitter: 0, laser: 0, stagehand: 0, soundcheck: 0 }, vest: !!run.vest, mate: null, note: null,
+      bag, crate: null, crateAt: 10 + rng() * 25, perk: { splitter: 0, laser: 0, stagehand: 0, soundcheck: 0, laptop: 0 }, vest: !!run.vest, mates: [], note: null,
     };
   }
   const nextRun = s => {
@@ -905,15 +910,17 @@ window.LB = (() => {
     if (b.flip > 0) { b.flip -= dt; tx = 2 * b.flipX - tx; } // DMX pult prohodí strany
     tx = clamp(tx, 30, 330); ty = clamp(ty, 220, 590);
     { const dx = tx - b.x, dy = ty - b.y, d = hypot(dx, dy), m = (b.slow > 0 ? 140 : 420) * dt; if (d <= m) { b.x = tx; b.y = ty; } else { b.x += dx / d * m; b.y += dy / d * m; } }
-    // parťák letí vedle, u kraje přeletí na druhou stranu
-    if (s.perk.stagehand > 0) { const m = s.mate = s.mate || { x: b.x, y: b.y, side: 1 }; if (b.x > 285) m.side = -1; else if (b.x < 75) m.side = 1; const k = min(1, dt * 9); m.x += (b.x + m.side * 48 - m.x) * k; m.y += (b.y + 14 - m.y) * k; } else s.mate = null;
+    // dva parťáci letí po stranách, u kraje se přitisknou blíž
+    if (s.perk.stagehand > 0) { if (!s.mates.length) s.mates = [{ x: b.x, y: b.y, side: -1 }, { x: b.x, y: b.y, side: 1 }]; const k = min(1, dt * 9); for (const m of s.mates) { m.x += (clamp(b.x + m.side * 48, 18, 342) - m.x) * k; m.y += (b.y + 14 - m.y) * k; } } else s.mates = [];
     // střelba
     for (s.cool -= dt; s.cool <= 0; s.cool += s.coffee > 0 ? .12 : .24) {
       const laser = s.perk.laser > 0;
-      for (const o of s.mate ? [b, s.mate] : [b]) for (const dx of s.perk.splitter > 0 ? [-11, 11] : [0]) s.shots.push({ x: o.x + dx, y: o.y - 38 * z, w: s.coffee > 0 ? 16 : 8, laser, seen: laser ? new Set() : null });
+      for (const o of [b, ...s.mates]) for (const dx of s.perk.splitter > 0 ? [-11, 11] : [0]) s.shots.push({ x: o.x + dx, y: o.y - 38 * z, w: s.coffee > 0 ? 16 : 8, laser, seen: laser ? new Set() : null });
+      // laptop: hlavní světluška přidá čtyři šikmé paprsky a prostřední obarví
+      if (s.perk.laptop > 0) { for (const q of s.shots) if (q.y === b.y - 38 * z && !q.vx) q.color = FAN[2][1]; for (const [a, color] of FAN) if (a) s.shots.push({ x: b.x + a * 20, y: b.y - 38 * z, w: s.coffee > 0 ? 16 : 8, a, color, laser, seen: laser ? new Set() : null, vx: 1 }); s.shots.sort((p, q) => (p.a || 0) - (q.a || 0)); }
       s.events.push(laser ? 'zap' : 'shot');
     }
-    for (const q of s.shots) q.y -= (q.laser ? 760 : 480) * dt;
+    for (const q of s.shots) { const v = q.laser ? 760 : 480; q.vx = sin(q.a || 0) * v; q.x += q.vx * dt; q.y -= cos(q.a || 0) * v * dt; }
     // boss
     B.x = 180 + sin(s.t * .75 * s.speed) * 108; B.y += (STAGES[s.stage].y - B.y) * min(1, dt * 4); B.hit = max(0, B.hit - dt);
     if ((s.rel -= dt) <= 0) { if (s.enemies.length < s.max) { release(s); s.rel = releaseGap(s); } else s.rel = .1; }
@@ -969,7 +976,7 @@ window.LB = (() => {
       }
     }
     for (const f of s.fx) f.t += dt;
-    s.fx = s.fx.filter(f => f.t < .8); s.shots = s.shots.filter(q => !q.gone && q.y > -20);
+    s.fx = s.fx.filter(f => f.t < .8); s.shots = s.shots.filter(q => !q.gone && q.y > -20 && q.x > -20 && q.x < W + 20);
     for (const k of ['enemies', 'bubbles', 'pickups']) s[k] = s[k].filter(q => !q.gone);
   }
 
@@ -996,7 +1003,7 @@ window.LB = (() => {
     boom: [[900, 900, .35, .28, NO, 0], [160, 35, .35, .25, TR, 0]], hurt: [[620, 80, .32, .15, SQ, 0], [310, 45, .36, .13, SW, .02], [1200, 1200, .16, .14, NO, 0]],
     stick: [[190, 90, .1, .14, SQ, 0], [150, 70, .14, .13, SQ, .1]], coffee: seq([523, 659, 784, 1047, 1319], .05, .07, .1),
     crate: [[1800, 1800, .12, .14, NO, 0], ...seq([392, 523, 659, 988], .06, .09, .1)], splitter: [...seq([440, 880, 554, 1109], .07, .08, .1)], laser: [[200, 2400, .4, .1, SW, 0], [100, 1200, .4, .08, SQ, 0]],
-    stagehand: seq([659, 784, 659, 1047, 1047], .075, .06, .1), confetti: [[2500, 2500, .4, .2, NO, 0], ...seq([1047, 1319, 1568, 2093, 1760, 2349], .05, .06, .08)], vest: [[330, 494, .12, .14, TR, 0], [494, 740, .2, .14, TR, .12]],
+    stagehand: seq([659, 784, 659, 1047, 1047], .075, .06, .1), confetti: [[2500, 2500, .4, .2, NO, 0], ...seq([1047, 1319, 1568, 2093, 1760, 2349], .05, .06, .08)], laptop: [...seq([523, 784, 1047], .08, .09, .1), [1568, 1568, .3, .09, TR, .24], [784, 1568, .25, .06, SW, .24]], vest: [[330, 494, .12, .14, TR, 0], [494, 740, .2, .14, TR, .12]],
     soundcheck: [[880, 440, .3, .1, SQ, 0], [660, 220, .45, .1, TR, .25]], zap: [[2200, 1500, .06, .028, SW, 0]], saved: [[700, 350, .12, .13, TR, 0], [988, 988, .2, .1, SQ, .1]],
     bulb: seq([784, 988, 1175, 1568, 1976], .07, .12, .1), plate: seq([1568, 2093, 1568, 2093, 2637, 3136], .055, .06, .09),
     stage: [...seq([330, 440, 554, 659], .08, .1, .1), [659, 659, .3, .1, SQ, .32]], say: seq([260, 340, 230, 390, 300], .065, .05, .08),
@@ -1069,6 +1076,7 @@ window.LB = (() => {
   const KEY = 'event-invaders' + (/[?&]test/.test(location.search) ? '-test' : '');
   const load = (k, d) => { try { return JSON.parse(localStorage.getItem(KEY + k)) ?? d; } catch { return d; } };
   const store = (k, v) => { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch { /* bez paměti se hraje dál */ } };
+  const soundWanted = v => v !== false; // zvuk hraje od začátku, kdo si ho vypne, tomu zůstane vypnutý
   const newId = () => random().toString(36).slice(2, 12) + Date.now().toString(36);
   const cleanName = t => [...String(t).replace(/\p{C}/gu, '').replace(/^[=+\-@'\s]+/, '').trim()].slice(0, 12).join('').trim() || 'Light Bug';
   let mem = null;
@@ -1221,8 +1229,12 @@ window.LB = (() => {
     for (const e of s.enemies) if (e.aim) { const { x, y, t: left } = e.aim, w = 35 + left * 12; g.lineWidth = 3; g.strokeStyle = '#fff'; g.beginPath(); for (const i of [-1, 1]) for (const j of [-1, 1]) { g.moveTo(x + i * w, y + j * (w - 14)); g.lineTo(x + i * w, y + j * w); g.lineTo(x + i * (w - 14), y + j * w); } g.stroke(); }
     if (s.plate) { put(g, s.plate.x, s.plate.y, .7, () => ART.INV.plate(g, t)); tag(g, 'Shoot!', s.plate.x, s.plate.y + 28, '#7FE9FF'); }
     put(g, s.boss.x + (s.boss.hit > 0 ? sin(t * 90) * 3 : 0), s.boss.y, .85, () => ART.BOSS[s.boss.kind](g, t));
-    for (const q of s.shots) if (q.laser) { ART.box(g, q.x - q.w / 2, q.y - 46, q.w, 92, 4, 'rgba(92,255,176,.45)'); ART.box(g, q.x - q.w / 4, q.y - 46, q.w / 2, 92, 2, '#E9FFF4'); } else put(g, q.x, q.y, 1, () => { g.scale(q.w / 8, 1); ART.shot(g, 0, 0); });
-    if (bug && s.mate) put(g, s.mate.x, s.mate.y, .23 * z, () => ART.firefly(g, t + .3, { lives: 5 }));
+    for (const q of s.shots) put(g, q.x, q.y, 1, () => {
+      if (q.a) g.rotate(q.a);
+      if (q.laser) { g.globalAlpha = q.color ? .85 : .5; ART.box(g, -q.w / 2, -46, q.w, 92, 4, q.color || '#5CFFB0'); g.globalAlpha = 1; ART.box(g, -q.w * (q.color ? .14 : .25), -46, q.w * (q.color ? .28 : .5), 92, 1, '#F2FFF8'); }
+      else if (q.color) ART.box(g, -q.w / 2, -13, q.w, 26, 4, q.color, '#fff', 2); else { g.scale(q.w / 8, 1); ART.shot(g, 0, 0); }
+    });
+    if (bug) for (const m of s.mates) put(g, m.x, m.y, .23 * z, () => ART.firefly(g, t + m.side * .3, { lives: 5 }));
     if (bug && s.vest) { g.lineWidth = 7; g.strokeStyle = '#17171A'; g.beginPath(); g.arc(s.bug.x, s.bug.y, 46 * z, 0, PI * 2); g.stroke(); g.lineWidth = 4; g.strokeStyle = '#D9F23A'; g.stroke(); }
     if (bug) { g.save(); if (s.bug.inv > 0 && sin(s.t * 26) > 0) g.globalAlpha = .45; put(g, s.bug.x, s.bug.y, .36 * z, () => ART.firefly(g, t, { lives: s.bug.lives })); g.restore(); if (s.bug.taped > 0) put(g, s.bug.x, s.bug.y + 4, .5 * z, () => ART.INV.tape(g, t)); }
     for (const p of s.fog) { const a = min(1, p.t, (3 - p.t) * 3) * .8, r = p.r * (1.25 - p.t * .08), h = g.createRadialGradient(p.x, p.y, r * .2, p.x, p.y, r); h.addColorStop(0, `rgba(245,245,250,${a})`); h.addColorStop(1, 'rgba(245,245,250,0)'); g.fillStyle = h; g.fillRect(p.x - r, p.y - r, r * 2, r * 2); }
@@ -1241,7 +1253,7 @@ window.LB = (() => {
   // Prohra: poslední žárovka praskne, reflektor párkrát marně zabliká, zůstanou jen oči
   function drawLose(g, s, T) {
     const dark = T < .5 ? .25 : T < .85 ? .8 : T < 1.15 ? .35 : T < 1.6 ? .9 : T < 1.8 ? .55 : 1;
-    draw(g, { ...s, bug: { ...s.bug, inv: 0, slow: 0 }, banner: 0, bubbles: [], fx: [], crate: null, mate: null, note: null }); g.fillStyle = `rgba(11,10,18,${dark})`; g.fillRect(0, 0, W, H);
+    draw(g, { ...s, bug: { ...s.bug, inv: 0, slow: 0 }, banner: 0, bubbles: [], fx: [], crate: null, mates: [], note: null }); g.fillStyle = `rgba(11,10,18,${dark})`; g.fillRect(0, 0, W, H);
     if (T < .6) { g.save(); g.translate(23, 58); g.globalAlpha = 1 - T / .6; for (let i = 0; i < 9; i++) { const a = i * PI / 4.5, r = 8 + T * 70; put(g, cos(a) * r, sin(a) * r + T * T * 60, 1, () => { g.rotate(i + T * 6); ART.box(g, -3, -2, 6, 4, 1, i % 2 ? '#FFE08A' : '#fff'); }); } g.restore(); }
     if (dark < .6 && T > .5) put(g, s.bug.x, s.bug.y, .36 * s.size, () => ART.firefly(g, clock, { lives: 0 }));
     if (dark < .6) return;
@@ -1273,7 +1285,7 @@ window.LB = (() => {
   addEventListener('resize', resize); resize();
   document.addEventListener('visibilitychange', () => setHidden(document.hidden));
   // prohlížeč pustí zvuk až po klepnutí
-  if (KEY === 'event-invaders') sound.on = load('-sound', false) === true;
+  if (KEY === 'event-invaders') sound.on = soundWanted(load('-sound', true));
   for (const n of ['pointerdown', 'pointerup', 'keydown']) addEventListener(n, () => { if (sound.on && !app.paused) sound.wake(); });
   const at = e => raw(e.clientX, e.clientY, stage.getBoundingClientRect());
   addEventListener('pointerdown', e => { if (app.screen === 'play' && e.pointerType !== 'mouse') touch('down', e.pointerId, at(e)); });
@@ -1288,7 +1300,7 @@ window.LB = (() => {
   ui.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'name') { e.target.blur(); if (app.screen !== 'start') save(); } });
   app.name = String(load('-name', ''));
   show('start'); shownAt = -1;
-  const LBx = { W, H, BUG_Y, PERKS, KINDS, COMMON, LEVELS, SAYS, makeRoute, firstRoute, newGame, nextRun, step, toField, drag, touch, app, sound, show, press, begin, golden, setHidden, tick, render, cleanName, board, boardView, renderBoard, saveScore };
+  const LBx = { W, H, BUG_Y, PERKS, KINDS, COMMON, LEVELS, SAYS, makeRoute, firstRoute, newGame, nextRun, step, toField, drag, touch, app, sound, show, press, begin, golden, setHidden, tick, render, cleanName, soundWanted, board, boardView, renderBoard, saveScore };
   if (!/[?&]test/.test(location.search)) { let last = performance.now(); requestAnimationFrame(function loop(n) { const dt = min(.05, max(0, (n - last) / 1000)); last = n; tick(dt); render(); requestAnimationFrame(loop); }); }
   return LBx;
 })();
