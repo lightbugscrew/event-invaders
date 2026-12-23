@@ -1303,6 +1303,15 @@ window.LB = (() => {
     },
     clearLocal() { mem = []; store('-scores', mem); },
   };
+  // ---------- anonymní počítadlo ----------
+  // Posílá jen to, co se stalo (otevřeno, začato, dohráno), nic o hráči. Počítá se jen na veřejné adrese a hra na nic nečeká.
+  const tally = {
+    from: Date.parse('2026-12-31T00:00:00+01:00'), now: () => Date.now(), // do vydání se jen testuje a nic se nepočítá
+    on: !!board.url && location.hostname === GAME.split('/')[0],
+    send(list) { try { fetch(board.url, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ count: list }), keepalive: true }).catch(() => {}); } catch { /* bez počítadla se hraje dál */ } },
+    add(...list) { if (tally.on && tally.now() >= tally.from) tally.send(list); },
+    open() { if (!tally.on || tally.now() < tally.from) return; const seen = load('-seen', false); store('-seen', true); tally.add('open', ...(!seen && load('-seen', false) ? ['new'] : []), ...(app.duel ? ['challenge'] : [])); },
+  };
   function boardView(rows, me, limit = 10) {
     const v = rows.map(r => ({ name: r.name, score: r.score, me: false })); if (me && me.rank <= limit) v.splice(me.rank - 1, 0, { name: me.name, score: me.score, me: true });
     const out = v.slice(0, limit).map((r, i) => ({ rank: i + 1, ...r })); if (me && me.rank > limit) out.push({ rank: me.rank, name: me.name, score: me.score, me: true }); return out;
@@ -1412,8 +1421,8 @@ window.LB = (() => {
     else if (action === 'back') show('start');
     else if (action === 'sound') { sound.toggle(); store('-sound', sound.on); labels(); }
     else if (action === 'play' || action === 'retry') { app.passed = false; const route = firstRoute(location.search); app.pending = { level: route[0], run: { score: 0, lives: 5, loop: 0, pos: 0, route } }; show('pass'); }
-    else if (action === 'go') begin(app.pending.level, app.pending.run);
-    else if (action === 'next') { if (app.screen === 'win' && loadDue(app.state)) { startLoad(app.state); app.target = { x: app.state.bug.x, y: app.state.bug.y }; show('play'); } else if (app.screen === 'win' || app.screen === 'packed') { app.pending = nextRun(app.state); show(app.state.pos + 1 >= app.state.route.length ? 'end' : 'pass'); } else show('pass'); }
+    else if (action === 'go') { if (!app.pending.run.pos && !app.pending.run.loop) tally.add('start'); begin(app.pending.level, app.pending.run); }
+    else if (action === 'next') { if (app.screen === 'win' && loadDue(app.state)) { startLoad(app.state); app.target = { x: app.state.bug.x, y: app.state.bug.y }; show('play'); } else if (app.screen === 'win' || app.screen === 'packed') { app.pending = nextRun(app.state); const done = app.state.pos + 1 >= app.state.route.length; if (done) tally.add('tour'); show(done ? 'end' : 'pass'); } else show('pass'); }
   }
   // ---------- kartička se skóre do stories (1080 × 1920) ----------
   // Instagram zakrývá horních asi 80 a dolních asi 110 bodů z 640, proto je vše důležité uprostřed.
@@ -1449,12 +1458,12 @@ window.LB = (() => {
   // Výzva jde jako text s odkazem bez obrázku: WhatsApp na iPhonu by u obrázku text zahodil a nebylo by na co klepnout.
   async function battle() {
     const b = card?.box.querySelector('[data-do=battle]'); if (!b) return;
-    if (touchy() && navigator.share) { try { await navigator.share({ text: `Can you beat my ${num(app.state.score)} points in Event INVADERS?`, url: myLink() }); return; } catch (e) { if (e.name === 'AbortError') return; } }
-    if (await copyLink()) b.textContent = 'Link copied!'; else prompt('Copy the link:', myLink());
+    if (touchy() && navigator.share) { try { await navigator.share({ text: `Can you beat my ${num(app.state.score)} points in Event INVADERS?`, url: myLink() }); tally.add('sent'); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    tally.add('sent'); if (await copyLink()) b.textContent = 'Link copied!'; else prompt('Copy the link:', myLink());
   }
   async function sendCard() {
     if (!card?.file) return; copyLink(); if (!canShare()) return saveCard();
-    try { await navigator.share({ files: [card.file] }); } catch (e) { if (e.name !== 'AbortError' && card) saveCard(); } // zavřená nabídka není chyba
+    try { await navigator.share({ files: [card.file] }); tally.add('sent'); } catch (e) { if (e.name !== 'AbortError' && card) saveCard(); } // zavřená nabídka není chyba
   }
   function setHidden(h) { app.paused = h; if (h) { pause(); sound.drop(); } else if (sound.on && !matchMedia('(pointer:coarse)').matches) sound.wake(); finger = null; for (const k in keys) keys[k] = false; }
   function tick(dt) {
@@ -1465,7 +1474,7 @@ window.LB = (() => {
       if (kx || ky) app.target = inField({ x: s.bug.x + kx * 40, y: s.bug.y + ky * 40 });
       step(s, dt, app.target.x, app.target.y); for (const e of new Set(s.events)) sound.play(e, e === 'say' ? TALK[s.boss.kind] : e === 'shot' ? .94 + random() * .12 : 1);
       if (app.duel && !app.passed && s.score > app.duel.score) { app.passed = true; s.note = { txt: `You beat ${rival()}!`, sub: 'Keep going', t: 2.6 }; sound.play('win'); }
-      if (s.phase !== 'run') show(s.phase);
+      if (s.phase === 'lose') tally.add('finish'); if (s.phase !== 'run') show(s.phase);
     }
     if (!card && app.podium?.ready && app.podium.state === app.state && app.screen === app.podium.from && since() > (app.screen === 'lose' ? 5 : 2.5)) { app.podium.ready = false; show('podium'); sound.play('win'); }
     const p = ui.querySelector('.panel.off'); if (p && since() > (app.screen === 'win' ? 3.6 : 3.3)) p.classList.remove('off');
@@ -1616,8 +1625,8 @@ window.LB = (() => {
   ui.addEventListener('focusout', () => setTimeout(resize, 100));
   ui.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'name') { e.target.blur(); if (app.screen !== 'start') save(); } });
   app.name = String(load('-name', '')); app.coat = +load('-color', 0) || 0; setCoat(app.coat);
-  app.duel = duelFrom(location.search); show(app.duel ? 'duel' : 'start'); shownAt = -1;
-  const LBx = { W, H, BUG_Y, PERKS, KINDS, COMMON, LEVELS, SAYS, COATS, makeRoute, firstRoute, newGame, nextRun, step, toField, drag, touch, app, sound, show, press, begin, golden, setHidden, pause, interrupted, tick, render, cleanName, soundWanted, board, boardView, renderBoard, saveScore, duelFrom, duelLink, drawCard, get card() { return card; } };
+  app.duel = duelFrom(location.search); show(app.duel ? 'duel' : 'start'); shownAt = -1; tally.open();
+  const LBx = { W, H, BUG_Y, PERKS, KINDS, COMMON, LEVELS, SAYS, COATS, makeRoute, firstRoute, newGame, nextRun, step, toField, drag, touch, app, sound, show, press, begin, golden, setHidden, pause, interrupted, tick, render, cleanName, soundWanted, board, boardView, renderBoard, saveScore, tally, duelFrom, duelLink, drawCard, get card() { return card; } };
   if (!/[?&]test/.test(location.search)) { let last = performance.now(), pace = .016; requestAnimationFrame(function loop(n) { if (app.screen === 'play' && !app.hold && !app.paused && n - last < 400) { pace += ((n - last) / 1000 - pace) * .02; if (pace > .045) app.bright = true; } // když telefon nestíhá, světla se vypnou
     const dt = min(.05, max(0, (n - last) / 1000)); last = n; tick(dt); render(); requestAnimationFrame(loop); }); }
   return LBx;
