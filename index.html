@@ -108,6 +108,8 @@ li.me{background:#FFD27A;color:#17171A;font-weight:700;margin-top:2px}
 #ui .menu{bottom:37px}
 #ui .menu p{margin:8px -20px 9px}
 #ui .me2{display:grid;grid-template-columns:1fr auto;gap:6px;margin-bottom:9px}
+#ui .menu .cont .sec{height:50px}
+#ui .auto{margin:8px 0 0;font-size:13px;text-align:center;color:#FFD27A}
 #ui .menu .main{min-height:50px!important;height:50px;font-size:calc(22px*var(--hk));line-height:1}
 #ui .cus{display:flex;align-items:center;gap:4px;padding:0 2px 0 6px;background:none;color:#FFD27A;font-size:15px}
 #ui .cus span{text-decoration:underline;text-underline-offset:4px}
@@ -313,6 +315,14 @@ li.me{background:#FFD27A;color:#17171A;font-weight:700;margin-top:2px}
         path(c, 'M-6 -24 Q-8 -28 0 -29 Q8 -28 6 -24 L7 -10 H-7 Z', '#FFCF6B', K, 2.2); path(c, 'M-18 -4 Q-17 -14 -12 -18', null, '#FFE6AE', 3);
         path(c, 'M-31 9 Q0 1 31 9 Q33 16 27 16 Q0 9 -27 16 Q-33 16 -31 9 Z', '#E09A1E', K, 2.4);
       }); eyes(c, 0, -2, 9, 6.5);
+    },
+    guitar(c, t) { // elektrická kytara, houpe se do rytmu
+      at(c, 0, 4, .45 + sin(t * 3) * .22, 1, () => {
+        box(c, -3.5, -31, 7, 34, 1, '#8E5B34', K, 2.2); for (const y of [-24, -18, -12]) line(c, [[-2.5, y], [2.5, y]], S, 1.5);
+        path(c, 'M-5 -29 L-7 -41 Q0 -45 8 -41 L5 -29 Z', '#2FA7A0', K, 2.2); for (const y of [-38, -33]) for (const s of [-1, 1]) dot(c, s * 8, y, 2.2, S, K, 1.2);
+        path(c, 'M-6 -3 Q-19 -15 -20 -3 Q-20 4 -17 8 Q-26 28 -9 30 Q0 32 9 30 Q26 28 17 8 Q20 4 20 -3 Q19 -15 6 -3 Z', '#2FA7A0', K, 2.5); path(c, 'M-10 14 Q-15 26 -4 27 L8 26 Q17 22 11 14 Z', W);
+        box(c, -7, 18, 14, 4, 1, K); box(c, -6, 24, 12, 3, 1, G); for (const x of [-1.6, 1.6]) line(c, [[x, -30], [x, 24]], '#F1F3F7', .9);
+      }); eyes(c, -3, 10, 7.5, 6);
     },
     ledpar(c, t) {
       path(c, 'M-27 -4 V-22 Q-27 -28 -20 -28 H20 Q27 -28 27 -22 V-4', null, G, 5);
@@ -1160,7 +1170,7 @@ window.LB = (() => {
   const KINDS = {
     tape: { hp: 1, score: 5, speed: 100, r: 14 }, cable: { hp: 1, score: 10, speed: 110, r: 14 }, leatherman: { hp: 2, score: 15, speed: 150, r: 14 },
     glove: { hp: 1, score: 10, speed: 95, r: 17 }, helmet: { hp: 2, score: 15, speed: 90, r: 17 },
-    mic: { hp: 1, score: 15, speed: 80, r: 20 }, radio: { hp: 1, score: 10, speed: 105, r: 16 }, ledpar: { hp: 1, score: 30, speed: 120, r: 16 }, speaker: { hp: 2, score: 40, speed: 80, r: 18 },
+    mic: { hp: 1, score: 15, speed: 80, r: 20 }, radio: { hp: 1, score: 10, speed: 105, r: 16 }, ledpar: { hp: 1, score: 20, speed: 120, r: 16 }, guitar: { hp: 2, score: 40, speed: 90, r: 19 }, speaker: { hp: 2, score: 40, speed: 80, r: 18 },
     mirrorball: { hp: 2, score: 40, speed: 100, r: 18 }, case: { hp: 4, score: 50, speed: 55, r: 24 }, movinghead: { hp: 2, score: 50, speed: 90, r: 17 },
     fogmachine: { hp: 1, score: 30, speed: 80, r: 18 }, dmx: { hp: 1, score: 40, speed: 85, r: 20 }, beer: { hp: 1, score: 30, speed: 100, r: 16 }, boot: { hp: 3, score: 40, speed: 60, r: 20 },
     pen: { hp: 1, score: 30, speed: 110, r: 16 }, cart: { hp: 4, score: 50, speed: 55, r: 24 }, suitcase: { hp: 1, score: 10, speed: 120, r: 13 }, truss: { hp: 4, score: 60, speed: 115, r: 34 },
@@ -1172,10 +1182,10 @@ window.LB = (() => {
     gift: { hp: 2, score: 40, speed: 80, r: 20 }, cake: { hp: 1, score: 30, speed: 90, r: 19 }, pinata: { hp: 3, score: 50, speed: 85, r: 22 }, candy: { hp: 1, score: 10, speed: 140, r: 12 },
     baguette: { hp: 1, score: 30, speed: 90, r: 20 }, halfbaguette: { hp: 1, score: 10, speed: 120, r: 12 },
   };
-  const COMMON = ['tape', 'cable', 'leatherman', 'glove', 'helmet', 'mic', 'radio'], PICK = 4; // každá akce si z běžných vezme čtyři: vysílačku vždy (Martin), tři vylosuje
+  const COMMON = ['tape', 'cable', 'leatherman', 'glove', 'helmet', 'mic', 'radio', 'ledpar'], ALWAYS = ['radio', 'ledpar'], PICK = 5; // každá akce si z běžných vezme pět: vysílačku a LED PAR vždy (Martin), tři vylosuje
   // Rychlost, životy bosse, vypouštění a počet platí pro POŘADÍ akce (první řádek = první akce), zbytek pro prostředí.
   const LEVELS = [
-    { name: 'The Club', speed: 1, boss: 'musician', bossName: 'The Musician', hp: 29, release: 1.2, max: 5, kinds: [...COMMON, 'ledpar', 'speaker'], floor: 'club', color: '#C22428', dusk: .5 },
+    { name: 'The Club', speed: 1, boss: 'musician', bossName: 'The Musician', hp: 29, release: 1.2, max: 5, kinds: [...COMMON, 'guitar', 'speaker'], floor: 'club', color: '#C22428', dusk: .5 },
     { name: 'The Wedding', speed: 1.04, boss: 'producer', bossName: 'The Producer', hp: 29, release: 1.16, max: 5, kinds: [...COMMON, 'balloon', 'mirrorball'], floor: 'wedding', color: '#3B7F38', dusk: 0.66 },
     { name: 'The Corporate Party', speed: 1.08, boss: 'waiter', bossName: 'The Waiter', hp: 29, release: 1.12, max: 5, kinds: [...COMMON, 'baguette', 'case'], floor: 'party', color: '#3563A6', dusk: 0.6 },
     { name: 'The Theatre', speed: 1.12, boss: 'soundtech', bossName: 'The Sound Engineer', hp: 27, release: 1.08, max: 5, kinds: [...COMMON, 'fogmachine', 'dmx'], floor: 'theatre', color: '#8A5A2E', dusk: 0.54 },
@@ -1190,7 +1200,7 @@ window.LB = (() => {
     { name: 'The Birthday Party', speed: 1.36, boss: 'clown', bossName: 'The Clown', hp: 31, release: 0.84, max: 7, kinds: [...COMMON, 'gift', 'cake', 'pinata'], floor: 'birthday', color: '#B83A66', dusk: 0.6 },
     { name: 'The Shopping Mall', speed: 1.36, boss: 'porter', bossName: 'The Doorman', hp: 31, release: 0.84, max: 7, kinds: [...COMMON, 'bauble', 'shopbag', 'trolley'], floor: 'mall', color: '#1E5E4A', dusk: 0.58 },
   ];
-  const ITEM = { trolley: 'Trolley', shopbag: 'Shopping bag', bauble: 'Bauble', balloon: 'Balloon', clapper: 'Clapperboard', reel: 'Film reel', dolly: 'Camera dolly', gift: 'Present', cake: 'Birthday cake', pinata: 'Pinata', pallet: 'Pallet', wrap: 'Stretch wrap', palletjack: 'Pallet jack', ledpar: 'LED PAR', speaker: 'Speaker', mic: 'Microphone', mirrorball: 'Mirror ball', baguette: 'Baguette', case: 'Flight case',
+  const ITEM = { trolley: 'Trolley', shopbag: 'Shopping bag', bauble: 'Bauble', balloon: 'Balloon', clapper: 'Clapperboard', reel: 'Film reel', dolly: 'Camera dolly', gift: 'Present', cake: 'Birthday cake', pinata: 'Pinata', pallet: 'Pallet', wrap: 'Stretch wrap', palletjack: 'Pallet jack', guitar: 'Guitar', speaker: 'Speaker', mic: 'Microphone', mirrorball: 'Mirror ball', baguette: 'Baguette', case: 'Flight case',
     fogmachine: 'Fog machine', dmx: 'DMX desk', beer: 'Beer cup', boot: 'Muddy boot', pen: 'Hotel pen', cart: 'Luggage cart', movinghead: 'Moving head', truss: 'Truss', football: 'Football', vuvuzela: 'Vuvuzela', heel: 'High heel', camera: 'Camera', bottle: 'Bottle', firecracker: 'Firecracker' };
   // bonusy ze zlatého casu: název, co dělá, jak dlouho (0 = hned nebo do prvního nárazu)
   const LASTS = 9; // kolik vteřin trvá každý chycený bonus i káva
@@ -1280,7 +1290,7 @@ window.LB = (() => {
       stage, stageT: 0, t: 0, scroll: 0, phase: 'run', banner: 1.4,
       bug: { x: 180, y: BUG_Y, lives: run.lives ?? 5, inv: 0, slow: 0, flip: 0 }, shots: [], enemies: [], bubbles: [], pickups: [], puddles: [], fog: [], fx: [],
       coffee: 0, coffeeAt: Infinity, cool: 0, id: run.id || newId(), saved: run.saved || '', score: run.score || 0, speed: row.speed * (1 + .15 * (run.loop || 0)), release: row.release, max: row.max,
-      boss: { kind: own.boss, x: 180, y: STAGES[1].y, hp: row.hp, max: row.hp, hit: 0, open: 2 }, specials: own.kinds.slice(COMMON.length), commons: ['radio', ...shuffled(COMMON.filter(k => k !== 'radio'), rng).slice(0, PICK - 1)],
+      boss: { kind: own.boss, x: 180, y: STAGES[1].y, hp: row.hp, max: row.hp, hit: 0, open: 2 }, specials: own.kinds.slice(COMMON.length), commons: [...ALWAYS, ...shuffled(COMMON.filter(k => !ALWAYS.includes(k)), rng).slice(0, PICK - ALWAYS.length)],
       rel: .6, say: 3, plate: null, plateAt: 6 + rng() * 19, bulbStage: rng() < .5 ? 2 : 3, bulbAt: 3 + rng() * 5, events: [],
       bag, crate: null, crateAt: 7 + rng() * 14, perk: { splitter: 0, laser: 0, stagehand: 0, soundcheck: 0, laptop: 0 }, vest: !!run.vest, mates: [], note: null, combo: 0, show: 0, load: null,
     };
@@ -1320,6 +1330,7 @@ window.LB = (() => {
     if (e.hp > 0) {
       s.events.push('hit');
       if (e.kind === 'helmet') { e.vy = -120; }
+      if (e.kind === 'guitar' && !e.used) { e.used = true; e.vx = (e.x < W / 2 ? 1 : -1) * 170 * s.speed; s.events.push('twang'); pop(s, e.x, e.y - 24, 'Twang!'); } // praskne struna a odletí stranou
       if (e.kind === 'bottle' && !e.used) { e.used = true; spawn(s, 'cork', e.x, e.y + 20, (s.rng() < .5 ? -1 : 1) * (.4 + s.rng() * .5)); }
       if (e.kind === 'bauble' && !e.used) { e.used = true; e.vx = (e.x < W / 2 ? 1 : -1) * 210; e.vy = v * .6; } // uražená se rozlétne ode zdi ke zdi
       if (e.kind === 'mirrorball' && !e.used) { e.used = true; const a = (s.rng() < .5 ? -1 : 1) * (.25 + s.rng() * .8); e.vx = sin(a) * v; e.vy = cos(a) * v; }
@@ -1343,6 +1354,7 @@ window.LB = (() => {
     if (e.kind === 'cable') e.x += 25 * 5 * cos(e.t * 5) * dt;
     if (e.kind === 'balloon') { e.x += 60 * cos(e.t * 1.9) * dt; e.y += v * .9 * cos(e.t * 2.6) * dt; } // pohupuje se, chvílemi i stoupá
     if (e.kind === 'trolley') { const n = Math.floor(e.t / 1.1); if (n !== e.turn) { e.turn = n; e.vx = (abs(e.vx) < 1 ? s.rng() < .5 : e.vx < 0) ? v * 1.15 : -v * 1.15; } } // zaseknuté kolečko ho táhne šikmo
+    if (e.kind === 'guitar' && !e.used) e.x += 85 * cos(e.t * 3) * dt; // houpe se do rytmu
     if (e.kind === 'pinata') e.x += 95 * cos(e.t * 2.6) * dt;
     if (e.kind === 'radio' && !e.used && e.y > 240) { e.used = true; e.vx = (dx > 0 ? 1 : -1) * v * .8; } // slyšela tě a mění směr
     if (e.kind === 'clapper') { // zastaví se, cvakne a vyrazí
@@ -1476,7 +1488,7 @@ window.LB = (() => {
       }
       if (s.plate && abs(s.plate.x - q.x) < 22 && abs(s.plate.y - q.y) < 18) { const n = [50, 100, 150, 300][Math.floor(s.rng() * 4)]; s.score += n; s.events.push('plate'); pop(s, s.plate.x, s.plate.y, '+' + n, '#7FE9FF'); s.plate = null; if (!q.laser) { q.gone = true; continue; } }
       if (abs(B.x - q.x) < 30 + q.w / 2 && q.y < B.y + 42 && q.y > B.y - 52) {
-        q.gone = true; if (s.stage < 3) continue;
+        q.gone = true; if (s.stage < 3) { const n = s.show > 0 ? 2 : 1; s.score += n; B.hit = .12; s.events.push('hit'); pop(s, q.x, B.y + 46, '+' + n); continue; } // v kolech 1 a 2 mu trefa nic neudělá, ale dá bod (Martin)
         if (B.open >= 1) { B.open--; B.hp -= s.stageT > TIRED ? 2 : 1; } B.hit = .12; s.events.push('hit');
         if (B.hp <= 0) { s.bonus = speedBonus(s); s.score += 200 + s.bonus; s.phase = 'win'; s.enemies = []; s.bubbles = []; s.shots = []; s.events.push('win'); return; }
       }
@@ -1541,6 +1553,7 @@ window.LB = (() => {
     soundcheck: [[880, 440, .3, .1, SQ, 0], [660, 220, .45, .1, TR, .25]], zap: [[2200, 1500, .06, .028, SW, 0]], saved: [[700, 350, .12, .13, TR, 0], [988, 988, .2, .1, SQ, .1]],
     bulb: seq([784, 988, 1175, 1568, 1976], .07, .12, .1), plate: seq([1568, 2093, 1568, 2093, 2637, 3136], .055, .06, .09),
     stage: [...seq([330, 440, 554, 659], .08, .1, .1), [659, 659, .3, .1, SQ, .32]], say: seq([260, 340, 230, 390, 300], .065, .05, .08),
+    twang: [[330, 320, .35, .14, TR, 0], [660, 610, .3, .08, SQ, 0], [1320, 700, .12, .05, SQ, .02]],
     snap: [[2600, 2600, .05, .22, NO, 0], [900, 300, .06, .12, SQ, .01]], tick: [[660, 660, .09, .12, SQ, 0]], go: [[1320, 1320, .28, .12, SQ, 0]],
     showtime: [...seq([523, 659, 784, 1047, 784, 1047, 1319], .07, .1, .1), [262, 262, .6, .14, TR, .1], [2500, 2500, .5, .1, NO, .42]], push: [[420, 300, .1, .07, NO, 0], [110, 80, .1, .12, TR, 0]], spot: [[420, 300, .1, .06, NO, 0], ...seq([659, 988], .07, .08, .1)],
     click: [[660, 990, .05, .09, SQ, 0]], win: [...seq([523, 523, 523, 698, 880, 784, 880, 1047], .13, .13, .12), [1047, 1047, .7, .12, SQ, 1.04], [523, 523, .7, .14, TR, 1.04], [659, 659, .7, .08, SQ, 1.04]],
@@ -1717,6 +1730,25 @@ window.LB = (() => {
   const soundWanted = v => v !== false; // zvuk hraje od začátku, kdo si ho vypne, tomu zůstane vypnutý
   const newId = () => random().toString(36).slice(2, 12) + Date.now().toString(36);
   const cleanName = t => [...String(t).replace(/\p{C}/gu, '').replace(/^[=+\-@'\s]+/, '').trim()].slice(0, 12).join('').trim() || 'Light Bug';
+  // ---------- rozehraná hra ----------
+  // Ukládá se průběžně (nápad Martin): telefon hru při hovoru nebo z ikony na ploše klidně zavře. Jen v tomhle zařízení, jedno místo, prohra ho smaže.
+  // Neukládá se poloha invaderů, ale kolo, čas, životy bosse a co už spadlo, aby se zavíráním hry nedalo nic získat.
+  const LEFT = ['coffeeAt', 'plateAt', 'crateAt', 'bulbAt']; // Infinity = už bylo, v záznamu null
+  function keepRun(s, done = s.phase === 'win' || s.phase === 'packed') {
+    if (s.phase === 'lose') return; const truck = s.phase === 'win' ? loadDue(s) : s.load && !done;
+    if (done && !truck) return store('-run', nextRun(s));
+    const at = truck ? { load: true } : { stage: s.stage, stageT: s.stageT, hp: s.boss.hp, bulbStage: s.bulbStage }; if (!truck) for (const k of LEFT) at[k] = s[k] === Infinity ? null : s[k];
+    store('-run', { level: s.level, run: { score: s.score, lives: s.bug.lives, vest: s.vest, id: s.id, saved: s.saved, loop: s.loop, pos: s.pos, route: s.route }, at });
+  }
+  function backTo({ level, run, at }) { // zpátky doprostřed akce; Continue
+    begin(level, run); const s = app.state; if (at.load) startLoad(s); else { Object.assign(s, { stage: at.stage, stageT: at.stageT, bulbStage: at.bulbStage }); s.boss.hp = at.hp; for (const k of LEFT) s[k] = at[k] ?? Infinity; s.bug.inv = 1.5; }
+    show('play'); keepRun(s); ready();
+  }
+  const dropRun = s => { if (savedRun()?.run.id === s.id) store('-run', null); };
+  function savedRun() { // poškozený nebo cizí záznam se nebere
+    const p = load('-run', null), r = p && p.run, a = p && p.at, num0 = n => Number.isFinite(n) && n >= 0, int = (n, a, b) => Number.isInteger(n) && n >= a && n <= b;
+    return r && Array.isArray(r.route) && r.route.length && r.route.every(i => int(i, 0, LEVELS.length - 1)) && int(r.pos, 0, r.route.length - 1) && r.route[r.pos] === p.level && int(r.lives, 1, 5) && int(r.score, 0, 1e9) && int(r.loop, 0, 999) && typeof r.id === 'string' && typeof r.saved === 'string' && (!a || a.load === true || (int(a.stage, 1, 3) && num0(a.stageT) && num0(a.hp) && a.hp > 0 && a.hp <= 99 && int(a.bulbStage, 2, 3) && LEFT.every(k => a[k] === null || num0(a[k])))) ? p : null;
+  }
   // ---------- výzva od kamaráda: ?beat=12340&by=Pivot ----------
   // Skóre v odkazu jde přepsat, proto se nikam neukládá a na žebříček nemá vliv.
   const GAME = 'lightbugscrew.github.io/event-invaders';
@@ -1779,7 +1811,7 @@ window.LB = (() => {
   }
   function saveScore(name) { // dvojí klepnutí uloží jednou, jedno kolo = jeden řádek
     if (saving) return saving; const s = app.state, e = { id: s.id, name: cleanName(name), score: s.score, level: s.level, loop: s.loop };
-    return saving = board.submit(e).then(ok => { saving = null; if (ok) s.saved = e.name; return ok; });
+    return saving = board.submit(e).then(ok => { saving = null; if (ok) { s.saved = e.name; s.kept = e.score; if (app.state === s && savedRun()?.run.id === s.id) keepRun(s); } return ok; });
   }
   // kdo dohrál, má uložené skóre a je celkově na 1. až 3. místě, dostane stupně vítězů
   async function checkPodium() {
@@ -1789,11 +1821,17 @@ window.LB = (() => {
     const names = r.rows.slice(0, 2).map(q => q.name); names.splice(r.rank - 1, 0, s.saved); app.podium = { rank: r.rank, names, from: on, state: s, ready: true };
   }
   function setName(t) { app.name = t; store('-name', t); }
+  const savedAs = s => `Saved ${num(s.kept)}`;
+  // Kdo jednou uložil, tomu se skóre po každé další akci uloží samo do stejného řádku; tlačítko ukáže, kolik je uloženo.
+  async function resave(s, b) {
+    b.disabled = true; if (s.kept !== s.score) { b.textContent = 'Saving...'; const ok = await saveScore(s.saved); if (!b.isConnected) return; if (!ok) { b.disabled = false; b.textContent = 'No signal. Again?'; return; } }
+    b.textContent = savedAs(s); checkPodium();
+  }
   async function save() {
     const b = $('[data-do=save]'), i = $('#name'); if (!b || b.disabled) return;
     if (!app.name && !i) { $('#ask').innerHTML = NAME; $('#name').focus(); return; }
     b.disabled = true; b.textContent = 'Saving...'; const ok = await saveScore(app.name); if (!b.isConnected) return;
-    b.textContent = ok ? 'Saved' : 'No signal. Again?'; b.disabled = ok; if (ok) { $('#ask').textContent = ''; refresh(); checkPodium(); }
+    b.textContent = ok ? savedAs(app.state) : 'No signal. Again?'; b.disabled = ok; if (ok) { $('#ask').innerHTML = app.screen === 'win' ? '<p class="auto">From now on it saves itself after every gig.</p>' : ''; refresh(); checkPodium(); }
   }
 
   // ---------- obrazovky ----------
@@ -1809,11 +1847,15 @@ window.LB = (() => {
   const SHARE = `<div class="pair shr"><button class="sec" data-do="share">Battle me</button>${LINK}</div>`;
   const MENU = '<button class="sec" data-do="menu">Main menu</button>';
   const foot = (act, txt) => `<div id="ask"></div><div class="pair"><button class="sec" data-do="save">Save score</button><button class="main" data-do="${act}">${txt}</button></div>${act === 'next' && app.screen === 'win' ? `<div class="pair shr">${MENU}${LINK}</div>` : `<div class="pair shr"><button class="sec" data-do="share">Battle me</button>${MENU}</div><div class="out">${LINK}</div>`}</div>`;
+  const again = () => { // úvod: Play, nebo volba mezi uloženou a novou hrou
+    const p = savedRun(); if (!p) return '<button class="main" data-do="play">Play</button><p>Drag to fly. Your light does the rest.</p>';
+    return `<div class="pair cont"><button class="sec" data-do="fresh">New tour</button><button class="main" data-do="continue">Continue</button></div><p>${p.run.loop ? `Tour ${p.run.loop + 1}, g` : 'G'}ig ${p.run.pos + 1} of ${p.run.route.length}, ${num(p.run.score)} points</p>`;
+  };
   const HTML = {
     duel: () => '<div class="go"><button class="main" data-do="back">Challenge accepted</button></div>',
     board: () => `<div class="full"><h2>Leaderboard</h2>${TABS}<ol id="board"></ol>${board.url ? '' : '<p class="here">Scores on this device only.</p>'}<button class="main" data-do="back">Back</button></div>`,
     start: () => `<div class="by">by Light Bugs Crew</div><div class="ded"><a href="https://spaceinvaders.jp/" target="_blank" rel="noopener">Dedicated to the developers of Space Invaders</a></div>
-      <div class="menu"><div class="me2">${NAME}<button class="cus" data-do="custom"><canvas data-mini="face" width="30" height="40"></canvas><span>Custom bug</span></button></div><button class="main" data-do="play">Play</button><p>Drag to fly. Your light does the rest.</p><div class="pair"><button class="sec" data-do="board">Leaderboard</button><button class="sec" data-do="sound"></button></div></div><div class="made">© 2026 Light Bugs Crew<br>Created by Wocier, design by Claude Code</div>`,
+      <div class="menu"><div class="me2">${NAME}<button class="cus" data-do="custom"><canvas data-mini="face" width="30" height="40"></canvas><span>Custom bug</span></button></div>${again()}<div class="pair"><button class="sec" data-do="board">Leaderboard</button><button class="sec" data-do="sound"></button></div></div><div class="made">© 2026 Light Bugs Crew<br>Created by Wocier, design by Claude Code</div>`,
     custom: () => `<h2 class="cut">Custom bug</h2><div class="shop"><div class="cols" role="group" aria-label="Colour">${COATS.map(([n, c], i) => `<button data-color="${i}" aria-label="${n}"><i style="background:${c}"></i></button>`).join('')}</div><div class="cols heads" role="group" aria-label="Face">${ART.FACES.map(([n], i) => `<button data-face="${i}" aria-label="${n}"><canvas data-mini="face" data-n="${i}" width="40" height="46"></canvas></button>`).join('')}</div><button class="main" data-do="back">Done</button></div>`,
     pass: () => {
       const { level, run } = app.pending, L = LEVELS[level], n = run.route.length, gig = `ig ${run.pos + 1} of ${n}`;
@@ -1828,7 +1870,7 @@ window.LB = (() => {
     win: () => `<div class="panel off"><div class="score"><b>${num(app.state.score)}</b><span class="plus">${app.state.bonus ? `<b>Speed bonus +${app.state.bonus}</b>` : ''}+200 boss${app.state.bug.lives < 5 ? ', +1 bulb' : ''}</span></div><p class="thx">${THANKS}</p><div class="place"><span id="place"></span>${TABS}</div><ol id="board"></ol>${foot('next', 'Next gig')}`,
     podium: () => { const p = app.podium, [head, line] = [['Headliner!', 'The stage is yours. So is the load-out.'], ['Main support!', 'So close! Just blame the sound engineer.'], ['Opening act!', 'On the podium, and first in line for catering.']][p.rank - 1];
       return `<div class="panel pod"><h2>${head}</h2><p class="big3">#${p.rank} of all time with ${num(app.state.score)} points</p><p class="thx">${line}</p><div class="pair"><button class="sec" data-do="board">Leaderboard</button><button class="main" data-do="${p.from === 'end' ? 'next' : 'retry'}">${p.from === 'end' ? 'Start tour ' + (app.state.loop + 2) : 'Play again'}</button></div>${SHARE}</div>`; },
-    packed: () => { const l = app.state.load, all = l.got === l.total; return `<div class="panel pod"><h2>${all ? 'Truck packed!' : 'Time is up!'}</h2><p class="big3">${l.got} of ${l.total} cases in place${all ? `, bonus +${l.bonus}` : ''}</p><p class="thx">${all ? 'You should see this crew play Tetris.' : 'The rest goes on your lap. Drive safe.'}</p><div class="pair">${MENU}<button class="main" data-do="next">Next gig</button></div></div>`; },
+    packed: () => { const l = app.state.load, all = l.got === l.total; return `<div class="panel pod"><h2>${all ? 'Truck packed!' : 'Time is up!'}</h2><p class="big3">${l.got} of ${l.total} cases in place${all ? `, bonus +${l.bonus}` : ''}</p><p class="thx">${all ? 'You should see this crew play Tetris.' : 'The rest goes on your lap. Drive safe.'}${savedRun()?.run.id === app.state.id ? '<br><b>Game saved.</b> Continue now or later.' : ''}</p><div class="pair">${MENU}<button class="main" data-do="next">Next gig</button></div></div>`; },
     lose: () => `<div class="panel off"><div class="score"><b>${num(app.state.score)}</b><span id="place"></span></div>${verdict()}<ol id="board"></ol>${foot('retry', 'Lights on again')}`,
     end: () => `<div class="panel"><div class="score"><b>${num(app.state.score)}</b><span>${app.state.route.length} of ${app.state.route.length} gigs</span></div>${verdict()}<p class="thx">${WORD[app.state.route.length] || app.state.route.length} gigs, one light. ${THANKS}</p><div class="place"><span id="place"></span></div><ol id="board"></ol>${foot('next', 'Start tour ' + (app.state.loop + 2))}`,
   };
@@ -1836,9 +1878,10 @@ window.LB = (() => {
   function setCoat(i) { app.coat = COATS[i] ? i : 0; ART.coat(COATS[app.coat][1]); for (const b of ui.querySelectorAll('[data-color]')) b.setAttribute('aria-pressed', +b.dataset.color === app.coat); }
   function setFace(i) { app.face = ART.face(i); for (const b of ui.querySelectorAll('[data-face]')) b.setAttribute('aria-pressed', +b.dataset.face === app.face); }
   function show(screen) {
+    if (screen === 'packed') keepRun(app.state, true); else if (screen === 'lose') dropRun(app.state);
     shutCard(); app.screen = screen; app.hold = false; app.count = 0; shownAt = clock; ui.innerHTML = HTML[screen](); labels(); finger = null; kind = screen === 'board' ? 'all' : 'tonight'; resize();
     if (screen === 'custom') { setCoat(app.coat); setFace(app.face); } if ($('#name')) $('#name').value = app.name;
-    if (['win', 'lose', 'end'].includes(screen) && app.state.saved) { $('[data-do=save]').disabled = true; $('[data-do=save]').textContent = 'Saved'; const s = app.state; if (screen === 'end') checkPodium(); else saveScore(s.saved).then(ok => { if (ok) checkPodium(); if (!ok && app.state === s && $('[data-do=save]')) { $('[data-do=save]').disabled = false; $('[data-do=save]').textContent = 'No signal. Again?'; } }); }
+    if (['win', 'lose', 'end'].includes(screen) && app.state.saved) resave(app.state, $('[data-do=save]'));
     refresh();
     const L = app.pending && LEVELS[app.pending.level], q = min(3, max(2, devicePixelRatio || 1));
     minis = [...ui.querySelectorAll('[data-mini]')].map(c => {
@@ -1846,11 +1889,11 @@ window.LB = (() => {
       return () => { g.setTransform(q, 0, 0, q, 0, 0); g.clearRect(0, 0, w, h); if (k === 'face') put(g, w / 2 - (c.dataset.n ? 1 : 0), h / 2 - 4, w / 78, () => { g.rotate(Math.PI); g.translate(0, 82); ART.head(g, clock, c.dataset.n && +c.dataset.n); }); else if (k === 'boss') { ART.floor(g, L.floor, 440); put(g, 86, 73, .82, () => ART.BOSS[L.boss](g, clock)); ART.bubble(g, SAYS[L.boss][0], 208, 52, 104, 56); } else put(g, 23, 24, GOLD(k) ? .52 : .66, () => drawItem(g, k, clock)); };
     });
   }
-  function begin(level, run) { const s = app.state = newGame(level, random, run); app.target = { x: 180, y: BUG_Y }; show('play'); }
+  function begin(level, run) { const s = app.state = newGame(level, random, run); app.target = { x: 180, y: BUG_Y }; show('play'); keepRun(s); }
   // pauza: tlačítko, klávesa, hovor nebo přepnutí jinam. Zpátky se jde vždy klepnutím a odpočtem.
   function pause() {
     if (app.screen !== 'play' || app.state.phase !== 'run' || (app.hold && !app.count)) return;
-    app.hold = true; app.count = 0; ui.innerHTML = HTML.hold(); labels(); finger = null; for (const k in keys) keys[k] = false;
+    keepRun(app.state); app.hold = true; app.count = 0; ui.innerHTML = HTML.hold(); labels(); finger = null; for (const k in keys) keys[k] = false;
   }
   function resume() { if (!app.hold || app.count) return; app.count = 1.8; app.target = { x: app.state.bug.x, y: app.state.bug.y }; ui.innerHTML = HTML.play(); }
   // zvuk přerušený telefonem (iPhone) = hovor; znovu nejdřív za 10 s, aby šlo hrát i při hlasitém hovoru
@@ -1862,8 +1905,8 @@ window.LB = (() => {
     else if (action === 'resume') resume();
     else if (action === 'quit') { app.state.phase = 'lose'; show('lose'); }
     else if (action === 'menu') { // jedno klepnutí navíc, když by se ztratilo rozjeté turné nebo neuložené skóre
-      const b = $('[data-do=menu]'), s = app.state, lost = s.score > 0 && !s.saved, going = app.screen === 'win' || app.screen === 'packed';
-      if ((lost || going) && b && !b.dataset.sure) { b.dataset.sure = 1; b.textContent = lost ? 'Leave unsaved?' : 'End this tour?'; } else show('start');
+      const b = $('[data-do=menu]'), s = app.state, lost = s.score > 0 && !s.saved, going = app.screen === 'win' || app.screen === 'packed', kept = going && savedRun()?.run.id === s.id; // turné je uložené, není se na co ptát
+      if (!kept && (lost || going) && b && !b.dataset.sure) { b.dataset.sure = 1; b.textContent = lost ? 'Leave unsaved?' : 'End this tour?'; } else show('start');
     }
     else if (action === 'save') save();
     else if (action === 'again') refresh();
@@ -1876,9 +1919,11 @@ window.LB = (() => {
     else if (action === 'custom') show('custom');
     else if (action === 'sound') { sound.toggle(); store('-sound', sound.on); labels(); }
     else if (action === 'play' || action === 'retry') { app.passed = false; const route = firstRoute(location.search); app.pending = { level: route[0], run: { score: 0, lives: 5, loop: 0, pos: 0, route } }; show('pass'); }
+    else if (action === 'continue') { const p = savedRun(); if (!p) return show('start'); app.passed = !!app.duel && p.run.score > app.duel.score; if (p.at) return backTo(p); app.pending = p; show('pass'); }
+    else if (action === 'fresh') { const b = $('[data-do=fresh]'); if (b.dataset.sure) press('play'); else { b.dataset.sure = 1; b.textContent = 'Start over?'; } }
     else if (action === 'go') { if (!app.pending.run.pos && !app.pending.run.loop) tally.add('start'); begin(app.pending.level, app.pending.run); ready(); }
     else if (action === 'undo' || action === 'redo') { if (app.state.load && !app.hold) { loadBack(app.state, action === 'redo'); sound.play('click'); } }
-    else if (action === 'next') { if (app.screen === 'win' && loadDue(app.state)) { startLoad(app.state); app.target = { x: app.state.bug.x, y: app.state.bug.y }; show('play'); ready(); } else if (app.screen === 'win' || app.screen === 'packed') { app.pending = nextRun(app.state); const done = app.state.pos + 1 >= app.state.route.length; if (done) tally.add('tour'); show(done ? 'end' : 'pass'); } else show('pass'); }
+    else if (action === 'next') { if (app.screen === 'win' && loadDue(app.state)) { startLoad(app.state); keepRun(app.state); app.target = { x: app.state.bug.x, y: app.state.bug.y }; show('play'); ready(); } else if (app.screen === 'win' || app.screen === 'packed') { app.pending = nextRun(app.state); const done = app.state.pos + 1 >= app.state.route.length; if (done) tally.add('tour'); show(done ? 'end' : 'pass'); } else show('pass'); }
   }
   // ---------- kartička se skóre do stories (1080 × 1920) ----------
   // Instagram zakrývá horních asi 80 a dolních asi 110 bodů z 640, proto je vše důležité uprostřed.
@@ -1950,7 +1995,8 @@ window.LB = (() => {
       if (kx || ky) app.target = inField({ x: s.bug.x + kx * 40, y: s.bug.y + ky * 40 });
       step(s, dt, app.target.x, app.target.y); for (const e of new Set(s.events)) sound.play(e === 'win' && s.phase === 'win' ? 'boom' : e, e === 'say' ? TALK[s.boss.kind] : e === 'shot' ? .94 + random() * .12 : 1);
       if (app.duel && !app.passed && s.score > app.duel.score) { app.passed = true; s.note = { txt: `You beat ${rival()}!`, sub: 'Keep going', t: 2.6 }; sound.play('win'); }
-      if (s.phase === 'lose') tally.add('finish'); if (s.phase === 'win') { s.bow = 0; s.crate = s.plate = null; s.pickups = []; s.fog = []; } else if (s.phase !== 'run') show(s.phase);
+      if (s.phase === 'run' && (app.kept = (app.kept || 0) + dt) > 2) { app.kept = 0; keepRun(s); }
+      if (s.phase === 'lose') tally.add('finish'); if (s.phase === 'win') { keepRun(s); s.bow = 0; s.crate = s.plate = null; s.pickups = []; s.fog = []; } else if (s.phase !== 'run') show(s.phase);
     }
     if (!card && app.podium?.ready && app.podium.state === app.state && app.screen === app.podium.from && since() > (app.screen === 'lose' ? 5 : 2.5)) { app.podium.ready = false; show('podium'); sound.play('win'); }
     tell(); const p = ui.querySelector('.panel.off'); if (p && since() > (app.screen === 'win' ? 3.6 : 3.3)) p.classList.remove('off');
@@ -2125,7 +2171,7 @@ window.LB = (() => {
   ui.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'name') { e.target.blur(); if (app.screen !== 'start') save(); } });
   app.name = String(load('-name', '')); app.coat = +load('-color', 0) || 0; setCoat(app.coat); setFace(+load('-face', 0) || 0);
   app.duel = duelFrom(location.search); show(app.duel ? 'duel' : 'start'); shownAt = -1; tally.open(); if (board.url) warm();
-  const LBx = { LOADS, LOAD_TIME, startLoad, loadMove, loadBack, loadTouch, wayTo, spotAt, W, H, BUG_Y, PERKS, KINDS, COMMON, LEVELS, SAYS, nextLine, COATS, setCoat, setFace, makeRoute, firstRoute, newGame, nextRun, step, toField, drag, touch, app, sound, show, press, begin, golden, setHidden, pause, interrupted, tick, render, cleanName, soundWanted, board, known, warm, boardView, renderBoard, saveScore, tally, duelFrom, duelLink, drawCard, get card() { return card; } };
+  const LBx = { LOADS, LOAD_TIME, startLoad, loadMove, loadBack, loadTouch, wayTo, spotAt, W, H, BUG_Y, PERKS, KINDS, COMMON, LEVELS, SAYS, nextLine, COATS, setCoat, setFace, makeRoute, firstRoute, newGame, nextRun, savedRun, keepRun, step, toField, drag, touch, app, sound, show, press, begin, golden, setHidden, pause, interrupted, tick, render, cleanName, soundWanted, board, known, warm, boardView, renderBoard, saveScore, tally, duelFrom, duelLink, drawCard, get card() { return card; } };
   if (!/[?&]test/.test(location.search)) { let last = performance.now(), pace = .016; requestAnimationFrame(function loop(n) { if (app.screen === 'play' && !app.hold && !app.paused && n - last < 400) { pace += ((n - last) / 1000 - pace) * .02; if (pace > .045) app.bright = true; } // když telefon nestíhá, světla se vypnou
     const dt = min(.05, max(0, (n - last) / 1000)); last = n; tick(dt); render(); requestAnimationFrame(loop); }); }
   return LBx;
