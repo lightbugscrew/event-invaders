@@ -391,7 +391,6 @@ li.me{background:#FFD27A;color:#17171A;font-weight:700;margin-top:2px}
     },
     parcel(c) { box(c, -15, -13, 30, 26, 2, '#D9A766', K, 2.4); box(c, -4, -13, 8, 26, 0, '#F3DDB4'); eyes(c, 0, 0, 6, 5); },
     wrap(c, t) {
-      path(c, `M12 -14 Q${32 + sin(t * 6) * 5} -20 30 4 T${26 + sin(t * 6 + 1) * 6} 30`, null, 'rgba(255,255,255,.55)', 9); path(c, `M12 -14 Q${32 + sin(t * 6) * 5} -20 30 4 T${26 + sin(t * 6 + 1) * 6} 30`, null, '#8FD3E3', 1.6);
       box(c, -15, -23, 30, 44, 7, '#D6F1F7', K, 2.5); for (const x of [-8, 7]) line(c, [[x, -18], [x, 16]], W, 3); oval(c, 0, -23, 15, 5.5, '#B4E2EE', K, 2.2); oval(c, 0, -23, 6, 2.4, '#9A6236', K, 1.6); box(c, -5, 21, 10, 7, 2, '#9A6236', K, 1.8);
       eyes(c, 0, 0, 7.5, 6);
     },
