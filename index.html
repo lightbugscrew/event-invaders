@@ -1167,7 +1167,7 @@ window.LB = (() => {
     gift: { hp: 2, score: 40, speed: 80, r: 20 }, cake: { hp: 1, score: 30, speed: 90, r: 19 }, pinata: { hp: 3, score: 50, speed: 85, r: 22 }, candy: { hp: 1, score: 10, speed: 140, r: 12 },
     baguette: { hp: 1, score: 30, speed: 90, r: 20 }, halfbaguette: { hp: 1, score: 10, speed: 120, r: 12 },
   };
-  const COMMON = ['tape', 'cable', 'leatherman', 'glove', 'helmet', 'mic', 'radio'], PICK = 4; // každá akce si z běžných vylosuje čtyři, ať se tolik neopakují
+  const COMMON = ['tape', 'cable', 'leatherman', 'glove', 'helmet', 'mic', 'radio'], PICK = 4; // každá akce si z běžných vezme čtyři: vysílačku vždy (Martin), tři vylosuje
   // Rychlost, životy bosse, vypouštění a počet platí pro POŘADÍ akce (první řádek = první akce), zbytek pro prostředí.
   const LEVELS = [
     { name: 'The Club', speed: 1, boss: 'musician', bossName: 'The Musician', hp: 29, release: 1.2, max: 5, kinds: [...COMMON, 'ledpar', 'speaker'], floor: 'club', color: '#C22428', dusk: .5 },
@@ -1275,7 +1275,7 @@ window.LB = (() => {
       stage, stageT: 0, t: 0, scroll: 0, phase: 'run', banner: 1.4,
       bug: { x: 180, y: BUG_Y, lives: run.lives ?? 5, inv: 0, slow: 0, flip: 0 }, shots: [], enemies: [], bubbles: [], pickups: [], puddles: [], fog: [], fx: [],
       coffee: 0, coffeeAt: Infinity, cool: 0, id: run.id || newId(), saved: run.saved || '', score: run.score || 0, speed: row.speed * (1 + .15 * (run.loop || 0)), release: row.release, max: row.max,
-      boss: { kind: own.boss, x: 180, y: STAGES[1].y, hp: row.hp, max: row.hp, hit: 0, open: 2 }, specials: own.kinds.slice(COMMON.length), commons: shuffled(COMMON, rng).slice(0, PICK),
+      boss: { kind: own.boss, x: 180, y: STAGES[1].y, hp: row.hp, max: row.hp, hit: 0, open: 2 }, specials: own.kinds.slice(COMMON.length), commons: ['radio', ...shuffled(COMMON.filter(k => k !== 'radio'), rng).slice(0, PICK - 1)],
       rel: .6, say: 3, plate: null, plateAt: 6 + rng() * 19, bulbStage: rng() < .5 ? 2 : 3, bulbAt: 3 + rng() * 5, events: [],
       bag, crate: null, crateAt: 7 + rng() * 14, perk: { splitter: 0, laser: 0, stagehand: 0, soundcheck: 0, laptop: 0 }, vest: !!run.vest, mates: [], note: null, combo: 0, show: 0, load: null,
     };
