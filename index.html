@@ -473,6 +473,17 @@ li.me{background:#FFD27A;color:#17171A;font-weight:700;margin-top:2px}
         const body = 'M-26 -9 H7 L10 -25 L15 -17 L20 -25 L22 -14 L32 -5 L29 4 H22 L20 15 H-26 Z'; path(c, body, f[0], K, 5); c.save(); c.clip(new Path2D(body)); for (let i = 0; i < 5; i++) { box(c, -34, -26 + i * 9, 70, 9, 0, f[i % 4]); for (let x = -32; x < 34; x += 6) line(c, [[x, -26 + i * 9 + 4], [x, -26 + i * 9 + 9]], 'rgba(0,0,0,.22)', 1.4); } c.restore(); eyes(c, 13, -8, 6.5, 5.4); });
     },
     candy(c, t) { at(c, 0, 0, wob(t) * .3, 1, () => { for (const s of [-1, 1]) path(c, `M${s * 9} 0 L${s * 21} -9 L${s * 18} 0 L${s * 21} 9 Z`, '#FF9AD2', K, 2); dot(c, 0, 0, 12, '#F0384A', K, 2.3); path(c, 'M-7 -8 Q0 0 -5 10 M3 -11 Q9 0 4 11', null, W, 2.6); }); eyes(c, 0, 0, 5, 4.6); },
+    trolley(c, t) { // nákupní vozík s jedním zaseknutým kolečkem
+      path(c, 'M-29 -21 H-21 L-13 12 H20', null, K, 7); path(c, 'M-29 -21 H-21 L-13 12 H20', null, S, 3.4); line(c, [[-31, -21], [-23, -21]], R, 6);
+      path(c, 'M-21 -17 H27 L21 8 H-14 Z', '#AEB6C2', K, 2.5); for (const x of [-11, -1, 9, 19]) line(c, [[x, -15], [x - 1, 6]], '#6B707A', 1.6); for (const y of [-9, -1]) line(c, [[-18, y], [23, y]], '#6B707A', 1.6);
+      dot(c, -10, 21, 5.5, G, K, 2); at(c, 17, 21, wob(t) * .5, 1, () => { dot(c, 0, 0, 5.5, '#8F1D20', K, 2); line(c, [[0, -9], [0, 0]], K, 2.4); }); eyes(c, 3, -5, 9, 6.3);
+    },
+    shopbag(c, t) { // papírová taška ze slevy
+      at(c, 0, 0, wob(t) * .05, 1, () => { path(c, 'M-9 -16 Q-9 -31 0 -31 Q9 -31 9 -16', null, K, 5); path(c, 'M-9 -16 Q-9 -31 0 -31 Q9 -31 9 -16', null, '#E8D9B8', 2.2); path(c, 'M-21 -17 H21 L23 26 H-23 Z', '#E03A3C', K, 2.5); path(c, 'M13 -17 H21 L23 26 H15 Z', 'rgba(0,0,0,.18)'); text(c, 'SALE', -2, 16, 13, W, 800); }); eyes(c, 0, -3, 8.5, 6.2);
+    },
+    bauble(c, t) { // vánoční ozdoba
+      at(c, 0, -24, wob(t) * .12, 1, () => { c.translate(0, 24); dot(c, 0, -31, 4.5, null, K, 2.6); box(c, -6, -28, 12, 8, 2, L, K, 2); dot(c, 0, 1, 22, '#C8283C', K, 2.5); path(c, 'M-20 9 L-13 14 L-7 9 L0 14 L7 9 L13 14 L20 9', null, L, 3); path(c, 'M-15 -7 Q-12 -16 -4 -17', null, 'rgba(255,255,255,.85)', 4); eyes(c, 0, -2, 8.5, 6.3); });
+    },
     plate(c, t) {
       at(c, 0, 0, sin(t * 4) * .1, 1, () => { oval(c, 0, 8, 36, 10, W, K, 2.5); oval(c, 0, 6, 26, 6, S); path(c, 'M-20 5 Q-20 -18 0 -18 Q20 -18 20 5 Z', S, K, 2.5); path(c, 'M-13 -2 Q-11 -12 -4 -13', null, W, 3); dot(c, 0, -21, 4, M, K, 2); for (let i = 0; i < 5; i++) dot(c, -26 + i * 13, 11, 2.3, ((t * 6) | 0) % 5 === i ? R : L); });
     },
@@ -642,6 +653,15 @@ li.me{background:#FFD27A;color:#17171A;font-weight:700;margin-top:2px}
         front: () => { for (let i = 0; i < 3; i++) { const x = -62 + i * 13, y = -68 - (i % 2) * 14 + sin(t * 3 + i) * 3; line(c, [[-48, -14 + b], [x, y + 15]], K, 1.6); oval(c, x, y, 12, 15, hue[i], K, 2.2); path(c, `M${x - 6} ${y - 3} q1 -7 5 -8`, null, 'rgba(255,255,255,.8)', 2.5); } dot(c, -48, -12 + b, 7.5, W, K, 2);
           at(c, 54, -28 - b, .1, 1, () => { for (const [x, y, rx, ry] of [[-11, 14, 4.5, 9], [-3, 14, 4.5, 9], [12, 14, 4.5, 9], [4, 5, 15, 6], [16, -5, 5, 8], [22, -13, 9, 6], [13, -20, 4, 7], [-13, -3, 3.5, 9]]) oval(c, x, y, rx, ry, '#8CC63E', K, 2); dot(c, 24, -14, 1.7, K); }); } });
     },
+    porter(c, t) { // vrátný z obchoďáku: klíče, kniha návštěv
+      const j = sin(t * 9) * .16;
+      person(c, t, { w: 31, top: '#2F4A6B', sleeve: '#2F4A6B', legs: '#26344A', brow: '#C6CAD2', skin: '#F0BD9A',
+        chest: () => { path(c, 'M-10 -13 L0 4 L10 -13 Z', '#BFD6EC'); path(c, 'M-3.5 -10 H3.5 L5 12 L0 18 L-5 12 Z', K); for (const s of [-1, 1]) box(c, s * 22 - 7, -13, 14, 6, 2, L, K, 1.4); box(c, 8, 7, 17, 9, 2, W, K, 1.5); text(c, 'BOB', 16.5, 12, 7, K, 800); box(c, -28, 34, 56, 7, 1, K); box(c, -6, 33, 12, 9, 2, L, K, 1.4); },
+        hair: () => { for (const s of [-1, 1]) path(c, `M${s * 25} -47 Q${s * 31} -38 ${s * 25} -30 Z`, '#C6CAD2', K, 1.8); path(c, 'M-31 -60 Q-36 -80 0 -81 Q36 -80 31 -60 Q0 -68 -31 -60 Z', '#2F4A6B', K, 2.4); path(c, 'M-28 -61 Q0 -69 28 -61 L27 -53 Q0 -60 -27 -53 Z', K); path(c, 'M-27 -54 Q0 -62 27 -54 Q20 -46 0 -48 Q-20 -46 -27 -54 Z', '#17171A', '#55555D', 1.6); star(c, 0, -70, 7, L); },
+        face: () => { oval(c, 0, -29, 5, 4, '#E39A7C', K, 1.6); path(c, 'M-18 -21 Q-10 -29 0 -25 Q10 -29 18 -21 Q9 -17 0 -21 Q-9 -17 -18 -21 Z', '#C6CAD2', K, 2); },
+        l: [-54, 10, -48, -10], r: [52, 20, 38, 27],
+        front: () => { at(c, -48, -12, j, 1, () => { dot(c, 0, 15, 13, null, K, 5.5); dot(c, 0, 15, 13, null, L, 2.8); for (let i = 0; i < 5; i++) at(c, 0, 15, (i - 2) * .5 - j * 2, 1, () => { const f = i % 2 ? S : L; line(c, [[0, 13], [0, 33]], K, 6); line(c, [[0, 13], [0, 33]], f, 3); dot(c, 0, 15, 5, f, K, 1.6); line(c, [[0, 31], [5, 31]], f, 3); }); }); dot(c, -48, -10, 7.5, '#F0BD9A', K, 2); at(c, 41, 25, .1, 1, () => { box(c, -15, -19, 34, 42, 3, '#7A2E2E', K, 2.3); box(c, -11, -15, 26, 14, 1, '#F3DDB4'); text(c, 'SIGN', 2, -11.5, 7.5, K, 800); text(c, 'HERE', 2, -4.5, 7.5, K, 800); line(c, [[-10, 9], [13, 9]], '#F3DDB4', 2); line(c, [[-10, 15], [6, 15]], '#F3DDB4', 2); }); dot(c, 32, 34, 7, '#F0BD9A', K, 2); } });
+    },
     host(c, t) {
       person(c, t, { top: '#E0B14A', legs: K, chest: () => { for (let i = 0; i < 26; i++) dot(c, -20 + (i * 17) % 41, -7 + (i * 11) % 50, 1.5, i % 2 ? '#FFF0B8' : '#B98A26'); path(c, 'M-10 -13 L0 14 L10 -13 Z', W); path(c, 'M0 -8 L-10 -14 V-2 Z M0 -8 L10 -14 V-2 Z', '#D94B8A', K, 1.5); },
         hair: () => { path(c, 'M-26 -42 Q-29 -70 0 -70 Q29 -70 26 -42 Q22 -58 4 -58 Q-18 -57 -26 -42 Z', '#2C2C31', K, 2); path(c, 'M-15 -66 L4 -104 L19 -64 Q2 -58 -15 -66 Z', '#D94B8A', K, 2.4); line(c, [[-9, -76], [14, -73]], Y, 4); line(c, [[-3, -88], [9, -86]], '#7FD0FF', 4); dot(c, 4, -105, 6, Y, K, 1.8); },
@@ -699,6 +719,11 @@ li.me{background:#FFD27A;color:#17171A;font-weight:700;margin-top:2px}
        [255, 215, .1, c => path(c, 'M-70 0 q12 -22 24 0 t24 0 t24 0 t24 0 t24 0 t24 0', null, '#F2679C', 7)], [310, 370, .15, c => { box(c, -28, -24, 56, 48, 3, '#7B5BD6', '#4F3A94', 2.5); box(c, -5, -24, 10, 48, 0, L); box(c, -28, -5, 56, 10, 0, L); for (const s of [-1, 1]) oval(c, s * 9, 0, 10, 6, '#FFE08A', '#C98A1E', 1.8); }], [272, 418, -.2, c => { box(c, -19, -19, 38, 38, 3, '#5DB04C', '#357A3F', 2.5); box(c, -4, -19, 8, 38, 0, W); box(c, -19, -4, 38, 8, 0, W); }],
        [70, 340, .3, c => { path(c, 'M-17 15 L0 -26 L17 15 Z', '#F2679C', '#A92F64', 2); line(c, [[-11, 2], [11, 2]], W, 4); dot(c, 0, -26, 6, L); }], [150, 520, 0, c => { for (const [x, y, f] of [[-18, 8, '#F0384A'], [17, 13, L], [0, -18, '#7B5BD6']]) { oval(c, x, y, 18, 20, f, 'rgba(0,0,0,.2)', 1.5); dot(c, x - 6, y - 7, 4.5, 'rgba(255,255,255,.65)'); } }], [312, 600, 0, c => { for (let k = 0; k < 6; k++) { const a = k * PI / 3 + .5; at(c, cos(a) * 45, sin(a) * 45, a - PI / 2, .72, () => chairTop(c, ['#5DB04C', '#F2679C', L][k % 3])); } dot(c, 0, 0, 37, W, '#5E9DBE', 2.5); for (let i = 0; i < 5; i++) { const a = i * 1.257; dot(c, cos(a) * 23, sin(a) * 23, 7, ['#F28A2E', '#8CC63E'][i % 2], K, 1.2); } }],
        [120, 700, -.2, c => path(c, 'M-70 0 q12 -22 24 0 t24 0 t24 0 t24 0 t24 0 t24 0', null, '#FFE08A', 7)]]],
+    mall: ['#DCC5B4', c => { for (let y = 0; y < TILE; y += 80) for (let x = 0; x < 360; x += 90) { box(c, x, y, 90, 80, 0, (x / 90 + y / 80) % 2 ? '#DCC5B4' : '#D4BAA7', '#C9AD99', 1.5); path(c, `M${x + 14} ${y + 60} L${x + 60} ${y + 14}`, null, 'rgba(255,255,255,.3)', 7); path(c, `M${x} ${y - 11} L${x + 11} ${y} L${x} ${y + 11} L${x - 11} ${y} Z`, '#9A6B58'); } },
+      [[250, 130, 0, c => { for (let k = 0; k < 4; k++) { const r = 76 - k * 19; c.beginPath(); for (let i = 0; i < 28; i++) { const a = i * PI / 14 + k * .2, d = i % 2 ? r * .8 : r; c.lineTo(cos(a) * d, sin(a) * d); } c.closePath(); paint(c, ['#1F5A3A', '#27704A', '#2F8558', '#3A9A68'][k], '#174A2F', 2); for (let i = 0; i < 9 - k * 2; i++) { const a = i * 2 * PI / (9 - k * 2) + k; dot(c, cos(a) * r * .8, sin(a) * r * .8, 5, ['#E03A3C', L, '#7FD0FF', '#F2679C'][(i + k) % 4], K, 1.2); } } star(c, 0, 0, 15, L); }],
+       [70, 215, -.12, c => { path(c, 'M-20 26 L-9 -28 H9 L20 26 Z', '#F7C531', K, 2.4); path(c, 'M0 -16 L9 2 H-9 Z', null, K, 2.5); text(c, 'WET', 0, 14, 11, K, 800); }], [52, 390, 0, c => { box(c, -40, -78, 80, 156, 6, '#8D949E', '#5D636E', 3); box(c, -29, -70, 58, 140, 2, '#3A3F4A'); for (let i = 0; i < 9; i++) box(c, -27, -66 + i * 15.5, 54, 10, 1, '#666D7A'); for (const s of [-1, 1]) box(c, s * 34 - 4, -76, 8, 152, 4, K); path(c, 'M-9 6 L0 -8 L9 6', null, L, 4); }],
+       [306, 370, 0, c => { box(c, -34, -60, 68, 120, 4, '#A97146', '#6B4423', 2.5); for (let i = 1; i < 5; i++) line(c, [[-34, -60 + i * 24], [34, -60 + i * 24]], '#6B4423', 2); for (const y of [-74, 74]) { dot(c, 0, y, 21, '#7A4E33', '#4F3220', 2); for (let i = 0; i < 6; i++) dot(c, cos(i) * 11, y + sin(i) * 11, 8, '#3A9A68', '#1F5A3A', 1.2); } }],
+       [200, 545, -.1, c => { box(c, -62, -25, 124, 50, 4, '#E03A3C', W, 4); text(c, 'SALE -70 %', 0, 1, 18, W, 800); }], [64, 660, 0, c => { for (const [x, y, w, f, g] of [[-16, 6, 40, '#E03A3C', L], [19, -11, 32, '#2F8558', W], [14, 23, 26, '#4C9BE8', L]]) { box(c, x - w / 2, y - w / 2, w, w, 3, f, 'rgba(0,0,0,.35)', 2); box(c, x - 3, y - w / 2, 6, w, 0, g); box(c, x - w / 2, y - 3, w, 6, 0, g); } }], [306, 690, .5, c => { box(c, -22, -34, 44, 66, 5, null, '#6B707A', 5); for (let i = 1; i < 4; i++) line(c, [[-22, -34 + i * 16], [22, -34 + i * 16]], '#6B707A', 2); line(c, [[-10, -34], [-10, 32]], '#6B707A', 2); line(c, [[10, -34], [10, 32]], '#6B707A', 2); line(c, [[-25, 40], [25, 40]], R, 7); }]]],
     newyear: ['#3C9A98', (c, r) => { for (let y = 0; y < TILE; y += 50) for (let x = 0; x < 360; x += 60) box(c, x, y, 60, 50, 0, (x / 60 + y / 50) % 2 ? '#3C9A98' : '#358D8B'); for (let i = 0; i < 150; i++) at(c, r() * 360, r() * TILE, r() * 6, 1, () => box(c, -4, -2.5, 8, 5, 1, ['#F0C04E', '#F2A0BE', '#D8EFF0', '#F0C04E'][i % 4])); },
       [[42, 120, 0, c => { dot(c, 0, 0, 36, '#1F6564'); dot(c, 0, 0, 32, '#E9EEF6'); for (let i = 0; i < 5; i++) { const a = i * 1.257; dot(c, cos(a) * 19, sin(a) * 19, 6, '#F6D98C', '#B98A26', 1.5); } dot(c, 0, 0, 7, '#2F7D4F', '#1D5A37', 2); }], [250, 200, 0, c => path(c, 'M-60 0 q12 -22 24 0 t24 0 t24 0 t24 0 t24 0', null, '#F2A0BE', 6)], [322, 340, 0, c => { for (const [x, y, f] of [[-16, 6, '#E0B14A'], [14, 12, '#D94B8A'], [0, -16, '#D8EFF0']]) { dot(c, x, y, 17, f); dot(c, x - 5, y - 6, 4, 'rgba(255,255,255,.6)'); } }], [90, 400, .5, c => { path(c, 'M-15 14 L0 -22 L15 14 Z', '#D94B8A'); line(c, [[-10, 3], [10, 3]], '#F0C04E', 4); dot(c, 0, -22, 5, '#F0C04E'); }], [320, 560, 0, c => { dot(c, 0, 0, 36, '#1F6564'); dot(c, 0, 0, 32, '#E9EEF6'); for (let i = 0; i < 5; i++) { const a = i * 1.257 + .5; dot(c, cos(a) * 19, sin(a) * 19, 6, '#F6D98C', '#B98A26', 1.5); } dot(c, 0, 0, 7, '#2F7D4F', '#1D5A37', 2); }], [110, 610, .4, c => path(c, 'M-60 0 q12 -22 24 0 t24 0 t24 0 t24 0 t24 0', null, '#F0C04E', 6)], [40, 740, 0, c => { for (const [x, y, f] of [[-8, 4, '#D94B8A'], [16, -8, '#E0B14A']]) { dot(c, x, y, 17, f); dot(c, x - 5, y - 6, 4, 'rgba(255,255,255,.6)'); } }]]],
   };
@@ -854,6 +879,19 @@ li.me{background:#FFD27A;color:#17171A;font-weight:700;margin-top:2px}
       for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const x = 180 + s * (142 + i % 2 * 18), y = 206 - i * 17 + sin(t * 2 + i) * 3; line(c, [[x, y + 14], [180 + s * 150, 284]], 'rgba(255,255,255,.45)', 1); oval(c, x, y, 12, 14, ['#F2679C', L, '#7FE0A8', '#C79BFF'][i], K, 1.7); }
       return [[60, 78, 90, 285, '#FF9AD2'], [180, 74, 180, 285, L], [300, 78, 280, 285, '#7FD0FF']];
     },
+    mall(c, t, on) { // foaje obchoďáku, stromek se rozsvítí se světluškou
+      box(c, 0, 0, 360, 350, 0, '#E9D9CB'); box(c, 0, 0, 360, 52, 0, '#BFD9E8'); for (let x = 0; x <= 360; x += 40) line(c, [[x, 0], [x + 20, 52]], '#8D949E', 3); line(c, [[0, 52], [360, 52]], '#8D949E', 4);
+      const shop = (x, y, w, s, f) => { box(c, x, y, w, 72, 2, '#F6E7B8', K, 2.2); for (const i of [.28, .72]) { box(c, x + w * i - 7, y + 36, 14, 26, 5, f, K, 1.5); dot(c, x + w * i, y + 29, 6, '#F0BD9A', K, 1.5); } box(c, x - 3, y - 4, w + 6, 19, 2, f, K, 2); text(c, s, x + w / 2, y + 6, 12, W, 800); };
+      shop(10, 82, 84, 'SHOES', '#7B5BD6'); shop(266, 82, 84, 'TOYS', '#E03A3C'); box(c, 0, 160, 104, 13, 0, '#A79E94', K, 2); box(c, 256, 160, 104, 13, 0, '#A79E94', K, 2); for (const x0 of [0, 256]) { line(c, [[x0, 144], [x0 + 104, 144]], S, 4); for (let i = 0; i < 6; i++) line(c, [[x0 + 6 + i * 18, 144], [x0 + 6 + i * 18, 160]], S, 2); }
+      shop(10, 208, 74, 'PERFUME', '#D9577E'); path(c, 'M268 288 L332 173 H360 V288 Z', '#6B707A', K, 2.4); for (let i = 0; i < 8; i++) { const q = (i + t * 1.2) % 8 / 8; line(c, [[270 + q * 62, 284 - q * 110], [282 + q * 62, 284 - q * 110]], S, 3); } line(c, [[258, 268], [322, 153]], K, 7); 
+      box(c, 0, 288, 360, 62, 0, '#C9AD99'); box(c, 0, 286, 360, 6, 0, '#9A6B58'); for (let x = 0; x < 360; x += 60) path(c, `M${x + 8} 350 L${x + 34} 292`, null, 'rgba(255,255,255,.35)', 7);
+      box(c, 169, 262, 22, 24, 0, '#6B4423', K, 2.2); box(c, 154, 274, 52, 16, 3, '#E03A3C', K, 2.2);
+      for (const [y, w, f] of [[266, 74, '#1F5A3A'], [222, 60, '#27704A'], [182, 45, '#2F8558'], [146, 30, '#3A9A68']]) path(c, `M${180 - w} ${y} L180 ${y - 68} L${180 + w} ${y} Q${180 + w / 2} ${y + 11} 180 ${y + 2} Q${180 - w / 2} ${y + 11} ${180 - w} ${y} Z`, f, K, 2.4);
+      for (let i = 0; i < 24; i++) { const y = 118 + i * 6.3, w = (y - 92) * .34, x = 180 + sin(i * 2.4) * w, f = ['#E03A3C', L, '#7FD0FF', '#F2679C'][i % 4]; if (on > .3 && sin(t * 5 + i * 1.9) > -.4) dot(c, x, y, 11 * on, 'rgba(255,240,170,.35)'); dot(c, x, y, 4.8, f, K, 1.2); }
+      if (on > .3) dot(c, 180, 78, 30 * on, 'rgba(255,226,140,.45)'); star(c, 180, 78, 16, on > .3 ? '#FFE08A' : '#A8863F'); logo(c, 180, 282, 13);
+      const j = abs(sin(t * 5)) * 4 * on; fig(c, 106, 286 - j, 1, { body: '#4C9BE8', hair: '#5B3420', legs: '#3B4A63', arms: [[-18, -32], [20, -62]], extra: () => { box(c, -28, -32, 18, 22, 2, '#E03A3C', K, 1.6); } }); fig(c, 246, 286 - j * .6, .8, { dress: '#F2679C', hair: Y, long: true, arms: [[-20, -64], [20, -62]] });
+      trussH(c, 40, 58, 280); return [[70, 70, 110, 285, '#FFE2B0'], [180, 70, 180, 285, W], [290, 70, 245, 285, '#FFE2B0']];
+    },
     newyear(c, t, on) {
       const g = c.createLinearGradient(0, 0, 0, 290); g.addColorStop(0, '#141338'); g.addColorStop(1, '#6A3F86'); box(c, 0, 0, 360, 350, 0, g);
       for (const [x, y, d, f] of [[52, 96, 0, '#FF9AD2'], [310, 88, .45, L], [84, 160, .7, '#7FE0A8'], [286, 156, .2, '#7FD0FF']]) { const q = (t * .28 + d) % 1; c.globalAlpha = (1 - q) * on; for (let k = 1; k < 3; k++) for (let i = 0; i < 12; i++) { const a = i * PI / 6 + k * .26; dot(c, x + cos(a) * q * 22 * k, y + sin(a) * q * 22 * k + q * q * 10, 2.6, f); } c.globalAlpha = 1; }
@@ -888,7 +926,7 @@ li.me{background:#FFD27A;color:#17171A;font-weight:700;margin-top:2px}
   // Životy: pět žárovek, zhasnuté jsou šedé. x, y = levý horní roh, n = kolik svítí
   function bulbs(c, x, y, n) { for (let i = 0; i < 5; i++) { const q = x + 11 + i * 25, on = i < n; if (on) { c.globalAlpha = .35; dot(c, q, y + 12, 14, L); c.globalAlpha = 1; } dot(c, q, y + 12, 8.5, on ? L : '#55555D', K, 2); box(c, q - 4.5, y + 19, 9, 8, 2, '#C6CAD2', K, 1.8); path(c, `M${q - 3} ${y + 13} l2 -4 l2 4 l2 -4`, null, on ? '#B5651D' : '#2C2C31', 1.6); } }
 
-  // Závěr turné: všech třináct bossů se klaní a tleská, světluška jim svítí (kreslí se do 360 × 350)
+  // Závěr turné: všech čtrnáct bossů se klaní a tleská, světluška jim svítí (kreslí se do 360 × 350)
   function encore(c, t, size = .27) {
     const g = c.createLinearGradient(0, 0, 0, 350); g.addColorStop(0, '#17143A'); g.addColorStop(1, '#5A2F6E'); box(c, 0, 0, 360, 640, 0, g);
     trussH(c, 6, 62, 348); const cols = ['#FF9AD2', L, '#7FD0FF', L, '#7FE0A8'];
@@ -896,9 +934,9 @@ li.me{background:#FFD27A;color:#17171A;font-weight:700;margin-top:2px}
     box(c, 40, 14, 280, 40, 7, K, '#E0B14A', 2.5); sign(c, 'TOUR COMPLETE', 180, 35, 24, '#F0C04E', 9);
     box(c, 0, 183, 360, 90, 0, '#3A2350'); line(c, [[0, 183], [360, 183]], '#E0B14A', 3); 
     const put = (k, x, y, i) => at(c, x, y - abs(sin(t * 4 + i)) * 4, 0, .45, () => BOSS[k](c, t + i)); CLAP = true;
-    ['soundtech', 'security', 'manager', 'tourmanager', 'groundskeeper', 'director'].forEach((k, i) => put(k, 32 + i * 59, 149, i));
+    ['soundtech', 'security', 'manager', 'porter', 'tourmanager', 'groundskeeper', 'director'].forEach((k, i) => put(k, 27 + i * 51, 149, i));
     box(c, 0, 263, 360, 90, 0, '#2A1A3E'); line(c, [[0, 263], [360, 263]], '#E0B14A', 3);
-    ['stockman', 'musician', 'producer', 'clown', 'waiter', 'designer', 'host'].forEach((k, i) => put(k, 27 + i * 51, 231, i + 6)); CLAP = false;
+    ['stockman', 'musician', 'producer', 'clown', 'waiter', 'designer', 'host'].forEach((k, i) => put(k, 27 + i * 51, 231, i + 7)); CLAP = false;
     c.save(); c.globalCompositeOperation = 'lighter'; const b = c.createLinearGradient(0, 300, 0, 90); b.addColorStop(0, 'rgba(255,210,122,.5)'); b.addColorStop(1, 'rgba(255,210,122,0)'); path(c, 'M172 280 L40 90 H320 L188 280 Z', b); c.restore();
     at(c, 180, 304, 0, size, () => firefly(c, t));
     for (let i = 0; i < 46; i++) at(c, (i * 83 + sin(t * 1.5 + i) * 14 + 360) % 360, (i * 61 + t * (28 + i % 5 * 7)) % 350, t * 2 + i, 1, () => box(c, -3, -2, 6, 4, 1, [Y, W, '#FF9AD2', '#7FD0FF', '#7FE0A8'][i % 5]));
@@ -1042,6 +1080,13 @@ li.me{background:#FFD27A;color:#17171A;font-weight:700;margin-top:2px}
       if (s >= 0) wall(); at(c, 0, 72, tip * PI / 2, 1, () => at(c, 0, -72, 0, 1, me)); if (s < 0) wall(); dust(c, 0, 100, u(.76, 1.25), 125);
       if (hit) { const b = u(1.6, 2.1), x = b * 92, y = -96 + (hit - 1) * 330 - sin(b * PI) * 46 + b * b * 170; at(c, x, y, b * 5, 1.15, () => { path(c, 'M-24 -4 V-30 H24 V-4', null, G, 5); path(c, 'M-20 -18 H20 L27 17 H-27 Z', G, K, 2.6); box(c, -27, 15, 54, 8, 2, L, K, 2.2); }); if (b > 0) dizzy(c, tip * 100, -88 + tip * 145, t); }
     },
+    porter(c, p, u, me, t) { // zamotá se do světýlek, svítí jako stromek a odveze ho eskalátor
+      const k = u(.15, 1), lit = p > 1.15, on = u(1, 1.2), go = u(1.75, 2.85), rise = u(1.45, 1.7);
+      if (rise) { c.save(); c.globalAlpha *= rise; path(c, 'M-60 84 H34 L330 -212 V-150 L62 118 H-60 Z', '#6B707A', K, 3); for (let i = 0; i < 13; i++) { const q = (i + go * 9) % 13 * 25; line(c, [[-36 + q, 84 - max(0, q - 70)], [-14 + q, 84 - max(0, q - 70)]], S, 4); } c.restore(); }
+      at(c, go * 290, -max(0, go * 290 - 40) + (p > .2 && p < 1.1 ? 0 : 0), p < 1.1 ? sin(t * 16) * .07 : 0, 1, () => { me(); c.save(); c.beginPath(); c.rect(-90, 76 - 150 * k, 180, 160); c.clip();
+        for (let i = 0; i < 8; i++) { const w = [26, 33, 38, 40, 40, 38, 32, 24][i], y = 62 - i * 18; path(c, `M${-w} ${y} Q0 ${y + 9} ${w} ${y - 11}`, null, '#1F5A3A', 5); for (let n = -2; n <= 2; n++) { const x = n * w * .42, yy = y + 3 - n * 2.4, f = ['#FF5D5D', '#FFE08A', '#7FD0FF', '#FF9AD2'][(i + n + 8) % 4], b = lit && sin(t * 9 + i * 2 + n) > -.3; if (b) dot(c, x, yy, 10, 'rgba(255,240,170,.45)'); dot(c, x, yy, 4.6, lit ? b ? f : '#8A8F99' : '#8A8F99', K, 1.3); } } c.restore();
+        if (on) { const y = -96 - (1 - on) ** 2 * 170; if (lit) dot(c, 0, y, 28, 'rgba(255,226,140,.5)'); star(c, 0, y, 18, L); } });
+    },
     clown(c, p, u, me, t) { // nafoukne se jako balonek a prskne po celé scéně
       const big = u(.1, .95), fly = u(1.12, 2.3), a = fly * 15, shake = p > .7 && p < 1.12 ? sin(t * 70) * 3 : 0, k = (1 + big * .62) * (1 - fly * .86);
       if (fly < 1) { const x = sin(a) * (40 + fly * 95), y = -fly * 235 + sin(a * 1.7) * 62 * fly;
@@ -1118,6 +1163,7 @@ window.LB = (() => {
     bottle: { hp: 2, score: 40, speed: 90, r: 17 }, cork: { hp: 1, score: 10, speed: 150, r: 9 }, firecracker: { hp: 1, score: 30, speed: 95, r: 16 },
     pallet: { hp: 3, score: 40, speed: 60, r: 23 }, parcel: { hp: 1, score: 10, speed: 115, r: 13 }, wrap: { hp: 1, score: 30, speed: 95, r: 16 }, palletjack: { hp: 2, score: 40, speed: 120, r: 21 },
     balloon: { hp: 1, score: 30, speed: 80, r: 20 }, clapper: { hp: 2, score: 40, speed: 95, r: 21 }, reel: { hp: 1, score: 30, speed: 105, r: 19 }, dolly: { hp: 3, score: 50, speed: 105, r: 22 },
+    trolley: { hp: 3, score: 50, speed: 85, r: 22 }, shopbag: { hp: 2, score: 40, speed: 80, r: 20 }, bauble: { hp: 2, score: 30, speed: 115, r: 18 },
     gift: { hp: 2, score: 40, speed: 80, r: 20 }, cake: { hp: 1, score: 30, speed: 90, r: 19 }, pinata: { hp: 3, score: 50, speed: 85, r: 22 }, candy: { hp: 1, score: 10, speed: 140, r: 12 },
     baguette: { hp: 1, score: 30, speed: 90, r: 20 }, halfbaguette: { hp: 1, score: 10, speed: 120, r: 12 },
   };
@@ -1137,8 +1183,9 @@ window.LB = (() => {
     { name: 'The Warehouse', speed: 1.36, boss: 'stockman', bossName: 'The Warehouseman', hp: 31, release: 0.84, max: 7, kinds: [...COMMON, 'pallet', 'wrap', 'palletjack'], floor: 'warehouse', color: '#B5561C', dusk: 0.6 },
     { name: 'The Film Studio', speed: 1.36, boss: 'director', bossName: 'The Director', hp: 31, release: 0.84, max: 7, kinds: [...COMMON, 'clapper', 'reel', 'dolly'], floor: 'film', color: '#3B4252', dusk: 0.58 },
     { name: 'The Birthday Party', speed: 1.36, boss: 'clown', bossName: 'The Clown', hp: 31, release: 0.84, max: 7, kinds: [...COMMON, 'gift', 'cake', 'pinata'], floor: 'birthday', color: '#B83A66', dusk: 0.6 },
+    { name: 'The Shopping Mall', speed: 1.36, boss: 'porter', bossName: 'The Doorman', hp: 31, release: 0.84, max: 7, kinds: [...COMMON, 'bauble', 'shopbag', 'trolley'], floor: 'mall', color: '#1E5E4A', dusk: 0.58 },
   ];
-  const ITEM = { balloon: 'Balloon', clapper: 'Clapperboard', reel: 'Film reel', dolly: 'Camera dolly', gift: 'Present', cake: 'Birthday cake', pinata: 'Pinata', pallet: 'Pallet', wrap: 'Stretch wrap', palletjack: 'Pallet jack', ledpar: 'LED PAR', speaker: 'Speaker', mic: 'Microphone', mirrorball: 'Mirror ball', baguette: 'Baguette', case: 'Flight case',
+  const ITEM = { trolley: 'Trolley', shopbag: 'Shopping bag', bauble: 'Bauble', balloon: 'Balloon', clapper: 'Clapperboard', reel: 'Film reel', dolly: 'Camera dolly', gift: 'Present', cake: 'Birthday cake', pinata: 'Pinata', pallet: 'Pallet', wrap: 'Stretch wrap', palletjack: 'Pallet jack', ledpar: 'LED PAR', speaker: 'Speaker', mic: 'Microphone', mirrorball: 'Mirror ball', baguette: 'Baguette', case: 'Flight case',
     fogmachine: 'Fog machine', dmx: 'DMX desk', beer: 'Beer cup', boot: 'Muddy boot', pen: 'Hotel pen', cart: 'Luggage cart', movinghead: 'Moving head', truss: 'Truss', football: 'Football', vuvuzela: 'Vuvuzela', heel: 'High heel', camera: 'Camera', bottle: 'Bottle', firecracker: 'Firecracker' };
   // bonusy ze zlatého casu: název, co dělá, jak dlouho (0 = hned nebo do prvního nárazu)
   const LASTS = 9; // kolik vteřin trvá každý chycený bonus i káva
@@ -1179,6 +1226,9 @@ window.LB = (() => {
     clown: ['Who wants a balloon dog?', 'Pull my finger!', 'Is this my good side?', 'The cake is mine!',
       'Dim the lights for the candles!', 'Honk honk!', 'My car fits twelve!', 'Nobody laughs at my tie!', "Who's the birthday kid?", 'One more song! With kazoo!',
       'I went to clown school for this!', "That's not a real flower!", 'The kids had sugar. Run!', 'Sing louder!', 'These shoes are size sixty!', 'Watch the pie!'],
+    porter: ['Sign the book first!', 'Loading dock? Closed since Tuesday.', "You can't park here!", 'Nobody told me anything.',
+      'Which key was it?', 'The lift is for customers only!', 'Not during opening hours!', 'My shift ends in five minutes!', "You're blocking the perfume shop!", 'Who let you in?',
+      "That tree isn't yours!", 'I need that in writing!', 'Wrong entrance! Go around!', 'The manager is on holiday!', "Don't scratch the floor!", 'No ladders before ten p.m.!'],
     stockman: ['Who took my pallet jack?!', "That's not on the list!", 'It all fits. Trust me.', "Where's the other case?",
       'Who coiled this cable?!', 'Sign here. And here. And here.', 'It was here yesterday!', 'Label it or lose it!', 'You break it, you fix it!', 'Heavy cases at the bottom!', 'That one is only half broken!',
       'We close at four!', 'Bring back my ratchet straps!', 'Who mixed up the adapters?', 'The van is full. Push harder!', "No, you can't have a spare one!", 'Scan it before you fly it!'],
@@ -1266,11 +1316,14 @@ window.LB = (() => {
       s.events.push('hit');
       if (e.kind === 'helmet') { e.vy = -120; }
       if (e.kind === 'bottle' && !e.used) { e.used = true; spawn(s, 'cork', e.x, e.y + 20, (s.rng() < .5 ? -1 : 1) * (.4 + s.rng() * .5)); }
+      if (e.kind === 'bauble' && !e.used) { e.used = true; e.vx = (e.x < W / 2 ? 1 : -1) * 210; e.vy = v * .6; } // uražená se rozlétne ode zdi ke zdi
       if (e.kind === 'mirrorball' && !e.used) { e.used = true; const a = (s.rng() < .5 ? -1 : 1) * (.25 + s.rng() * .8); e.vx = sin(a) * v; e.vy = cos(a) * v; }
       return;
     }
     e.gone = true; s.events.push('pop'); scored(s, e);
     if (e.kind === 'case') { spawn(s, 'tape', e.x - 14, e.y, -.5); spawn(s, 'cable', e.x + 14, e.y, .5); }
+    if (e.kind === 'shopbag') { spawn(s, 'parcel', e.x - 12, e.y, -.6); spawn(s, 'parcel', e.x + 12, e.y, .6); }
+    if (e.kind === 'bauble') s.fx.push({ x: e.x, y: e.y, boom: true, t: 0 }); // roztříští se
     if (e.kind === 'cart') { spawn(s, 'suitcase', e.x - 14, e.y, -.7); spawn(s, 'suitcase', e.x + 14, e.y, .7); }
     if (e.kind === 'pallet') { spawn(s, 'parcel', e.x - 14, e.y, -.7); spawn(s, 'parcel', e.x + 14, e.y, .7); }
     if (e.kind === 'gift') { spawn(s, 'balloon', e.x, e.y, (s.rng() * 2 - 1) * .6); s.fx.push({ x: e.x, y: e.y, boom: true, t: 0 }); } // překvapení
@@ -1284,6 +1337,7 @@ window.LB = (() => {
     e.t += dt; e.hit = max(0, (e.hit || 0) - dt);
     if (e.kind === 'cable') e.x += 25 * 5 * cos(e.t * 5) * dt;
     if (e.kind === 'balloon') { e.x += 60 * cos(e.t * 1.9) * dt; e.y += v * .9 * cos(e.t * 2.6) * dt; } // pohupuje se, chvílemi i stoupá
+    if (e.kind === 'trolley') { const n = Math.floor(e.t / 1.1); if (n !== e.turn) { e.turn = n; e.vx = (abs(e.vx) < 1 ? s.rng() < .5 : e.vx < 0) ? v * 1.15 : -v * 1.15; } } // zaseknuté kolečko ho táhne šikmo
     if (e.kind === 'pinata') e.x += 95 * cos(e.t * 2.6) * dt;
     if (e.kind === 'radio' && !e.used && e.y > 240) { e.used = true; e.vx = (dx > 0 ? 1 : -1) * v * .8; } // slyšela tě a mění směr
     if (e.kind === 'clapper') { // zastaví se, cvakne a vyrazí
@@ -1515,6 +1569,11 @@ window.LB = (() => {
     film: { mix: 1.6, bpm: 112, root: 52, scale: MIN, bar: 16, form: 'AaBC', lead: [SQ, .05, 4, 0], bass: [SW, .09, 1], run: '0..00..00..00.4.', drum: 'k..hs.k.k.hhs.hh', chop: '..x...x...x...x.', echo: 3, parts: {
       A: [[0, 5, 3, 4], '7..7b...a.9.a...|c..cb...9.7.9...|a..ac...b.a.c...|b.......d...8...'], a: [[0, 5, 3, 4], '7..7b...a.9.a...|c..cb...9.7.9...|a..ac...e.c.a...|b.a.9.8.b.......'],
       B: [[2, 6, 5, 4], 'b...d...e...d.b.|a...d...f...d.a.|c...e...g...e.c.|b...a...8...6...'], C: [[0, 0, 5, 6], '7.......e.......|d.b.9.7.........|c.......9.......|8...a...d.......'] } },
+    // hudba do obchoďáku: vlastní znělka, uprostřed (J, j) Jingle Bells
+    mall: { mix: 1.35, bpm: 132, root: 60, scale: MAJ, bar: 16, form: 'AJjaB', lead: [P2, .055, 4, 0], bass: [TR, .2, 2], run: '0...4...0...4...', drum: 'k.h.s.h.k.h.s.hh', chop: '..x...x...x...x.', chopAll: 1, parts: {
+      A: [[0, 5, 3, 4], 'b.9.7.9.b...9...|c.b.9.b.c...b...|a.c.e.c.a...8...|b.a.9.8.b.......'], a: [[0, 5, 3, 4], 'b.9.7.9.b...e...|c.e.c.b.9...7...|a.9.8.a.c...a...|b.d.b.8.7.......'],
+      J: [[0, 0, 0, 0], '9...9...9.......|9...9...9.......|9...b...7.....8.|9...............'], j: [[3, 0, 1, 4], 'a...a...a.....a.|a...9...9.....9.|9...8...8...9...|8.......b.......'],
+      B: [[3, 0, 1, 4], 'e...c...a...c...|e...b...9...b...|d.c.a.c.d...f...|d...b...8...9...'] } },
     // cirkusový valčík, uprostřed (H, h) Happy Birthday
     birthday: { mix: 1.3, bpm: 162, root: 60, scale: MAJ, bar: 12, form: 'AaHhBC', lead: [P2, .06, 5, 0], bass: [TR, .2, 2], run: '0.......4...', drum: 'k...s...s...', chop: '....x...x...', chopAll: 1, parts: {
       A: [[0, 4, 4, 0], '7.9.b.9.b.9.|8.a.b.a.b.a.|6.8.b.8.a.8.|7.9.b.......'], a: [[0, 4, 4, 0], '7.9.b.9.b.9.|8.a.b.a.b.a.|6.8.b.a.8.6.|7.......4..4'],
@@ -1642,7 +1701,7 @@ window.LB = (() => {
       const d = (await c.startRendering()).getChannelData(0); let peak = 0, sum = 0; for (const x of d) { peak = max(peak, abs(x)); sum += x * x; } return { peak, rms: Math.sqrt(sum / d.length), data: d };
     },
   };
-  const TALK = { director: .95, clown: 1.45, stockman: .8, musician: 1.1, producer: 1.5, waiter: 1.2, soundtech: .75, security: .55, manager: .9, tourmanager: 1, groundskeeper: .7, designer: 1.65, host: 1.3 };
+  const TALK = { porter: .62, director: .95, clown: 1.45, stockman: .8, musician: 1.1, producer: 1.5, waiter: 1.2, soundtech: .75, security: .55, manager: .9, tourmanager: 1, groundskeeper: .7, designer: 1.65, host: 1.3 };
   const tuneFor = () => { const s = app.state; return app.screen === 'play' ? app.hold ? null : s.load ? { theme: 'warehouse', stage: s.load.left < 20 ? 3 : 1, loop: 0 } : { theme: LEVELS[s.level].floor, stage: s.stage, loop: s.loop, show: s.show > 0 } : app.screen === 'lose' || (app.screen === 'win' && since() < 2.4) ? null : { theme: 'menu' }; };
 
   // ---------- jméno a žebříček ----------
@@ -1866,6 +1925,7 @@ window.LB = (() => {
     musician: ['Stage dive!', [[.85, 'slip'], [1.45, 'cheer']]], producer: ['This is not in the timeline!', [[.6, 'pop'], [.8, 'pop'], [1.2, 'rise']]], waiter: ['Not the prosecco!', [[.6, 'slip'], [1.2, 'crate'], [1.95, 'thud'], [2.05, 'ding']]],
     soundtech: ['Who gave that cue?', [[.65, 'stick'], [1.2, 'slip'], [2.4, 'thud']]], security: ['You are not on the list!', [[.85, 'slip'], [1.22, 'thud'], [1.7, 'stick'], [2.1, 'stick']]], manager: ['I will call the manager!', [[.55, 'ding'], [1.5, 'thud'], [1.75, 'tick'], [2, 'tick'], [2.5, 'ding']]],
     tourmanager: ['That is not my case!', [[.75, 'stick'], [1.5, 'thud'], [1.9, 'roll']]], groundskeeper: ['Get off my grass!', [[.7, 'roll'], [1.1, 'thud'], [2.2, 'pop']]], designer: ['Darling, my runway!', [[.65, 'wind'], [1.85, 'thud'], [2, 'roll']]],
+    porter: ["We're closed!", [[.4, 'roll'], [1.18, 'zap'], [1.25, 'ding'], [1.75, 'roll'], [2.5, 'ding']]],
     director: ['And... CUT!', [[.6, 'wind'], [1.25, 'thud'], [2.08, 'thud'], [2.15, 'ding']]], clown: ['Too much helium!', [[.6, 'rise'], [1.62, 'slip'], [2.2, 'slip'], [2.7, 'pop']]],
     stockman: ['Sign here first!', [[.65, 'wind'], [1.62, 'thud'], [2.05, 'roll']]], host: ['Three, two... oh no!', [[.7, 'zap'], [.95, 'zap'], [1.2, 'launch'], [2.05, 'boom']]] };
   function bow(s, dt) {
