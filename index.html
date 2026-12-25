@@ -1266,7 +1266,7 @@ window.LB = (() => {
     ['#-----/###-#-/#---#-/----#-/#$$$@#/--$--#/..----/..----', '------/---##-/------/-$$---/$-#--#/@$####/..#--#/..----', '@-####/-----#/###-$#/---$--/---$.#/--$#.-/---#.-/-###.-', '##----/------/-----$/#####@/--#-../--$$../----$-/----##', '------/---###/------/------/#--$##/@$--$-/-$..../-###--'],
     ['@---#-/----$-/--#$--/--#---/###-$-/---$--/#..--#/-..-##', '###---/#@##--/#$$-$-/----$-/-.----/-.----/-.--#-/-.----', '------/---$$-/---$--/-#$---/-#@##./-###-./---#-./-###-.', '@---#-/-####-/------/--$-$-/--$#$-/-----#/..#---/..#-##', '--#---/--#-$-/---$@#/#-$###/..--#-/..--#-/---$--/------'],
     ['------/--$---/-#-###/----##/--$-#@/--$$--/##--../----..', '------/----$-/#$$$##/#@----/##--../-#--../------/#----#', '@-----/--#$$-/--#-$-/----$-/------/..###-/..---#/--##-#', '------/###--#/@-$$-#/--$--#/##--$-/------/..----/..--#-', '-#----/-#----/------/--#---/#.#$##/#.--$@/-.$$--/-.-##-']
-  ], LOAD_TIME = 90, WALK = .11, COLS = 6, ROWS = 8, CELL = 52, GX = 24, GY = 118;
+  ], LOAD_TIME = 90, WALK = .18, COLS = 6, ROWS = 8, CELL = 52, GX = 24, GY = 118;
   const COATS = [['Black', '#17171A'], ['Blue', '#2F4678'], ['Purple', '#573F80'], ['Green', '#2C5D4B'], ['Red', '#B3262B'], ['Orange', '#EE7B22'], ['Yellow', '#F7C531'], ['Lime', '#8CC63E'], ['Turquoise', '#1FA7A0'], ['Sky', '#6CB8EC'], ['Pink', '#F27FB2'], ['White', '#F4F4F6']]; // barvy světlušky
   // úrovně: délka, násobek vypouštění, kolik speciálních druhů, výška bosse
   const ROUND = 33; // kolo 1 a 2: 30 s hry a 3 s odpočtu
@@ -1400,9 +1400,9 @@ window.LB = (() => {
   }
   const speedBonus = s => s.stage === 3 ? max(0, 500 - 10 * Math.floor(s.stageT)) : 0; // čím dřív boss padne, tím víc
   const loadDue = s => !s.load && s.pos % 3 === 2 && s.pos + 1 < s.route.length;
-  const DIR = { L: [-1, 0], R: [1, 0], U: [0, -1], D: [0, 1] };
+  const DIR = { L: [-1, 0], R: [1, 0], U: [0, -1], D: [0, 1] }, OPP = { L: 'R', R: 'L', U: 'D', D: 'U' };
   function startLoad(s, tier = min(2, Math.floor(s.pos / 3) + s.loop), n = Math.floor(s.rng() * LOADS[0].length), flip = s.rng() < .5) {
-    const l = { left: LOAD_TIME, t: 0, tier, racks: new Set(), spots: new Set(), cases: [], man: null, dir: 'D', q: [], move: null, back: [], done: 0, got: 0, total: 0, from: null };
+    const l = { left: LOAD_TIME, t: 0, tier, racks: new Set(), spots: new Set(), cases: [], man: null, dir: 'D', q: [], move: null, back: [], done: 0, got: 0, total: 0, from: null, sel: -1, path: [], no: 0 };
     LOADS[tier][n].split('/').forEach((row, r) => [...row].forEach((ch, x) => { const c = flip ? COLS - 1 - x : x, i = r * COLS + c; if (ch === '#') l.racks.add(i); if (ch === '.') l.spots.add(i); if (ch === '$') l.cases.push(i); if (ch === '@') l.man = i; }));
     l.total = l.cases.length; l.start = { man: l.man, cases: [...l.cases], dir: 'D' };
     Object.assign(s, { load: l, phase: 'run', stage: 1, stageT: 0, banner: 0, enemies: [], shots: [], bubbles: [], pickups: [], puddles: [], fog: [], fx: [], mates: [], crate: null, plate: null, note: null, coffee: 0, show: 0, combo: 0 });
@@ -1425,22 +1425,38 @@ window.LB = (() => {
   }
   function loadBack(s, all) { // zpět o jedno posunutí, nebo celé znovu; čas běží dál
     const l = s.load, b = all ? l.start : l.back.pop(); if (!b || l.done || s.phase !== 'run') return;
-    Object.assign(l, { man: b.man, cases: [...b.cases], dir: b.dir, q: [], move: null }); if (all) l.back = []; l.got = l.cases.filter(i => l.spots.has(i)).length;
+    Object.assign(l, { man: b.man, cases: [...b.cases], dir: b.dir, q: [], path: [], move: null }); if (all) { l.back = []; l.sel = -1; } l.got = l.cases.filter(i => l.spots.has(i)).length;
   }
   function loadStep(s, dt) {
     const l = s.load; s.t += dt; l.t += dt; for (const f of s.fx) f.t += dt; s.fx = s.fx.filter(f => f.t < .8);
-    if (l.move && (l.move.t += dt) >= WALK) l.move = null;
+    if (l.move && (l.move.t += dt) >= WALK) l.move = null; l.no = max(0, l.no - dt);
+    if (!l.move && !l.q.length && l.path.length && !l.done) { const way = pushWay(l, l.sel, l.path.shift()); if (way) l.q = way; else { l.path = []; l.no = .35; } }
     if (l.done) l.done += dt; else { l.left = max(0, l.left - dt); if (!l.move && l.q.length && l.left) loadMove(s, l.q.shift()); if (l.got === l.total) { l.done = dt; s.events.push('showtime'); } }
     if (l.done > 1.1 || (!l.done && !l.left)) { const all = l.got === l.total; l.bonus = all ? 200 + 5 * Math.ceil(l.left) : 0; s.score += l.got * 100 + l.bonus; s.phase = 'packed'; s.events.push(all ? 'win' : 'stage'); }
   }
-  // Prst nebo myš: tažení vede skladníka po polích, ťuknutí ho pošle na volné místo nebo strčí do sousedního casu.
+  // Cesta skladníka za case a strčení směrem d; null = tam to nejde
+  function pushWay(l, n, d) {
+    const i = l.cases[n], to = next(i, d), at = next(i, OPP[d]); if (!free(l, to) || !free(l, at)) return null;
+    const way = wayTo(l, at); return way && [...way, d];
+  }
+  const letGo = l => { l.sel = -1; l.path = []; l.q = []; };
+  // Prst nebo myš (Martin: bylo zmatené, jak bednu posunout): klepnutí na case ukáže šipky, klepnutí na šipku ho posune a skladník si ho obejde sám.
+  // Case jde i chytit a táhnout. Klepnutí na volné místo tam skladníka pošle, tažení mimo casey ho vede po polích.
   function loadTouch(s, type, p) {
-    const l = s.load; if (type === 'down') { l.from = { ...p, first: true }; return; } if (!l.from) return;
+    const l = s.load, cellAt = q => { const c = Math.floor((q.x - GX) / CELL), r = Math.floor((q.y - GY) / CELL); return c >= 0 && r >= 0 && c < COLS && r < ROWS ? r * COLS + c : -1; };
+    if (type === 'down') { const i = cellAt(p); l.from = { ...p, first: true, n: i < 0 ? -1 : l.cases.indexOf(i) }; return; } if (!l.from) return;
     if (type === 'up') {
-      if (l.from.first && !l.done) { const c = Math.floor((l.from.x - GX) / CELL), r = Math.floor((l.from.y - GY) / CELL), i = r * COLS + c; if (c >= 0 && r >= 0 && c < COLS && r < ROWS) { const near = Object.keys(DIR).find(d => next(l.man, d) === i); l.q = near ? [near] : wayTo(l, i) || []; } }
-      l.from = null; return;
+      const i = cellAt(l.from), n = l.from.n, tap = l.from.first && !l.done && i >= 0; l.from = null; if (!tap) return;
+      if (n >= 0) { if (n !== l.sel) { letGo(l); l.sel = n; } if (!l.path.length && !Object.keys(DIR).some(d => pushWay(l, n, d))) l.no = .35; return; }
+      const d = l.sel >= 0 && Object.keys(DIR).find(d => next(l.cases[l.sel], d) === i); if (d && (l.path.length || pushWay(l, l.sel, d))) { if (l.path.length < 4) l.path.push(d); return; }
+      letGo(l); l.q = wayTo(l, i) || []; return;
     }
-    for (;;) { const dx = p.x - l.from.x, dy = p.y - l.from.y, side = abs(dx) > abs(dy), far = side ? dx : dy, need = l.from.first ? 24 : CELL * .8; if (abs(far) < need) return; const k = Math.sign(far) * need; if (l.from.first) l.q = []; if (l.q.length < 4) l.q.push(side ? k > 0 ? 'R' : 'L' : k > 0 ? 'D' : 'U'); l.from = side ? { x: l.from.x + k, y: p.y } : { x: p.x, y: l.from.y + k }; }
+    for (;;) {
+      const f = l.from, dx = p.x - f.x, dy = p.y - f.y, side = abs(dx) > abs(dy), far = side ? dx : dy, box = f.n >= 0, need = box ? CELL * .6 : f.first ? 24 : CELL * .8; if (abs(far) < need) return; // case drží přesně s prstem
+      const k = Math.sign(far) * (box ? CELL : need), d = side ? k > 0 ? 'R' : 'L' : k > 0 ? 'D' : 'U', list = box ? 'path' : 'q'; if (f.first) { letGo(l); l.sel = f.n; }
+      if (box && l.path[l.path.length - 1] === OPP[d]) l.path.pop(); else if (l[list].length < (box ? 9 : 4)) l[list].push(d); // couvnutí prstem vezme poslední naplánované posunutí zpátky
+      l.from = side ? { x: f.x + k, y: box ? f.y : p.y, n: f.n } : { x: box ? f.x : p.x, y: f.y + k, n: f.n };
+    }
   }
   function step(s, dt, tx, ty = BUG_Y) {
     s.events = []; if (s.phase !== 'run') return; if (s.load) return loadStep(s, clamp(dt, 0, .05));
@@ -2106,14 +2122,18 @@ window.LB = (() => {
     for (const i of l.spots) put(g, gx(i), gy(i), 1, () => ART.spot(g, t, l.cases.includes(i)));
     const mx = gx(l.move ? l.move.from : l.man), my = gy(l.move ? l.move.from : l.man), px = mx + (gx(l.man) - mx) * k, py = my + (gy(l.man) - my) * k, list = [];
     for (const i of l.racks) list.push([gy(i), () => put(g, gx(i), gy(i), 1, () => ART.rack(g, i))]);
-    l.cases.forEach((i, n) => { const live = l.move && l.move.k === n, d = DIR[l.dir], x = gx(i) - (live ? d[0] * CELL * (1 - k) : 0), y = gy(i) - (live ? d[1] * CELL * (1 - k) : 0); list.push([y, () => put(g, x, y, .8, () => { ART.INV.case(g, t + n * .3); if (l.spots.has(i) && !live) { ART.dot(g, 24, -19, 8, '#4FC47F', '#17171A', 2); ART.path(g, 'M20 -19 L23 -15.5 L28.5 -22.5', null, '#fff', 2.8); } })]); });
+    l.cases.forEach((i, n) => { const live = l.move && l.move.k === n, d = DIR[l.dir], x = gx(i) - (live ? d[0] * CELL * (1 - k) : 0) + (l.no > 0 && n === l.sel ? sin(t * 60) * 3 : 0), y = gy(i) - (live ? d[1] * CELL * (1 - k) : 0); list.push([y, () => put(g, x, y, .8, () => { ART.INV.case(g, t + n * .3); if (l.spots.has(i) && !live) { ART.dot(g, 24, -19, 8, '#4FC47F', '#17171A', 2); ART.path(g, 'M20 -19 L23 -15.5 L28.5 -22.5', null, '#fff', 2.8); } })]); });
     list.push([py + 1, () => put(g, px, py + 21 - (l.done ? abs(sin(t * 9)) * 9 : 0), .5, () => ART.crewman(g, t, l.done ? 'D' : l.dir, !!l.move, !!(l.move && l.move.k >= 0), !!l.done))]);
     list.sort((a, b) => a[0] - b[0]).forEach(q => q[1]());
+    if (l.sel >= 0 && !l.done) { // vybraný case a šipky, kam jde posunout
+      const i = l.cases[l.sel], live = l.move && l.move.k === l.sel; if (!live) ART.box(g, gx(i) - 25, gy(i) - 25, 50, 50, 8, null, '#FFD27A', 3);
+      if (!live) for (const d in DIR) if (pushWay(l, l.sel, d)) put(g, gx(i) + DIR[d][0] * CELL, gy(i) + DIR[d][1] * CELL, 1 + sin(t * 7) * .07, () => { ART.dot(g, 0, 0, 17, '#FFD27A', '#17171A', 2.5); g.rotate(Math.atan2(DIR[d][1], DIR[d][0])); ART.path(g, 'M-9 -3.5 H1 V-10 L11 0 L1 10 V3.5 H-9 Z', '#17171A'); });
+    }
     const q = lastSec(s); if (q && !app.hold && app.screen === 'play') { g.globalAlpha = .75; tag(g, String(Math.ceil(q)), 180, 326, '#FFD27A', 110); g.globalAlpha = 1; }
     for (const f of s.fx) { g.globalAlpha = 1 - f.t / .8; tag(g, f.txt, f.x, f.y - f.t * 34, f.color); g.globalAlpha = 1; }
     ART.box(g, 0, 0, W, 34, 0, 'rgba(23,23,26,.95)'); g.font = ART.font(15); g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.textAlign = 'left'; g.fillText(`Load-out ${l.got}/${l.total}`, 12, 17); g.textAlign = 'right'; g.fillText(num(s.score), 316, 17);
     const sec = Math.ceil(l.left), hot = l.left < 20; ART.box(g, 0, 34, W, 7, 0, '#3A3A40'); ART.box(g, 0, 34, W * l.left / LOAD_TIME, 7, 0, hot ? '#F0384A' : '#FFD27A'); tag(g, `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`, 178, 17, hot ? '#FF6A5C' : '#FFD27A', 20);
-    tag(g, 'Swipe or tap. Push cases onto the yellow spots.', 180, 621, '#fff', 12);
+    tag(g, 'Tap a case, then an arrow. Or just drag the case.', 180, 621, '#fff', 12);
     if (app.hold && app.count) { ART.box(g, 0, 246, W, 82, 0, 'rgba(23,23,26,.94)'); tag(g, 'Load-out!', 180, 274, '#FFD27A', 32); tag(g, `${l.total} cases, ${LOAD_TIME} seconds, one yellow spot each`, 180, 306, '#fff', 13); }
   }
   // Prohra: poslední žárovka praskne, reflektor párkrát marně zabliká, zůstanou jen oči
@@ -2162,7 +2182,7 @@ window.LB = (() => {
   addEventListener('pointermove', e => { if (app.screen !== 'play') return; if (e.pointerType === 'mouse' && !app.state.load) app.target = inField(at(e)); else touch('move', e.pointerId, at(e)); });
   for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => touch('up', e.pointerId));
   addEventListener('contextmenu', e => { if (app.screen === 'play') e.preventDefault(); });
-  addEventListener('keydown', e => { if (app.screen === 'play' && e.key.startsWith('Arrow')) { const l = app.state.load; if (l && !app.hold) { if (l.q.length < (e.repeat ? 1 : 3)) l.q.push(e.key[5]); } else if (!l) keys[e.key] = true; e.preventDefault(); } });
+  addEventListener('keydown', e => { if (app.screen === 'play' && e.key.startsWith('Arrow')) { const l = app.state.load; if (l && !app.hold) { if (l.sel >= 0) letGo(l); if (l.q.length < (e.repeat ? 1 : 3)) l.q.push(e.key[5]); } else if (!l) keys[e.key] = true; e.preventDefault(); } });
   addEventListener('keydown', e => { if (app.screen === 'play' && !e.repeat && ['Escape', 'p', 'P'].includes(e.key)) app.hold && !app.count ? resume() : pause(); });
   addEventListener('keyup', e => { keys[e.key] = false; });
   ui.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (b && since() > .35) press(b.dataset.do); const k = e.target.closest('[data-kind]'); if (k) { kind = k.dataset.kind; refresh(); } const c = e.target.closest('[data-color]'); if (c) { setCoat(+c.dataset.color); store('-color', app.coat); sound.play('click'); } const f = e.target.closest('[data-face]'); if (f) { setFace(+f.dataset.face); store('-face', app.face); sound.play('click'); } });
@@ -2171,7 +2191,7 @@ window.LB = (() => {
   ui.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'name') { e.target.blur(); if (app.screen !== 'start') save(); } });
   app.name = String(load('-name', '')); app.coat = +load('-color', 0) || 0; setCoat(app.coat); setFace(+load('-face', 0) || 0);
   app.duel = duelFrom(location.search); show(app.duel ? 'duel' : 'start'); shownAt = -1; tally.open(); if (board.url) warm();
-  const LBx = { LOADS, LOAD_TIME, startLoad, loadMove, loadBack, loadTouch, wayTo, spotAt, W, H, BUG_Y, PERKS, KINDS, COMMON, LEVELS, SAYS, nextLine, COATS, setCoat, setFace, makeRoute, firstRoute, newGame, nextRun, savedRun, keepRun, step, toField, drag, touch, app, sound, show, press, begin, golden, setHidden, pause, interrupted, tick, render, cleanName, soundWanted, board, known, warm, boardView, renderBoard, saveScore, tally, duelFrom, duelLink, drawCard, get card() { return card; } };
+  const LBx = { LOADS, LOAD_TIME, startLoad, loadMove, loadBack, loadTouch, wayTo, pushWay, spotAt, W, H, BUG_Y, PERKS, KINDS, COMMON, LEVELS, SAYS, nextLine, COATS, setCoat, setFace, makeRoute, firstRoute, newGame, nextRun, savedRun, keepRun, step, toField, drag, touch, app, sound, show, press, begin, golden, setHidden, pause, interrupted, tick, render, cleanName, soundWanted, board, known, warm, boardView, renderBoard, saveScore, tally, duelFrom, duelLink, drawCard, get card() { return card; } };
   if (!/[?&]test/.test(location.search)) { let last = performance.now(), pace = .016; requestAnimationFrame(function loop(n) { if (app.screen === 'play' && !app.hold && !app.paused && n - last < 400) { pace += ((n - last) / 1000 - pace) * .02; if (pace > .045) app.bright = true; } // když telefon nestíhá, světla se vypnou
     const dt = min(.05, max(0, (n - last) / 1000)); last = n; tick(dt); render(); requestAnimationFrame(loop); }); }
   return LBx;
