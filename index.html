@@ -1343,9 +1343,9 @@ window.LB = (() => {
     if (e.kind === 'cart') { spawn(s, 'suitcase', e.x - 14, e.y, -.7); spawn(s, 'suitcase', e.x + 14, e.y, .7); }
     if (e.kind === 'pallet') { spawn(s, 'parcel', e.x - 14, e.y, -.7); spawn(s, 'parcel', e.x + 14, e.y, .7); }
     if (e.kind === 'gift') { spawn(s, 'balloon', e.x, e.y, (s.rng() * 2 - 1) * .6); s.fx.push({ x: e.x, y: e.y, boom: true, t: 0 }); } // překvapení
-    if (e.kind === 'cake') s.puddles.push({ x: e.x, y: e.y, r: 28, t: 2.5, color: '#F9B4C8' });
+    if (e.kind === 'cake') s.puddles.push({ x: e.x, y: e.y, r: 28, t: .7, color: '#F9B4C8' });
     if (e.kind === 'pinata') for (const a of [-.9, 0, .9]) spawn(s, 'candy', e.x + a * 16, e.y, a);
-    if (e.kind === 'beer') s.puddles.push({ x: e.x, y: e.y, r: 28, t: .7, soft: .7, color: '#F0C04E' });
+    if (e.kind === 'beer') s.puddles.push({ x: e.x, y: e.y, r: 28, t: .7, color: '#F0C04E' });
     if (e.kind === 'baguette') { spawn(s, 'halfbaguette', e.x - 12, e.y, -.7); spawn(s, 'halfbaguette', e.x + 12, e.y, .7); }
   }
   function moveEnemy(s, e, dt) {
@@ -1373,9 +1373,8 @@ window.LB = (() => {
     }
     const every = n => Math.floor(e.t / n) > Math.floor((e.t - dt) / n);
     if (e.kind === 'fogmachine' && every(1)) s.fog.push({ x: e.x, y: e.y, r: 45, t: 3 });
-    if (e.kind === 'pen' && every(.3)) s.puddles.push({ x: e.x, y: e.y, r: 10, t: 1.5, color: '#2547A8' });
-    if (e.kind === 'reel' && every(.2)) s.puddles.push({ x: e.x, y: e.y - 8, r: 9, t: 1.3, color: '#6E5330' });
-    if (e.kind === 'wrap' && every(.22)) s.puddles.push({ x: e.x, y: e.y - 8, r: 9, t: 1.3, color: '#D6F1F7' });
+    if (e.kind === 'reel' && every(.2)) s.puddles.push({ x: e.x, y: e.y - 8, r: 9, t: .7, color: '#6E5330' });
+    if (e.kind === 'wrap' && every(.22)) s.puddles.push({ x: e.x, y: e.y - 8, r: 9, t: .7, color: '#D6F1F7' });
     if ((e.kind === 'palletjack' || e.kind === 'dolly') && !e.used && e.y > 230) { e.used = true; e.vx = (e.x < 180 ? 1 : -1) * 165 * s.speed; e.vy = 62 * s.speed; } // zatočí a jede napříč halou
     if (e.kind === 'camera') {
       if (!e.used && e.y > 130) { e.used = true; e.aim = { x: s.bug.x, y: s.bug.y, t: 1 }; }
@@ -2074,7 +2073,7 @@ window.LB = (() => {
       ['#FF5D9E', '#FFD27A', '#7FD0FF', '#B58CFF'].forEach((c, i) => { const x = 45 + i * 90, tx = x + sin(t * 2.2 + i * 1.7) * 110, h = g.createLinearGradient(x, 34, tx, H); h.addColorStop(0, c); h.addColorStop(1, 'rgba(0,0,0,0)'); g.globalAlpha = .5 * a; g.fillStyle = h; g.beginPath(); g.moveTo(x - 6, 34); g.lineTo(tx - 75, H); g.lineTo(tx + 75, H); g.lineTo(x + 6, 34); g.fill(); }); g.restore();
       for (let i = 0; i < 30; i++) put(g, (i * 83 + sin(t * 1.5 + i) * 14 + 360) % 360, (i * 61 + t * (50 + i % 5 * 12)) % 640, 1, () => { g.globalAlpha = a * .8; g.rotate(t * 2 + i); ART.box(g, -3, -2, 6, 4, 1, ['#FFD27A', '#fff', '#FF9AD2', '#7FD0FF'][i % 4]); }); g.globalAlpha = 1;
     }
-    for (const p of s.puddles) { g.globalAlpha = (p.soft ? p.t / p.soft : min(1, p.t * 2)) * .85; /* soft = mizí hned od začátku (pivo, Martin) */ g.fillStyle = p.color; g.beginPath(); g.ellipse(p.x, p.y, p.r, p.r * .72, 0, 0, PI * 2); g.fill(); g.globalAlpha = 1; }
+    for (const p of s.puddles) { g.globalAlpha = p.t / .7 * .85; /* každá skvrna mizí hned od začátku (Martin) */ g.fillStyle = p.color; g.beginPath(); g.ellipse(p.x, p.y, p.r, p.r * .72, 0, 0, PI * 2); g.fill(); g.globalAlpha = 1; }
     for (const p of s.pickups) { put(g, p.x, p.y, .62, () => drawItem(g, p.kind, t)); tag(g, 'Catch!', p.x, p.y + 33, '#FFD27A', 15); }
     if (app.screen === 'play' && !app.hold && lastSec(s)) { const q = lastSec(s), k = q % 1 || 1; g.globalAlpha = .35 + .5 * k; tag(g, String(Math.ceil(q)), 180, 350, '#FFD27A', 90 + 34 * k); g.globalAlpha = 1; } // pod postavami, ať nic nezakryje
     if (s.note) { g.globalAlpha = min(1, s.note.t * 3); line(g, s.note.txt, 236, 26, '#FFD27A', 340); tag(g, s.note.sub, 180, 264, '#fff', 15); g.globalAlpha = 1; } // co chycený bonus dělá, pod postavami
