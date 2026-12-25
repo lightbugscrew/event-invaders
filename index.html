@@ -534,6 +534,10 @@ li.me{background:#FFD27A;color:#17171A;font-weight:700;margin-top:2px}
       box(c, -25, -25, 50, 35, 4, G, K, 2.5); box(c, -21, -21, 42, 27, 2, '#101426'); ['#FF5D6C', L, '#7FE0A8', '#7FD0FF', '#C79BFF'].forEach((f, i) => { const h = 7 + abs(sin(t * 3 + i * 1.7)) * 13; box(c, -18 + i * 7.6, 4 - h, 5.6, h, 1, f); });
       path(c, 'M-25 12 H25 L33 25 Q33 28 30 28 H-30 Q-33 28 -33 25 Z', S, K, 2.5); line(c, [[-22, 16], [22, 16]], M, 2.4); line(c, [[-25, 20.5], [25, 20.5]], M, 2.4); box(c, -7, 23, 14, 3, 1, M);
     },
+    smoke(c, t) { // ruční výrobník kouře
+      for (let i = 0; i < 4; i++) { const q = (t * .8 + i / 4) % 1; c.globalAlpha = 1 - q * .8; dot(c, 10 + wob(t + i) * 5, -10 - q * 20, 6 + q * 8, '#9FDCF5', K, 1.6); } c.globalAlpha = 1;
+      path(c, 'M-20 0 H14 L20 -8 V16 L14 10 H-2 L-6 27 H-17 L-14 10 H-20 Z', G, K, 2.5); box(c, -16, 2, 20, 5, 2, '#7FD0FF'); dot(c, 9, 5, 2.6, R);
+    },
     soundcheck(c) {
       path(c, 'M-20 8 V-4 A20 20 0 0 1 20 -4 V8', null, K, 10); path(c, 'M-20 8 V-4 A20 20 0 0 1 20 -4 V8', null, '#4A90D9', 5); for (const s of [-1, 1]) { box(c, s * 20 - 8, 0, 16, 24, 6, G, K, 2.5); box(c, s * 14 - 3, 3, 6, 18, 3, '#4A90D9', K, 1.6); }
       for (const [x, y] of [[-5, 3], [5, 3]]) line(c, [[x, y + 1], [x, y + 13]], W, 4);
@@ -1129,6 +1133,10 @@ li.me{background:#FFD27A;color:#17171A;font-weight:700;margin-top:2px}
   // ---------- load-out: skladník ve světelné vestě, regál, místo pro case, kamion u rampy ----------
   // Na zádech a na hrudi má svítící tabulku s logem v barvě, kterou si hráč vybral pro světlušku. Helmu taky.
   const badge = (c, w, h) => { const glow = PALE ? '#26262C' : '#FFF6D8'; c.save(); c.globalCompositeOperation = 'lighter'; box(c, -w / 2 - 5, -h / 2 - 5, w + 10, h + 10, 9, 'rgba(255,214,120,.35)'); c.restore(); box(c, -w / 2, -h / 2, w, h, 5, glow, L, 3); at(c, 0, 0, 0, h * .94 / 1000, () => { c.translate(-424, -436); for (const [p, f] of LOGO) path(c, p, f === '#EE3436' ? f : COAT); }); };
+  function puff(c, x, y, r, a, k) { // obláček kouře: modrý a průhledný, ať je pod ním vidět
+    const h = c.createRadialGradient(x, y, r * .1, x, y, r); h.addColorStop(0, `rgba(150,225,255,${.32 * a})`); h.addColorStop(.65, `rgba(120,205,245,${.22 * a})`); h.addColorStop(1, 'rgba(120,205,245,0)'); c.fillStyle = h;
+    for (const q of [0, 2.1, 4.2]) { c.beginPath(); c.save(); c.translate(cos(q + k) * r * .28, sin(q + k) * r * .28); c.arc(x, y, r, 0, PI * 2); c.fill(); c.restore(); }
+  }
   function crewman(c, t, dir, walk, push, joy) { // nohy stojí v bodě 0, výška asi 128
     const s = walk ? sin(t * 26) * 7 : 0, side = dir === 'L' || dir === 'R', back = dir === 'U', V = '#D9F23A', N = '#3B4A63', arm = (x0, x, y) => { path(c, `M${x0} -66 Q${(x0 + x) / 2 + 3} ${(y - 66) / 2 + 8} ${x} ${y}`, null, K, 15); path(c, `M${x0} -66 Q${(x0 + x) / 2 + 3} ${(y - 66) / 2 + 8} ${x} ${y}`, null, N, 11); dot(c, x, y, 7, SKIN, K, 2); };
     oval(c, 0, 0, 30, 8, 'rgba(0,0,0,.25)'); c.save(); if (dir === 'L') c.scale(-1, 1);
@@ -1156,7 +1164,7 @@ li.me{background:#FFD27A;color:#17171A;font-weight:700;margin-top:2px}
       if (shut) for (const s of [-1, 1]) { const w = 79 * shut; box(c, s < 0 ? -79 : 79 - w, -56, w, 58, 0, W, K, 2.2); } for (const s of [-1, 1]) box(c, s * 84 - 5, -14, 10, 9, 1, sin(t * 8) > 0 && t < 1.2 ? '#FF6A5C' : R, K, 1.4); });
     c.restore(); for (let i = 0; i < 16; i++) path(c, `M${i * 24 - 6} ${y} l7 -8 h11 l-7 8 Z`, i % 2 ? K : '#F0BE2E');
   }
-  window.ART = { crewman, rack, spot, dock, path, exit, EXIT, coat, face, FACES, head, intro, wordmark, TYPE, font, bulbs, encore, logo, firefly, INV, BOSS, STAGE, finale, podium, floor, bubble, shot, text, box, dot };
+  window.ART = { puff, crewman, rack, spot, dock, path, exit, EXIT, coat, face, FACES, head, intro, wordmark, TYPE, font, bulbs, encore, logo, firefly, INV, BOSS, STAGE, finale, podium, floor, bubble, shot, text, box, dot };
 })();
 
 </script>
@@ -1205,7 +1213,10 @@ window.LB = (() => {
   // bonusy ze zlatého casu: název, co dělá, jak dlouho (0 = hned nebo do prvního nárazu)
   const LASTS = 9; // kolik vteřin trvá každý chycený bonus i káva
   const PERKS = { splitter: ['Splitter!', 'Two beams at once', LASTS], laser: ['Laser!', 'Three beams, double power', LASTS], stagehand: ['Stagehands!', 'Two buddies shoot with you', LASTS],
-    confetti: ['Confetti!', 'Sweeps the whole stage', 0], vest: ['Safety vest!', 'Next hit is free', 0], soundcheck: ['Soundcheck!', 'Everybody slows down', LASTS], laptop: ['Laptop!', 'Runs the whole light show', LASTS] };
+    confetti: ['Confetti!', 'Sweeps the whole stage', 0], vest: ['Safety vest!', 'Next hit is free', 0], soundcheck: ['Soundcheck!', 'Everybody slows down', LASTS], laptop: ['Laptop!', 'Runs the whole light show', LASTS],
+    smoke: ['Smoke!', 'Wipes out all it touches', LASTS] };
+  const PUFF = 1.3; // jak dlouho žije obláček kouře
+  const puffR = p => 20 + 30 * min(1, p.t / .8);
   const FAN = [[-.62, '#FF5D6C'], [-.31, '#FFD27A'], [0, '#7FE0A8'], [.31, '#7FD0FF'], [.62, '#C79BFF']]; // vějíř laptopu: úhel a barva
   const SAYS = {
     musician: ['More me in the monitor!', 'Is this thing on?', 'Just one more song!',
@@ -1292,7 +1303,7 @@ window.LB = (() => {
       coffee: 0, coffeeAt: Infinity, cool: 0, id: run.id || newId(), saved: run.saved || '', score: run.score || 0, speed: row.speed * (1 + .15 * (run.loop || 0)), release: row.release, max: row.max,
       boss: { kind: own.boss, x: 180, y: STAGES[1].y, hp: row.hp, max: row.hp, hit: 0, open: 2 }, specials: own.kinds.slice(COMMON.length), commons: [...ALWAYS, ...shuffled(COMMON.filter(k => !ALWAYS.includes(k)), rng).slice(0, PICK - ALWAYS.length)],
       rel: .6, say: 3, plate: null, plateAt: 6 + rng() * 19, bulbStage: rng() < .5 ? 2 : 3, bulbAt: 3 + rng() * 5, events: [],
-      bag, crate: null, crateAt: 7 + rng() * 14, perk: { splitter: 0, laser: 0, stagehand: 0, soundcheck: 0, laptop: 0 }, vest: !!run.vest, mates: [], note: null, combo: 0, show: 0, load: null,
+      bag, crate: null, crateAt: 7 + rng() * 14, perk: { splitter: 0, laser: 0, stagehand: 0, soundcheck: 0, laptop: 0, smoke: 0 }, puffs: [], puffAt: 0, vest: !!run.vest, mates: [], note: null, combo: 0, show: 0, load: null,
     };
   }
   const nextRun = s => {
@@ -1404,7 +1415,7 @@ window.LB = (() => {
     const l = { left: LOAD_TIME, t: 0, tier, racks: new Set(), spots: new Set(), cases: [], man: null, dir: 'D', q: [], move: null, back: [], done: 0, got: 0, total: 0, from: null, sel: -1, path: [], no: 0 };
     LOADS[tier][n].split('/').forEach((row, r) => [...row].forEach((ch, x) => { const c = flip ? COLS - 1 - x : x, i = r * COLS + c; if (ch === '#') l.racks.add(i); if (ch === '.') l.spots.add(i); if (ch === '$') l.cases.push(i); if (ch === '@') l.man = i; }));
     l.total = l.cases.length; l.start = { man: l.man, cases: [...l.cases], dir: 'D' };
-    Object.assign(s, { load: l, phase: 'run', stage: 1, stageT: 0, banner: 0, enemies: [], shots: [], bubbles: [], pickups: [], puddles: [], fog: [], fx: [], mates: [], crate: null, plate: null, note: null, coffee: 0, show: 0, combo: 0 });
+    Object.assign(s, { load: l, phase: 'run', stage: 1, stageT: 0, banner: 0, enemies: [], shots: [], bubbles: [], pickups: [], puddles: [], fog: [], puffs: [], fx: [], mates: [], crate: null, plate: null, note: null, coffee: 0, show: 0, combo: 0 });
     for (const k in s.perk) s.perk[k] = 0; Object.assign(s.bug, { inv: 0, slow: 0, flip: 0, taped: 0 });
   }
   const next = (i, d) => { const c = i % COLS + DIR[d][0], r = Math.floor(i / COLS) + DIR[d][1]; return c < 0 || r < 0 || c >= COLS || r >= ROWS ? -1 : r * COLS + c; };
@@ -1487,6 +1498,13 @@ window.LB = (() => {
     if ((s.say -= dt) <= 0 && s.bubbles.length < 2) { s.say = s.stage === 3 ? 4 : 6; s.events.push('say'); s.bubbles.push({ text: nextLine(B.kind), x: clamp(B.x + (B.x < 180 ? 70 : -70), 60, 300), y: B.y + 62, vx: 0, vy: 0, grow: .5, hp: 10 }); }
     // invadeři
     const slow = s.perk.soundcheck > 0 ? dt / 2 : dt; for (const e of [...s.enemies]) moveEnemy(s, e, slow);
+    // kouř: obláčky stoupají před světluškou, rostou a každý zasáhne každého invadera jednou; na bossa neplatí
+    if (s.perk.smoke > 0 && (s.puffAt -= dt) <= 0) { s.puffAt = .28; s.puffs.push({ x: b.x, y: b.y - 40 * z, vx: (s.rng() * 2 - 1) * 45, t: 0, seen: new Set() }); }
+    for (const p of s.puffs) {
+      p.t += dt; p.x += p.vx * dt; p.y -= 210 * dt * (1 - .5 * p.t / PUFF);
+      for (const e of [...s.enemies]) if (!e.gone && !p.seen.has(e) && near(e, p.x, p.y) < puffR(p) + (e.kind === 'truss' ? 6 : KINDS[e.kind].r * FOE * z * .6)) { p.seen.add(e); hitEnemy(s, e); }
+    }
+    s.puffs = s.puffs.filter(p => p.t < PUFF);
     for (const q of s.shots) {
       for (const e of [...s.enemies]) if (!q.gone && !e.gone && (e.kind === 'truss' ? near(e, q.x, q.y) < 8 + q.w / 2 : abs(e.x - q.x) < KINDS[e.kind].r * FOE * z + q.w / 2 && abs(e.y - q.y) < KINDS[e.kind].r * FOE * z + 10) && take(q, e)) hitEnemy(s, e, q.laser ? 2 : 1);
       if (q.gone) continue;
@@ -1565,7 +1583,7 @@ window.LB = (() => {
     stick: [[190, 90, .1, .14, SQ, 0], [150, 70, .14, .13, SQ, .1]], coffee: seq([523, 659, 784, 1047, 1319], .05, .07, .1),
     crate: [[1800, 1800, .12, .14, NO, 0], ...seq([392, 523, 659, 988], .06, .09, .1)], splitter: [...seq([440, 880, 554, 1109], .07, .08, .1)], laser: [[200, 2400, .4, .1, SW, 0], [100, 1200, .4, .08, SQ, 0]],
     stagehand: seq([659, 784, 659, 1047, 1047], .075, .06, .1), confetti: [[2500, 2500, .4, .2, NO, 0], ...seq([1047, 1319, 1568, 2093, 1760, 2349], .05, .06, .08)], laptop: [...seq([523, 784, 1047], .08, .09, .1), [1568, 1568, .3, .09, TR, .24], [784, 1568, .25, .06, SW, .24]], vest: [[330, 494, .12, .14, TR, 0], [494, 740, .2, .14, TR, .12]],
-    soundcheck: [[880, 440, .3, .1, SQ, 0], [660, 220, .45, .1, TR, .25]], zap: [[2200, 1500, .06, .028, SW, 0]], saved: [[700, 350, .12, .13, TR, 0], [988, 988, .2, .1, SQ, .1]],
+    smoke: [[900, 300, .7, .16, NO, 0], [330, 660, .25, .08, TR, .1]], soundcheck: [[880, 440, .3, .1, SQ, 0], [660, 220, .45, .1, TR, .25]], zap: [[2200, 1500, .06, .028, SW, 0]], saved: [[700, 350, .12, .13, TR, 0], [988, 988, .2, .1, SQ, .1]],
     bulb: seq([784, 988, 1175, 1568, 1976], .07, .12, .1), plate: seq([1568, 2093, 1568, 2093, 2637, 3136], .055, .06, .09),
     stage: [...seq([330, 440, 554, 659], .08, .1, .1), [659, 659, .3, .1, SQ, .32]], say: seq([260, 340, 230, 390, 300], .065, .05, .08),
     twang: [[330, 320, .35, .14, TR, 0], [660, 610, .3, .08, SQ, 0], [1320, 700, .12, .05, SQ, .02]],
@@ -2011,7 +2029,7 @@ window.LB = (() => {
       step(s, dt, app.target.x, app.target.y); for (const e of new Set(s.events)) sound.play(e === 'win' && s.phase === 'win' ? 'boom' : e, e === 'say' ? TALK[s.boss.kind] : e === 'shot' ? .94 + random() * .12 : 1);
       if (app.duel && !app.passed && s.score > app.duel.score) { app.passed = true; s.note = { txt: `You beat ${rival()}!`, sub: 'Keep going', t: 2.6 }; sound.play('win'); }
       if (s.phase === 'run' && (app.kept = (app.kept || 0) + dt) > 2) { app.kept = 0; keepRun(s); }
-      if (s.phase === 'lose') tally.add('finish'); if (s.phase === 'win') { keepRun(s); s.bow = 0; s.crate = s.plate = null; s.pickups = []; s.fog = []; } else if (s.phase !== 'run') show(s.phase);
+      if (s.phase === 'lose') tally.add('finish'); if (s.phase === 'win') { keepRun(s); s.bow = 0; s.crate = s.plate = null; s.pickups = []; s.fog = []; s.puffs = []; } else if (s.phase !== 'run') show(s.phase);
     }
     if (!card && app.podium?.ready && app.podium.state === app.state && app.screen === app.podium.from && since() > (app.screen === 'lose' ? 5 : 2.5)) { app.podium.ready = false; show('podium'); sound.play('win'); }
     tell(); const p = ui.querySelector('.panel.off'); if (p && since() > (app.screen === 'win' ? 3.6 : 3.3)) p.classList.remove('off');
@@ -2073,6 +2091,7 @@ window.LB = (() => {
       ['#FF5D9E', '#FFD27A', '#7FD0FF', '#B58CFF'].forEach((c, i) => { const x = 45 + i * 90, tx = x + sin(t * 2.2 + i * 1.7) * 110, h = g.createLinearGradient(x, 34, tx, H); h.addColorStop(0, c); h.addColorStop(1, 'rgba(0,0,0,0)'); g.globalAlpha = .5 * a; g.fillStyle = h; g.beginPath(); g.moveTo(x - 6, 34); g.lineTo(tx - 75, H); g.lineTo(tx + 75, H); g.lineTo(x + 6, 34); g.fill(); }); g.restore();
       for (let i = 0; i < 30; i++) put(g, (i * 83 + sin(t * 1.5 + i) * 14 + 360) % 360, (i * 61 + t * (50 + i % 5 * 12)) % 640, 1, () => { g.globalAlpha = a * .8; g.rotate(t * 2 + i); ART.box(g, -3, -2, 6, 4, 1, ['#FFD27A', '#fff', '#FF9AD2', '#7FD0FF'][i % 4]); }); g.globalAlpha = 1;
     }
+    for (const p of s.puffs) { const r = puffR(p), a = min(1, p.t * 8, (PUFF - p.t) * 2.2); ART.puff(g, p.x, p.y, r, a, p.vx); }
     for (const p of s.puddles) { g.globalAlpha = p.t / .7 * .85; /* každá skvrna mizí hned od začátku (Martin) */ g.fillStyle = p.color; g.beginPath(); g.ellipse(p.x, p.y, p.r, p.r * .72, 0, 0, PI * 2); g.fill(); g.globalAlpha = 1; }
     for (const p of s.pickups) { put(g, p.x, p.y, .62, () => drawItem(g, p.kind, t)); tag(g, 'Catch!', p.x, p.y + 33, '#FFD27A', 15); }
     if (app.screen === 'play' && !app.hold && lastSec(s)) { const q = lastSec(s), k = q % 1 || 1; g.globalAlpha = .35 + .5 * k; tag(g, String(Math.ceil(q)), 180, 350, '#FFD27A', 90 + 34 * k); g.globalAlpha = 1; } // pod postavami, ať nic nezakryje
