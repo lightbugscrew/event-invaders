@@ -106,7 +106,7 @@ li.me{background:#FFD27A;color:#17171A;font-weight:700;margin-top:2px}
 #ui .pass.tri [data-mini=boss]{object-fit:cover;height:122px}
 #ui .pass.tri .new canvas{width:36px;height:36px}
 #ui .pass.tri h3{margin-top:5px}
-#ui .sok{position:absolute;left:20px;right:20px;top:526px;display:flex;justify-content:space-between}#ui .sok .sec{width:88px;height:56px;padding:0 6px;font-size:15px;line-height:1.15;touch-action:manipulation}
+#ui .sok{position:absolute;left:20px;right:20px;top:493px;display:flex;justify-content:space-between}#ui .sok .sec{width:104px;height:44px;min-height:0;padding:0 4px;font-size:15px;line-height:1.15;touch-action:manipulation}
 #ui .menu{bottom:37px}
 #ui .menu p{margin:8px -20px 9px}
 #ui .me2{display:grid;grid-template-columns:1fr auto;gap:6px;margin-bottom:9px}
@@ -1194,16 +1194,13 @@ li.me{background:#FFD27A;color:#17171A;font-weight:700;margin-top:2px}
       if (shut) for (const s of [-1, 1]) { const w = 79 * shut; box(c, s < 0 ? -79 : 79 - w, -56, w, 58, 0, W, K, 2.2); } for (const s of [-1, 1]) box(c, s * 84 - 5, -14, 10, 9, 1, sin(t * 8) > 0 && t < 1.2 ? '#FF6A5C' : R, K, 1.4); });
     c.restore(); for (let i = 0; i < 16; i++) path(c, `M${i * 24 - 6} ${y} l7 -8 h11 l-7 8 Z`, i % 2 ? K : '#F0BE2E');
   }
-  // Starý arkádový joystick: plech se šrouby, gumová manžeta, ocelová tyčka a červená kulička. dx, dy = vychýlení −1 až 1
-  function stick(c, dx, dy) {
-    box(c, -62, -60, 124, 122, 16, K); box(c, -59, -62, 118, 118, 14, '#23232A', K, 3); box(c, -53, -56, 106, 106, 10, '#30303A');
-    for (const x of [-44, 44]) for (const y of [-47, 41]) { dot(c, x, y, 5, '#A9AEB8', K, 1.6); line(c, [[x - 2.6, y - 1.6], [x + 2.6, y + 1.6]], K, 1.5); }
-    for (const [x, y, a] of [[1, 0, 0], [0, 1, PI / 2], [-1, 0, PI], [0, -1, -PI / 2]]) at(c, x * 43, y * 43 - 3, a, 1, () => path(c, 'M-4 -8 L6 0 L-4 8 Z', x * dx + y * dy > .4 ? '#FFD27A' : '#7C7F8A'));
-    dot(c, 0, -3, 30, '#8A8F99', K, 2.6); dot(c, 0, -3, 23, '#17171A'); c.beginPath(); c.arc(dx * 3, dy * 3 - 3, 16, 0, 7); c.strokeStyle = '#3E3E48'; c.lineWidth = 3; c.stroke();
-    const x = dx * 23, y = dy * 19 - 21; line(c, [[dx * 3, dy * 3 - 3], [x, y]], K, 14); line(c, [[dx * 3, dy * 3 - 3], [x, y]], '#D5D9E0', 9);
-    dot(c, x, y, 20, R, K, 3); dot(c, x - 6, y - 7, 5.5, 'rgba(255,255,255,.75)');
+  // Velké svítící tlačítko ze starého automatu se šipkou, zmáčknuté zapadne a rozsvítí se naplno
+  function key(c, d, on) {
+    const y = on ? 2 : -2; dot(c, 0, 0, on ? 38 : 35, on ? 'rgba(255,210,122,.45)' : 'rgba(255,190,80,.16)');
+    dot(c, 0, 0, 32, '#23232A', K, 3); dot(c, 0, y, 25, on ? '#FFF3C4' : '#F2A93B', K, 2.6); dot(c, 0, y, 19, on ? '#FFFBE6' : '#FFC75E');
+    at(c, 0, y, { R: 0, D: PI / 2, L: PI, U: -PI / 2 }[d], 1, () => path(c, 'M-11 -4.5 H0 V-12 L13 0 L0 12 V4.5 H-11 Z', K));
   }
-  window.ART = { stick, say, lang, PODIUM, plume, dart, crewman, rack, spot, dock, path, exit, EXIT, coat, face, FACES, head, intro, wordmark, TYPE, font, bulbs, encore, logo, firefly, INV, BOSS, STAGE, finale, podium, floor, bubble, shot, text, box, dot };
+  window.ART = { key, say, lang, PODIUM, plume, dart, crewman, rack, spot, dock, path, exit, EXIT, coat, face, FACES, head, intro, wordmark, TYPE, font, bulbs, encore, logo, firefly, INV, BOSS, STAGE, finale, podium, floor, bubble, shot, text, box, dot };
 })();
 
 </script>
@@ -1526,7 +1523,7 @@ window.LB = (() => {
   }
   const DIR = { L: [-1, 0], R: [1, 0], U: [0, -1], D: [0, 1] }, OPP = { L: 'R', R: 'L', U: 'D', D: 'U' };
   function startLoad(s, tier = min(2, Math.floor(s.pos / 3)), n = Math.floor(s.rng() * LOADS[0].length), flip = s.rng() < .5) {
-    const l = { left: LOAD_TIME, t: 0, tier, racks: new Set(), spots: new Set(), cases: [], man: null, dir: 'D', q: [], move: null, back: [], done: 0, got: 0, total: 0, no: 0, stuck: -1, joy: { on: false, d: '', wait: 0, x: 0, y: 0 } };
+    const l = { left: LOAD_TIME, t: 0, tier, racks: new Set(), spots: new Set(), cases: [], man: null, dir: 'D', q: [], move: null, back: [], done: 0, got: 0, total: 0, no: 0, stuck: -1, lit: { U: 0, D: 0, L: 0, R: 0 } };
     LOADS[tier][n].split('/').forEach((row, r) => [...row].forEach((ch, x) => { const c = flip ? COLS - 1 - x : x, i = r * COLS + c; if (ch === '#') l.racks.add(i); if (ch === '.') l.spots.add(i); if (ch === '$') l.cases.push(i); if (ch === '@') l.man = i; }));
     l.total = l.cases.length; l.start = { man: l.man, cases: [...l.cases], dir: 'D' };
     s.load = l; clearField(s);
@@ -1547,20 +1544,15 @@ window.LB = (() => {
   function loadStep(s, dt) {
     const l = s.load; s.t += dt; l.t += dt; for (const f of s.fx) f.t += dt; s.fx = s.fx.filter(f => f.t < .8);
     if (l.move && (l.move.t += dt) >= WALK) l.move = null; l.no = max(0, l.no - dt);
-    const j = l.joy; if (j.on && !finger) Object.assign(j, { on: false, d: '' }); /* hovor nebo pauza: páčka se vrátí */
-    j.wait = max(0, j.wait - dt); if (j.d && !j.wait && !l.move && !l.q.length && !l.done) l.q.push(j.d);
-    const to = DIR[j.d || (l.move && l.dir)] || [0, 0]; j.x += (to[0] - j.x) * min(1, dt * 22); j.y += (to[1] - j.y) * min(1, dt * 22);
+    for (const d in l.lit) l.lit[d] = max(0, l.lit[d] - dt);
     if (l.done) l.done += dt; else { l.left = max(0, l.left - dt); if (!l.move && l.q.length && l.left) loadMove(s, l.q.shift()); if (l.got === l.total) { l.done = dt; s.events.push('showtime'); } }
     if (l.done > 1.1 || (!l.done && !l.left)) { const all = l.got === l.total; l.bonus = all ? 200 + 5 * Math.ceil(l.left) : 0; s.score += l.got * 100 + l.bonus; s.phase = 'packed'; s.events.push(all ? 'win' : 'stage'); }
   }
-  // Starý joystick pod plánem je jediné ovládání (tester Pivot a Martin 26. 12.: klepání, tažení a šipky dohromady mátly).
-  // Vychýlení = jedno políčko, podržení po chvilce jde dál. Prst chytá kdekoli na panelu, počítá se směr od středu páčky.
-  const JOY = { x: 180, y: 554, dead: 13, top: GY + ROWS * CELL + 8 };
-  function loadTouch(s, type, p) {
-    const l = s.load, j = l.joy; if (type === 'down') j.on = p.y > JOY.top; if (!j.on) return; if (type === 'up') return Object.assign(j, { on: false, d: '' });
-    const dx = p.x - JOY.x, dy = p.y - JOY.y, side = abs(dx) > abs(dy) * (j.d ? 'LR'.includes(j.d) ? .75 : 1.33 : 1), d = max(abs(dx), abs(dy)) < JOY.dead ? '' : side ? dx > 0 ? 'R' : 'L' : dy > 0 ? 'D' : 'U'; // u úhlopříčky drží dosavadní směr
-    if (d === j.d) return; j.d = d; j.wait = .32; if (d && !l.done && !app.hold) l.q = type === 'down' ? [...l.q, d].slice(0, 2) : [d];
-  }
+  // Čtyři svítící tlačítka jako na starém automatu jsou jediné ovládání (Martin 26. 12., joystick se neosvědčil).
+  // Jedno zmáčknutí = jedno políčko, podržení nic nepřidá. Rychlá zmáčknutí čekají ve frontě, střídat se můžou oba palce.
+  const KEYS = { U: [180, 521], L: [92, 591], D: [180, 591], R: [268, 591] };
+  function loadKey(l, d, room = 3) { if (l.done || app.hold) return; l.lit[d] = .18; if (l.q.length < room) l.q.push(d); }
+  function loadTouch(s, p) { const far = d => hypot(p.x - KEYS[d][0], p.y - KEYS[d][1]), d = Object.keys(KEYS).sort((a, b) => far(a) - far(b))[0]; if (far(d) < 46) loadKey(s.load, d); }
   function step(s, dt, tx, ty = BUG_Y) {
     s.events = []; if (s.phase !== 'run') return; if (s.load) return loadStep(s, clamp(dt, 0, .05)); if (s.darts) return dartStep(s, clamp(dt, 0, .05));
     dt = clamp(dt, 0, .05); s.show = max(0, s.show - dt); s.t += dt; s.stageT += dt; s.scroll += 190 * s.speed * dt; s.banner = max(0, s.banner - dt);
@@ -1661,7 +1653,7 @@ window.LB = (() => {
   let finger = null; const keys = {};
   function touch(type, id, p) { // sleduje jen první prst
     const s = app.state; if (s && s.darts) { if (type === 'down') { if (finger || app.hold) return; finger = { id }; } else if (!finger || finger.id !== id) return; if (type === 'up' || type === 'cancel') finger = null; return dartTouch(s, type, p); }
-    if (type === 'cancel') type = 'up'; if (s && s.load) { if (type === 'down') { if (finger || app.hold && !app.count) return; finger = { id }; } else if (!finger || finger.id !== id) return; if (type === 'up') finger = null; return loadTouch(s, type, p); }
+    if (type === 'cancel') type = 'up'; if (s && s.load) { if (type === 'up' && finger && finger.id === id) finger = null; if (type === 'down') loadTouch(s, p); return; }
     if (type === 'down') { if (!finger) finger = { id, from: p, bug: { ...app.target } }; }
     else if (finger && finger.id === id) { if (type === 'up') finger = null; else app.target = drag(finger.from, p, finger.bug); }
   }
@@ -2291,7 +2283,7 @@ window.LB = (() => {
     for (const f of s.fx) { g.globalAlpha = 1 - f.t / .8; tag(g, f.txt, f.x, f.y - f.t * 34, f.color); g.globalAlpha = 1; }
     ART.box(g, 0, 0, W, 34, 0, 'rgba(23,23,26,.95)'); g.font = ART.font(15); g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.textAlign = 'left'; g.fillText(`Load-out ${l.got}/${l.total}`, 12, 17); g.textAlign = 'right'; g.fillText(num(s.score), 316, 17);
     const sec = Math.ceil(l.left), hot = l.left < 20; ART.box(g, 0, 34, W, 7, 0, '#3A3A40'); ART.box(g, 0, 34, W * l.left / LOAD_TIME, 7, 0, hot ? '#F0384A' : '#FFD27A'); tag(g, `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`, 178, 17, hot ? '#FF6A5C' : '#FFD27A', 20);
-    ART.box(g, 6, 480, 348, 154, 16, '#3A3A42', '#17171A', 3); ART.box(g, 12, 486, 336, 142, 11, '#4A4A54'); put(g, JOY.x, JOY.y, 1, () => ART.stick(g, l.joy.x, l.joy.y));
+    ART.box(g, 6, 480, 348, 154, 16, '#3A3A42', '#17171A', 3); ART.box(g, 12, 486, 336, 142, 11, '#4A4A54'); for (const d in KEYS) put(g, KEYS[d][0], KEYS[d][1], 1, () => ART.key(g, d, l.lit[d] > 0));
     if (app.hold && app.count) { ART.box(g, 0, 246, W, 82, 0, 'rgba(23,23,26,.94)'); tag(g, 'Load-out!', 180, 274, '#FFD27A', 32); tag(g, `${l.total} cases, ${LOAD_TIME} seconds, one yellow spot each`, 180, 306, '#fff', 13); }
   }
   // Prohra: poslední žárovka praskne, reflektor párkrát marně zabliká, zůstanou jen oči
@@ -2344,7 +2336,7 @@ window.LB = (() => {
   for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => touch(n === 'pointerup' ? 'up' : 'cancel', e.pointerId));
   document.addEventListener('touchmove', e => { if (app.screen === 'play' && e.cancelable) e.preventDefault(); }, { passive: false }); /* prohlížeče uvnitř jiných aplikací jinak posouvají celou stránku */
   addEventListener('contextmenu', e => { if (app.screen === 'play') e.preventDefault(); });
-  addEventListener('keydown', e => { if (app.screen === 'play' && e.key.startsWith('Arrow')) { const l = app.state.load; if (l && !app.hold) { if (l.q.length < (e.repeat ? 1 : 3)) l.q.push(e.key[5]); } else if (!l) keys[e.key] = true; e.preventDefault(); } });
+  addEventListener('keydown', e => { if (app.screen === 'play' && e.key.startsWith('Arrow')) { const l = app.state.load; if (l && !app.hold) loadKey(l, e.key[5], e.repeat ? 1 : 3); else if (!l) keys[e.key] = true; e.preventDefault(); } });
   addEventListener('keydown', e => { if (app.screen === 'play' && !e.repeat && ['Escape', 'p', 'P'].includes(e.key)) app.hold && !app.count ? resume() : pause(); });
   addEventListener('keyup', e => { keys[e.key] = false; });
   if (icon.mode !== 'ios') { const m = document.createElement('link'); m.rel = 'manifest'; m.href = 'manifest.json'; document.head.append(m); } /* iPhone bez manifestu: ikonka otevře hru jako dosud */
@@ -2356,7 +2348,7 @@ window.LB = (() => {
   ui.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'name') { e.target.blur(); if (app.screen !== 'start') save(); } });
   app.name = String(load('-name', '')); app.coat = +load('-color', 0) || 0; setCoat(app.coat); setFace(+load('-face', 0) || 0); setLang(load('-lang', 0));
   app.duel = duelFrom(location.search); show(app.duel ? 'duel' : 'start'); shownAt = -1; if (location.hash === '#icon' && icon.mode !== 'app') { history.replaceState(null, '', location.pathname + location.search); openIcon(); } tally.open(); if (board.url) warm();
-  const LBx = { MORE, TONGUES, SPEAK, LOSE, icon, phone, RIKA, POSLEDNI, setLang, startDarts, slotAt, WHEEL, LOADS, LOAD_TIME, startLoad, loadMove, loadBack, loadTouch, spotAt, JOY, W, H, BUG_Y, PERKS, KINDS, COMMON, LEVELS, SAYS, nextLine, COATS, setCoat, setFace, makeRoute, firstRoute, newGame, nextRun, savedRun, keepRun, step, toField, drag, touch, fire, app, sound, show, press, begin, golden, setHidden, pause, interrupted, tick, render, cleanName, soundWanted, board, known, warm, boardView, renderBoard, saveScore, tally, duelFrom, duelLink, drawCard, get card() { return card; } };
+  const LBx = { MORE, TONGUES, SPEAK, LOSE, icon, phone, RIKA, POSLEDNI, setLang, startDarts, slotAt, WHEEL, LOADS, LOAD_TIME, startLoad, loadMove, loadBack, loadTouch, spotAt, KEYS, W, H, BUG_Y, PERKS, KINDS, COMMON, LEVELS, SAYS, nextLine, COATS, setCoat, setFace, makeRoute, firstRoute, newGame, nextRun, savedRun, keepRun, step, toField, drag, touch, fire, app, sound, show, press, begin, golden, setHidden, pause, interrupted, tick, render, cleanName, soundWanted, board, known, warm, boardView, renderBoard, saveScore, tally, duelFrom, duelLink, drawCard, get card() { return card; } };
   if (!/[?&]test/.test(location.search)) { let last = performance.now(), pace = .016; requestAnimationFrame(function loop(n) { if (app.screen === 'play' && !app.hold && !app.paused && n - last < 400) { pace += ((n - last) / 1000 - pace) * .02; if (pace > .045) app.bright = true; } // když telefon nestíhá, světla se vypnou
     const dt = min(.05, max(0, (n - last) / 1000)); last = n; tick(dt); render(); requestAnimationFrame(loop); }); }
   return LBx;
