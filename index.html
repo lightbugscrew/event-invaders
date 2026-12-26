@@ -106,7 +106,7 @@ li.me{background:#FFD27A;color:#17171A;font-weight:700;margin-top:2px}
 #ui .pass.tri [data-mini=boss]{object-fit:cover;height:122px}
 #ui .pass.tri .new canvas{width:36px;height:36px}
 #ui .pass.tri h3{margin-top:5px}
-#ui .sok{position:absolute;left:24px;right:24px;top:556px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#ui .sok{position:absolute;left:20px;right:20px;top:526px;display:flex;justify-content:space-between}#ui .sok .sec{width:88px;height:56px;padding:0 6px;font-size:15px;line-height:1.15;touch-action:manipulation}
 #ui .menu{bottom:37px}
 #ui .menu p{margin:8px -20px 9px}
 #ui .me2{display:grid;grid-template-columns:1fr auto;gap:6px;margin-bottom:9px}
@@ -1195,7 +1195,16 @@ li.me{background:#FFD27A;color:#17171A;font-weight:700;margin-top:2px}
       if (shut) for (const s of [-1, 1]) { const w = 79 * shut; box(c, s < 0 ? -79 : 79 - w, -56, w, 58, 0, W, K, 2.2); } for (const s of [-1, 1]) box(c, s * 84 - 5, -14, 10, 9, 1, sin(t * 8) > 0 && t < 1.2 ? '#FF6A5C' : R, K, 1.4); });
     c.restore(); for (let i = 0; i < 16; i++) path(c, `M${i * 24 - 6} ${y} l7 -8 h11 l-7 8 Z`, i % 2 ? K : '#F0BE2E');
   }
-  window.ART = { say, lang, PODIUM, plume, dart, crewman, rack, spot, dock, path, exit, EXIT, coat, face, FACES, head, intro, wordmark, TYPE, font, bulbs, encore, logo, firefly, INV, BOSS, STAGE, finale, podium, floor, bubble, shot, text, box, dot };
+  // Starý arkádový joystick: plech se šrouby, gumová manžeta, ocelová tyčka a červená kulička. dx, dy = vychýlení −1 až 1
+  function stick(c, dx, dy) {
+    box(c, -62, -60, 124, 122, 16, K); box(c, -59, -62, 118, 118, 14, '#23232A', K, 3); box(c, -53, -56, 106, 106, 10, '#30303A');
+    for (const x of [-44, 44]) for (const y of [-47, 41]) { dot(c, x, y, 5, '#A9AEB8', K, 1.6); line(c, [[x - 2.6, y - 1.6], [x + 2.6, y + 1.6]], K, 1.5); }
+    for (const [x, y, a] of [[1, 0, 0], [0, 1, PI / 2], [-1, 0, PI], [0, -1, -PI / 2]]) at(c, x * 43, y * 43 - 3, a, 1, () => path(c, 'M-4 -8 L6 0 L-4 8 Z', x * dx + y * dy > .4 ? '#FFD27A' : '#7C7F8A'));
+    dot(c, 0, -3, 30, '#8A8F99', K, 2.6); dot(c, 0, -3, 23, '#17171A'); c.beginPath(); c.arc(dx * 3, dy * 3 - 3, 16, 0, 7); c.strokeStyle = '#3E3E48'; c.lineWidth = 3; c.stroke();
+    const x = dx * 23, y = dy * 19 - 21; line(c, [[dx * 3, dy * 3 - 3], [x, y]], K, 14); line(c, [[dx * 3, dy * 3 - 3], [x, y]], '#D5D9E0', 9);
+    dot(c, x, y, 20, R, K, 3); dot(c, x - 6, y - 7, 5.5, 'rgba(255,255,255,.75)');
+  }
+  window.ART = { stick, say, lang, PODIUM, plume, dart, crewman, rack, spot, dock, path, exit, EXIT, coat, face, FACES, head, intro, wordmark, TYPE, font, bulbs, encore, logo, firefly, INV, BOSS, STAGE, finale, podium, floor, bubble, shot, text, box, dot };
 })();
 
 </script>
@@ -1348,7 +1357,7 @@ window.LB = (() => {
     ['#-----/###-#-/#---#-/----#-/#$$$@#/--$--#/..----/..----', '------/---##-/------/-$$---/$-#--#/@$####/..#--#/..----', '@-####/-----#/###-$#/---$--/---$.#/--$#.-/---#.-/-###.-', '##----/------/-----$/#####@/--#-../--$$../----$-/----##', '------/---###/------/------/#--$##/@$--$-/-$..../-###--'],
     ['@---#-/----$-/--#$--/--#---/###-$-/---$--/#..--#/-..-##', '###---/#@##--/#$$-$-/----$-/-.----/-.----/-.--#-/-.----', '------/---$$-/---$--/-#$---/-#@##./-###-./---#-./-###-.', '@---#-/-####-/------/--$-$-/--$#$-/-----#/..#---/..#-##', '--#---/--#-$-/---$@#/#-$###/..--#-/..--#-/---$--/------'],
     ['------/--$---/-#-###/----##/--$-#@/--$$--/##--../----..', '------/----$-/#$$$##/#@----/##--../-#--../------/#----#', '@-----/--#$$-/--#-$-/----$-/------/..###-/..---#/--##-#', '------/###--#/@-$$-#/--$--#/##--$-/------/..----/..--#-', '-#----/-#----/------/--#---/#.#$##/#.--$@/-.$$--/-.-##-']
-  ], LOAD_TIME = 90, WALK = .18, COLS = 6, ROWS = 8, CELL = 52, GX = 24, GY = 118;
+  ], LOAD_TIME = 90, WALK = .18, COLS = 6, ROWS = 8, CELL = 44, GX = 48, GY = 114;
   const COATS = [['Black', '#17171A'], ['Blue', '#2F4678'], ['Purple', '#573F80'], ['Green', '#2C5D4B'], ['Red', '#B3262B'], ['Orange', '#EE7B22'], ['Yellow', '#F7C531'], ['Lime', '#8CC63E'], ['Turquoise', '#1FA7A0'], ['Sky', '#6CB8EC'], ['Pink', '#F27FB2'], ['White', '#F4F4F6']]; // barvy světlušky
   // úrovně: délka, násobek vypouštění, kolik speciálních druhů, výška bosse
   const ROUND = 33; // kolo 1 a 2: 30 s hry a 3 s odpočtu
@@ -1518,7 +1527,7 @@ window.LB = (() => {
   }
   const DIR = { L: [-1, 0], R: [1, 0], U: [0, -1], D: [0, 1] }, OPP = { L: 'R', R: 'L', U: 'D', D: 'U' };
   function startLoad(s, tier = min(2, Math.floor(s.pos / 3)), n = Math.floor(s.rng() * LOADS[0].length), flip = s.rng() < .5) {
-    const l = { left: LOAD_TIME, t: 0, tier, racks: new Set(), spots: new Set(), cases: [], man: null, dir: 'D', q: [], move: null, back: [], done: 0, got: 0, total: 0, from: null, sel: -1, path: [], no: 0 };
+    const l = { left: LOAD_TIME, t: 0, tier, racks: new Set(), spots: new Set(), cases: [], man: null, dir: 'D', q: [], move: null, back: [], done: 0, got: 0, total: 0, no: 0, stuck: -1, joy: { on: false, d: '', wait: 0, x: 0, y: 0 } };
     LOADS[tier][n].split('/').forEach((row, r) => [...row].forEach((ch, x) => { const c = flip ? COLS - 1 - x : x, i = r * COLS + c; if (ch === '#') l.racks.add(i); if (ch === '.') l.spots.add(i); if (ch === '$') l.cases.push(i); if (ch === '@') l.man = i; }));
     l.total = l.cases.length; l.start = { man: l.man, cases: [...l.cases], dir: 'D' };
     s.load = l; clearField(s);
@@ -1526,52 +1535,32 @@ window.LB = (() => {
   const next = (i, d) => { const c = i % COLS + DIR[d][0], r = Math.floor(i / COLS) + DIR[d][1]; return c < 0 || r < 0 || c >= COLS || r >= ROWS ? -1 : r * COLS + c; };
   const free = (l, i) => i >= 0 && !l.racks.has(i) && !l.cases.includes(i);
   const spotAt = i => ({ x: GX + (i % COLS + .5) * CELL, y: GY + (Math.floor(i / COLS) + .5) * CELL });
-  // nejkratší cesta kolem caseů, null = nedojde se tam
-  function wayTo(l, to) {
-    const via = new Map([[l.man, '']]), q = [l.man];
-    for (const i of q) { if (i === to) return [...via.get(i)]; for (const d in DIR) { const j = next(i, d); if (free(l, j) && !via.has(j)) { via.set(j, via.get(i) + d); q.push(j); } } }
-    return null;
-  }
   function loadMove(s, d) {
     const l = s.load, to = next(l.man, d), k = l.cases.indexOf(to), on = to < 0 || k < 0 ? -1 : next(to, d); l.dir = d;
-    if (to < 0 || l.racks.has(to) || (k >= 0 && !free(l, on))) { l.q = []; return false; }
+    if (to < 0 || l.racks.has(to) || (k >= 0 && !free(l, on))) { l.q = []; if (k >= 0 && !l.no) { l.no = .3; l.stuck = k; } return false; }
     if (k >= 0) { l.back.push({ man: l.man, cases: [...l.cases], dir: d }); l.cases[k] = on; s.events.push(l.spots.has(on) ? 'spot' : 'push'); if (l.spots.has(on)) { const p = spotAt(on); pop(s, p.x, p.y - 18, 'In!', '#7FE0A8'); } }
     l.move = { from: l.man, k, t: 0 }; l.man = to; l.got = l.cases.filter(i => l.spots.has(i)).length; return true;
   }
   function loadBack(s, all) { // zpět o jedno posunutí, nebo celé znovu; čas běží dál
     const l = s.load, b = all ? l.start : l.back.pop(); if (!b || l.done || s.phase !== 'run') return;
-    Object.assign(l, { man: b.man, cases: [...b.cases], dir: b.dir, q: [], path: [], move: null }); if (all) { l.back = []; l.sel = -1; } l.got = l.cases.filter(i => l.spots.has(i)).length;
+    Object.assign(l, { man: b.man, cases: [...b.cases], dir: b.dir, q: [], move: null }); if (all) l.back = []; l.got = l.cases.filter(i => l.spots.has(i)).length;
   }
   function loadStep(s, dt) {
     const l = s.load; s.t += dt; l.t += dt; for (const f of s.fx) f.t += dt; s.fx = s.fx.filter(f => f.t < .8);
     if (l.move && (l.move.t += dt) >= WALK) l.move = null; l.no = max(0, l.no - dt);
-    if (!l.move && !l.q.length && l.path.length && !l.done) { const way = pushWay(l, l.sel, l.path.shift()); if (way) l.q = way; else { l.path = []; l.no = .35; } }
+    const j = l.joy; if (j.on && !finger) Object.assign(j, { on: false, d: '' }); /* hovor nebo pauza: páčka se vrátí */
+    j.wait = max(0, j.wait - dt); if (j.d && !j.wait && !l.move && !l.q.length && !l.done) l.q.push(j.d);
+    const to = DIR[j.d || (l.move && l.dir)] || [0, 0]; j.x += (to[0] - j.x) * min(1, dt * 22); j.y += (to[1] - j.y) * min(1, dt * 22);
     if (l.done) l.done += dt; else { l.left = max(0, l.left - dt); if (!l.move && l.q.length && l.left) loadMove(s, l.q.shift()); if (l.got === l.total) { l.done = dt; s.events.push('showtime'); } }
     if (l.done > 1.1 || (!l.done && !l.left)) { const all = l.got === l.total; l.bonus = all ? 200 + 5 * Math.ceil(l.left) : 0; s.score += l.got * 100 + l.bonus; s.phase = 'packed'; s.events.push(all ? 'win' : 'stage'); }
   }
-  // Cesta skladníka za case a strčení směrem d; null = tam to nejde
-  function pushWay(l, n, d) {
-    const i = l.cases[n], to = next(i, d), at = next(i, OPP[d]); if (!free(l, to) || !free(l, at)) return null;
-    const way = wayTo(l, at); return way && [...way, d];
-  }
-  const letGo = l => { l.sel = -1; l.path = []; l.q = []; };
-  // Prst nebo myš (Martin: bylo zmatené, jak bednu posunout): klepnutí na case ukáže šipky, klepnutí na šipku ho posune a skladník si ho obejde sám.
-  // Case jde i chytit a táhnout. Klepnutí na volné místo tam skladníka pošle, tažení mimo casey ho vede po polích.
+  // Starý joystick pod plánem je jediné ovládání (tester Pivot a Martin 26. 12.: klepání, tažení a šipky dohromady mátly).
+  // Vychýlení = jedno políčko, podržení po chvilce jde dál. Prst chytá kdekoli na panelu, počítá se směr od středu páčky.
+  const JOY = { x: 180, y: 554, dead: 13, top: GY + ROWS * CELL + 8 };
   function loadTouch(s, type, p) {
-    const l = s.load, cellAt = q => { const c = Math.floor((q.x - GX) / CELL), r = Math.floor((q.y - GY) / CELL); return c >= 0 && r >= 0 && c < COLS && r < ROWS ? r * COLS + c : -1; };
-    if (type === 'down') { const i = cellAt(p); l.from = { ...p, first: true, n: i < 0 ? -1 : l.cases.indexOf(i) }; return; } if (!l.from) return;
-    if (type === 'up') {
-      const i = cellAt(l.from), n = l.from.n, tap = l.from.first && !l.done && i >= 0; l.from = null; if (!tap) return;
-      if (n >= 0) { if (n !== l.sel) { letGo(l); l.sel = n; } if (!l.path.length && !Object.keys(DIR).some(d => pushWay(l, n, d))) l.no = .35; return; }
-      const d = l.sel >= 0 && Object.keys(DIR).find(d => next(l.cases[l.sel], d) === i); if (d && (l.path.length || pushWay(l, l.sel, d))) { if (l.path.length < 4) l.path.push(d); return; }
-      letGo(l); l.q = wayTo(l, i) || []; return;
-    }
-    for (;;) {
-      const f = l.from, dx = p.x - f.x, dy = p.y - f.y, side = abs(dx) > abs(dy), far = side ? dx : dy, box = f.n >= 0, need = box ? CELL * .6 : f.first ? 24 : CELL * .8; if (abs(far) < need) return; // case drží přesně s prstem
-      const k = Math.sign(far) * (box ? CELL : need), d = side ? k > 0 ? 'R' : 'L' : k > 0 ? 'D' : 'U', list = box ? 'path' : 'q'; if (f.first) { letGo(l); l.sel = f.n; }
-      if (box && l.path[l.path.length - 1] === OPP[d]) l.path.pop(); else if (l[list].length < (box ? 9 : 4)) l[list].push(d); // couvnutí prstem vezme poslední naplánované posunutí zpátky
-      l.from = side ? { x: f.x + k, y: box ? f.y : p.y, n: f.n } : { x: box ? f.x : p.x, y: f.y + k, n: f.n };
-    }
+    const l = s.load, j = l.joy; if (type === 'down') j.on = p.y > JOY.top; if (!j.on) return; if (type === 'up') return Object.assign(j, { on: false, d: '' });
+    const dx = p.x - JOY.x, dy = p.y - JOY.y, side = abs(dx) > abs(dy) * (j.d ? 'LR'.includes(j.d) ? .75 : 1.33 : 1), d = max(abs(dx), abs(dy)) < JOY.dead ? '' : side ? dx > 0 ? 'R' : 'L' : dy > 0 ? 'D' : 'U'; // u úhlopříčky drží dosavadní směr
+    if (d === j.d) return; j.d = d; j.wait = .32; if (d && !l.done && !app.hold) l.q = type === 'down' ? [...l.q, d].slice(0, 2) : [d];
   }
   function step(s, dt, tx, ty = BUG_Y) {
     s.events = []; if (s.phase !== 'run') return; if (s.load) return loadStep(s, clamp(dt, 0, .05)); if (s.darts) return dartStep(s, clamp(dt, 0, .05));
@@ -1673,7 +1662,7 @@ window.LB = (() => {
   let finger = null; const keys = {};
   function touch(type, id, p) { // sleduje jen první prst
     const s = app.state; if (s && s.darts) { if (type === 'down') { if (finger || app.hold) return; finger = { id }; } else if (!finger || finger.id !== id) return; if (type === 'up' || type === 'cancel') finger = null; return dartTouch(s, type, p); }
-    if (type === 'cancel') type = 'up'; if (s && s.load) { if (type === 'down') { if (finger || app.hold) return; finger = { id }; } else if (!finger || finger.id !== id) return; if (type === 'up') finger = null; return loadTouch(s, type, p); }
+    if (type === 'cancel') type = 'up'; if (s && s.load) { if (type === 'down') { if (finger || app.hold && !app.count) return; finger = { id }; } else if (!finger || finger.id !== id) return; if (type === 'up') finger = null; return loadTouch(s, type, p); }
     if (type === 'down') { if (!finger) finger = { id, from: p, bug: { ...app.target } }; }
     else if (finger && finger.id === id) { if (type === 'up') finger = null; else app.target = drag(finger.from, p, finger.bug); }
   }
@@ -2288,26 +2277,22 @@ window.LB = (() => {
     ART.box(g, 0, 0, W, 34, 0, 'rgba(23,23,26,.86)'); g.font = ART.font(15); g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.textAlign = 'left'; g.fillText('Bonus round', 12, 17); g.textAlign = 'right'; g.fillText(num(s.score), 316, 17);
   }
   function drawLoad(g, s) {
-    const l = s.load, t = s.t, gx = i => spotAt(i).x, gy = i => spotAt(i).y, bw = COLS * CELL, bh = ROWS * CELL, k = l.move ? l.move.t / WALK : 1;
+    const l = s.load, t = s.t, gx = i => spotAt(i).x, gy = i => spotAt(i).y, bw = COLS * CELL, bh = ROWS * CELL, Z = CELL / 52, k = l.move ? l.move.t / WALK : 1;
     ART.box(g, 0, 0, W, H, 0, '#4B5463'); for (let x = 0; x < W; x += 15) ART.box(g, x, 34, 6, 80, 0, '#56606F'); ART.box(g, 0, 112, W, H - 112, 0, '#5F584C');
     ART.dock(g, t, 180, 112, l.done ? min(1, l.done / .7) : 0);
     ART.box(g, GX - 7, GY - 6, bw + 14, bh + 13, 6, '#BDB3A0', '#17171A', 3);
     for (let r = 1; r < ROWS; r++) ART.box(g, GX, GY + r * CELL - .75, bw, 1.5, 0, 'rgba(110,98,78,.28)'); for (let c = 1; c < COLS; c++) ART.box(g, GX + c * CELL - .75, GY, 1.5, bh, 0, 'rgba(110,98,78,.28)');
-    for (const i of l.spots) put(g, gx(i), gy(i), 1, () => ART.spot(g, t, l.cases.includes(i)));
+    for (const i of l.spots) put(g, gx(i), gy(i), Z, () => ART.spot(g, t, l.cases.includes(i)));
     const mx = gx(l.move ? l.move.from : l.man), my = gy(l.move ? l.move.from : l.man), px = mx + (gx(l.man) - mx) * k, py = my + (gy(l.man) - my) * k, list = [];
-    for (const i of l.racks) list.push([gy(i), () => put(g, gx(i), gy(i), 1, () => ART.rack(g, i))]);
-    l.cases.forEach((i, n) => { const live = l.move && l.move.k === n, d = DIR[l.dir], x = gx(i) - (live ? d[0] * CELL * (1 - k) : 0) + (l.no > 0 && n === l.sel ? sin(t * 60) * 3 : 0), y = gy(i) - (live ? d[1] * CELL * (1 - k) : 0); list.push([y, () => put(g, x, y, .8, () => { ART.INV.case(g, t + n * .3); if (l.spots.has(i) && !live) { ART.dot(g, 24, -19, 8, '#4FC47F', '#17171A', 2); ART.path(g, 'M20 -19 L23 -15.5 L28.5 -22.5', null, '#fff', 2.8); } })]); });
-    list.push([py + 1, () => put(g, px, py + 21 - (l.done ? abs(sin(t * 9)) * 9 : 0), .5, () => ART.crewman(g, t, l.done ? 'D' : l.dir, !!l.move, !!(l.move && l.move.k >= 0), !!l.done))]);
+    for (const i of l.racks) list.push([gy(i), () => put(g, gx(i), gy(i), Z, () => ART.rack(g, i))]);
+    l.cases.forEach((i, n) => { const live = l.move && l.move.k === n, d = DIR[l.dir], x = gx(i) - (live ? d[0] * CELL * (1 - k) : 0) + (l.no > 0 && n === l.stuck ? sin(t * 60) * 3 : 0), y = gy(i) - (live ? d[1] * CELL * (1 - k) : 0); list.push([y, () => put(g, x, y, .8 * Z, () => { ART.INV.case(g, t + n * .3); if (l.spots.has(i) && !live) { ART.dot(g, 24, -19, 8, '#4FC47F', '#17171A', 2); ART.path(g, 'M20 -19 L23 -15.5 L28.5 -22.5', null, '#fff', 2.8); } })]); });
+    list.push([py + 1, () => put(g, px, py + 21 * Z - (l.done ? abs(sin(t * 9)) * 9 : 0), .5 * Z, () => ART.crewman(g, t, l.done ? 'D' : l.dir, !!l.move, !!(l.move && l.move.k >= 0), !!l.done))]);
     list.sort((a, b) => a[0] - b[0]).forEach(q => q[1]());
-    if (l.sel >= 0 && !l.done) { // vybraný case a šipky, kam jde posunout
-      const i = l.cases[l.sel], live = l.move && l.move.k === l.sel; if (!live) ART.box(g, gx(i) - 25, gy(i) - 25, 50, 50, 8, null, '#FFD27A', 3);
-      if (!live) for (const d in DIR) if (pushWay(l, l.sel, d)) put(g, gx(i) + DIR[d][0] * CELL, gy(i) + DIR[d][1] * CELL, 1 + sin(t * 7) * .07, () => { ART.dot(g, 0, 0, 17, '#FFD27A', '#17171A', 2.5); g.rotate(Math.atan2(DIR[d][1], DIR[d][0])); ART.path(g, 'M-9 -3.5 H1 V-10 L11 0 L1 10 V3.5 H-9 Z', '#17171A'); });
-    }
     const q = lastSec(s); if (q && !app.hold && app.screen === 'play') { g.globalAlpha = .75; tag(g, String(Math.ceil(q)), 180, 326, '#FFD27A', 110); g.globalAlpha = 1; }
     for (const f of s.fx) { g.globalAlpha = 1 - f.t / .8; tag(g, f.txt, f.x, f.y - f.t * 34, f.color); g.globalAlpha = 1; }
     ART.box(g, 0, 0, W, 34, 0, 'rgba(23,23,26,.95)'); g.font = ART.font(15); g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.textAlign = 'left'; g.fillText(`Load-out ${l.got}/${l.total}`, 12, 17); g.textAlign = 'right'; g.fillText(num(s.score), 316, 17);
     const sec = Math.ceil(l.left), hot = l.left < 20; ART.box(g, 0, 34, W, 7, 0, '#3A3A40'); ART.box(g, 0, 34, W * l.left / LOAD_TIME, 7, 0, hot ? '#F0384A' : '#FFD27A'); tag(g, `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`, 178, 17, hot ? '#FF6A5C' : '#FFD27A', 20);
-    tag(g, 'Tap a case, then an arrow. Or just drag the case.', 180, 621, '#fff', 12);
+    ART.box(g, 6, 480, 348, 154, 16, '#3A3A42', '#17171A', 3); ART.box(g, 12, 486, 336, 142, 11, '#4A4A54'); put(g, JOY.x, JOY.y, 1, () => ART.stick(g, l.joy.x, l.joy.y));
     if (app.hold && app.count) { ART.box(g, 0, 246, W, 82, 0, 'rgba(23,23,26,.94)'); tag(g, 'Load-out!', 180, 274, '#FFD27A', 32); tag(g, `${l.total} cases, ${LOAD_TIME} seconds, one yellow spot each`, 180, 306, '#fff', 13); }
   }
   // Prohra: poslední žárovka praskne, reflektor párkrát marně zabliká, zůstanou jen oči
@@ -2360,7 +2345,7 @@ window.LB = (() => {
   for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => touch(n === 'pointerup' ? 'up' : 'cancel', e.pointerId));
   document.addEventListener('touchmove', e => { if (app.screen === 'play' && e.cancelable) e.preventDefault(); }, { passive: false }); /* prohlížeče uvnitř jiných aplikací jinak posouvají celou stránku */
   addEventListener('contextmenu', e => { if (app.screen === 'play') e.preventDefault(); });
-  addEventListener('keydown', e => { if (app.screen === 'play' && e.key.startsWith('Arrow')) { const l = app.state.load; if (l && !app.hold) { if (l.sel >= 0) letGo(l); if (l.q.length < (e.repeat ? 1 : 3)) l.q.push(e.key[5]); } else if (!l) keys[e.key] = true; e.preventDefault(); } });
+  addEventListener('keydown', e => { if (app.screen === 'play' && e.key.startsWith('Arrow')) { const l = app.state.load; if (l && !app.hold) { if (l.q.length < (e.repeat ? 1 : 3)) l.q.push(e.key[5]); } else if (!l) keys[e.key] = true; e.preventDefault(); } });
   addEventListener('keydown', e => { if (app.screen === 'play' && !e.repeat && ['Escape', 'p', 'P'].includes(e.key)) app.hold && !app.count ? resume() : pause(); });
   addEventListener('keyup', e => { keys[e.key] = false; });
   if (icon.mode !== 'ios') { const m = document.createElement('link'); m.rel = 'manifest'; m.href = 'manifest.json'; document.head.append(m); } /* iPhone bez manifestu: ikonka otevře hru jako dosud */
@@ -2372,7 +2357,7 @@ window.LB = (() => {
   ui.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'name') { e.target.blur(); if (app.screen !== 'start') save(); } });
   app.name = String(load('-name', '')); app.coat = +load('-color', 0) || 0; setCoat(app.coat); setFace(+load('-face', 0) || 0); setLang(load('-lang', 0));
   app.duel = duelFrom(location.search); show(app.duel ? 'duel' : 'start'); shownAt = -1; if (location.hash === '#icon' && icon.mode !== 'app') { history.replaceState(null, '', location.pathname + location.search); openIcon(); } tally.open(); if (board.url) warm();
-  const LBx = { MORE, TONGUES, SPEAK, LOSE, icon, phone, RIKA, POSLEDNI, setLang, startDarts, slotAt, WHEEL, LOADS, LOAD_TIME, startLoad, loadMove, loadBack, loadTouch, wayTo, pushWay, spotAt, W, H, BUG_Y, PERKS, KINDS, COMMON, LEVELS, SAYS, nextLine, COATS, setCoat, setFace, makeRoute, firstRoute, newGame, nextRun, savedRun, keepRun, step, toField, drag, touch, fire, app, sound, show, press, begin, golden, setHidden, pause, interrupted, tick, render, cleanName, soundWanted, board, known, warm, boardView, renderBoard, saveScore, tally, duelFrom, duelLink, drawCard, get card() { return card; } };
+  const LBx = { MORE, TONGUES, SPEAK, LOSE, icon, phone, RIKA, POSLEDNI, setLang, startDarts, slotAt, WHEEL, LOADS, LOAD_TIME, startLoad, loadMove, loadBack, loadTouch, spotAt, JOY, W, H, BUG_Y, PERKS, KINDS, COMMON, LEVELS, SAYS, nextLine, COATS, setCoat, setFace, makeRoute, firstRoute, newGame, nextRun, savedRun, keepRun, step, toField, drag, touch, fire, app, sound, show, press, begin, golden, setHidden, pause, interrupted, tick, render, cleanName, soundWanted, board, known, warm, boardView, renderBoard, saveScore, tally, duelFrom, duelLink, drawCard, get card() { return card; } };
   if (!/[?&]test/.test(location.search)) { let last = performance.now(), pace = .016; requestAnimationFrame(function loop(n) { if (app.screen === 'play' && !app.hold && !app.paused && n - last < 400) { pace += ((n - last) / 1000 - pace) * .02; if (pace > .045) app.bright = true; } // když telefon nestíhá, světla se vypnou
     const dt = min(.05, max(0, (n - last) / 1000)); last = n; tick(dt); render(); requestAnimationFrame(loop); }); }
   return LBx;
