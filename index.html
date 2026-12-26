@@ -1149,6 +1149,12 @@ li.me{background:#FFD27A;color:#17171A;font-weight:700;margin-top:2px}
     }
     c.restore();
   }
+  // Klasická šipka (Martin vybral podobu 2): kovový hrot a tělo, na zlaté letce světluška v barvě a s výrazem hráče. Hrot je v bodě [0, -118]
+  function dart(c) {
+    path(c, 'M0 -118 L-2.5 -90 H2.5 Z', S, K, 2); const g = c.createLinearGradient(-9, 0, 9, 0); g.addColorStop(0, '#6E747F'); g.addColorStop(.35, '#F4F6FA'); g.addColorStop(1, '#7C828D');
+    path(c, 'M-5 -92 H5 L9 -82 V-44 L5 -36 H-5 L-9 -44 V-82 Z', g, K, 2.5); for (let y = -78; y < -46; y += 6) line(c, [[-8, y], [8, y]], '#4A4F59', 1.6);
+    box(c, -4, -37, 8, 30, 2, R, K, 2); path(c, 'M0 -34 L50 -4 V52 L30 70 H-30 L-50 52 V-4 Z', '#FFC94D', K, 2.5); at(c, 0, 20, 0, .325, () => firefly(c, 1, { lives: 5, beam: 0 }));
+  }
   function crewman(c, t, dir, walk, push, joy) { // nohy stojí v bodě 0, výška asi 128
     const s = walk ? sin(t * 26) * 7 : 0, side = dir === 'L' || dir === 'R', back = dir === 'U', V = '#D9F23A', N = '#3B4A63', arm = (x0, x, y) => { path(c, `M${x0} -66 Q${(x0 + x) / 2 + 3} ${(y - 66) / 2 + 8} ${x} ${y}`, null, K, 15); path(c, `M${x0} -66 Q${(x0 + x) / 2 + 3} ${(y - 66) / 2 + 8} ${x} ${y}`, null, N, 11); dot(c, x, y, 7, SKIN, K, 2); };
     oval(c, 0, 0, 30, 8, 'rgba(0,0,0,.25)'); c.save(); if (dir === 'L') c.scale(-1, 1);
@@ -1176,7 +1182,7 @@ li.me{background:#FFD27A;color:#17171A;font-weight:700;margin-top:2px}
       if (shut) for (const s of [-1, 1]) { const w = 79 * shut; box(c, s < 0 ? -79 : 79 - w, -56, w, 58, 0, W, K, 2.2); } for (const s of [-1, 1]) box(c, s * 84 - 5, -14, 10, 9, 1, sin(t * 8) > 0 && t < 1.2 ? '#FF6A5C' : R, K, 1.4); });
     c.restore(); for (let i = 0; i < 16; i++) path(c, `M${i * 24 - 6} ${y} l7 -8 h11 l-7 8 Z`, i % 2 ? K : '#F0BE2E');
   }
-  window.ART = { plume, crewman, rack, spot, dock, path, exit, EXIT, coat, face, FACES, head, intro, wordmark, TYPE, font, bulbs, encore, logo, firefly, INV, BOSS, STAGE, finale, podium, floor, bubble, shot, text, box, dot };
+  window.ART = { plume, dart, crewman, rack, spot, dock, path, exit, EXIT, coat, face, FACES, head, intro, wordmark, TYPE, font, bulbs, encore, logo, firefly, INV, BOSS, STAGE, finale, podium, floor, bubble, shot, text, box, dot };
 })();
 
 </script>
@@ -1426,13 +1432,44 @@ window.LB = (() => {
   }
   const speedBonus = s => s.stage === 3 ? max(0, 500 - 10 * Math.floor(s.stageT)) : 0; // čím dřív boss padne, tím víc
   const loadDue = s => !s.load && s.pos % 3 === 2 && s.pos + 1 < s.route.length;
+  function clearField(s) { // čisté pole pro mezihru i šipky
+    Object.assign(s, { phase: 'run', stage: 1, stageT: 0, banner: 0, enemies: [], shots: [], bubbles: [], pickups: [], puddles: [], fog: [], cone: 0, fx: [], mates: [], crate: null, plate: null, note: null, coffee: 0, show: 0, combo: 0 });
+    for (const k in s.perk) s.perk[k] = 0; Object.assign(s.bug, { inv: 0, slow: 0, flip: 0, taped: 0 });
+  }
+  // ---------- bonusové kolo po poslední akci: šipky na točící se terč (nápad Martin 26. 12.) ----------
+  // Na terči visí bossové v pořadí, jak je hráč porazil: první za 1000, každý další o 1000 víc. Míří se tahem dolů a do stran, puštění hodí.
+  const THROWS = 3, FLY = .45, WHEEL = { x: 180, y: 232, r: 158, ring: 102, hub: 46 };
+  function startDarts(s, [left, ...gone] = [THROWS]) {
+    clearField(s); s.stage = 1; s.darts = { left, gone, order: s.route.map(i => LEVELS[i].boss), rot: s.rng() * 6.28, spin: .6 + gone.length * .35, aim: null, fly: null, stuck: [], fall: [], end: 0, thrown: gone.length > 0 || left < THROWS };
+  }
+  function aimAt(d) { // kam šipka poletí; dole u kraje stačí kratší tah
+    const a = d.aim; if (!a || a.y - a.y0 < 12) return null; const far = min(120, max(50, H - 14 - a.y0));
+    return { x: clamp(180 - (a.x - a.x0) * 1.6, 8, 352), y: 440 - 385 * min(1, (a.y - a.y0 - 12) / (far - 12)) };
+  }
+  const slotAt = (d, i) => { const a = d.rot + i * 2 * PI / d.order.length; return { x: WHEEL.x + sin(a) * WHEEL.ring, y: WHEEL.y - cos(a) * WHEEL.ring, a }; };
+  function dartTouch(s, type, p) {
+    const d = s.darts; if (type === 'down') { if (!d.fly && d.left && !d.end) d.aim = { x0: p.x, y0: p.y, x: p.x, y: p.y }; return; }
+    if (type === 'move') { if (d.aim) { d.aim.x = p.x; d.aim.y = p.y; } return; }
+    const to = type === 'up' && aimAt(d); d.aim = null; if (!to) return; d.fly = { t: 0, x0: 180 + (180 - to.x) * .35, ...to }; d.left--; d.thrown = true;
+  }
+  function dartStep(s, dt) {
+    const d = s.darts; s.t += dt; for (const f of s.fx) f.t += dt; s.fx = s.fx.filter(f => f.t < .8); d.rot = (d.rot + d.spin * dt) % (2 * PI);
+    for (const f of d.fall) { f.t += dt; f.vy += 900 * dt; f.y += f.vy * dt; f.x += f.vx * dt; } d.fall = d.fall.filter(f => f.t < 2.2);
+    if (d.fly) {
+      if (!d.fly.t) s.events.push('dart'); d.fly.t += dt; if (d.fly.t < FLY) return; const { x, y } = d.fly, r = hypot(x - WHEEL.x, y - WHEEL.y); d.fly = null;
+      const i = r > WHEEL.r ? -1 : d.order.findIndex((_, n) => { const p = slotAt(d, n); return !d.gone.includes(n) && hypot(p.x - x, p.y - y) < 29; });
+      if (r <= WHEEL.r) d.stuck.push({ r, a: Math.atan2(x - WHEEL.x, WHEEL.y - y) - d.rot });
+      if (i < 0) { s.events.push(r > WHEEL.r ? 'slip' : 'thud'); pop(s, x, y - 24, 'Miss!', '#fff'); }
+      else { const n = (i + 1) * 1000; s.score += n; d.gone.push(i); d.spin = -d.spin - Math.sign(d.spin) * .35; s.events.push('thud', 'bulb'); s.fx.push({ x, y, boom: true, t: 0 }); pop(s, clamp(x, 60, 300), y - 34, '+' + num(n), '#FFD27A'); d.fall.push({ i, t: 0, x, y, vx: (x < 180 ? 1 : -1) * 25, vy: -240, say: nextLine(d.order[i]) }); }
+    }
+    if (!d.left && !d.fly && (d.end += dt) > 2) s.phase = 'darted';
+  }
   const DIR = { L: [-1, 0], R: [1, 0], U: [0, -1], D: [0, 1] }, OPP = { L: 'R', R: 'L', U: 'D', D: 'U' };
   function startLoad(s, tier = min(2, Math.floor(s.pos / 3)), n = Math.floor(s.rng() * LOADS[0].length), flip = s.rng() < .5) {
     const l = { left: LOAD_TIME, t: 0, tier, racks: new Set(), spots: new Set(), cases: [], man: null, dir: 'D', q: [], move: null, back: [], done: 0, got: 0, total: 0, from: null, sel: -1, path: [], no: 0 };
     LOADS[tier][n].split('/').forEach((row, r) => [...row].forEach((ch, x) => { const c = flip ? COLS - 1 - x : x, i = r * COLS + c; if (ch === '#') l.racks.add(i); if (ch === '.') l.spots.add(i); if (ch === '$') l.cases.push(i); if (ch === '@') l.man = i; }));
     l.total = l.cases.length; l.start = { man: l.man, cases: [...l.cases], dir: 'D' };
-    Object.assign(s, { load: l, phase: 'run', stage: 1, stageT: 0, banner: 0, enemies: [], shots: [], bubbles: [], pickups: [], puddles: [], fog: [], cone: 0, fx: [], mates: [], crate: null, plate: null, note: null, coffee: 0, show: 0, combo: 0 });
-    for (const k in s.perk) s.perk[k] = 0; Object.assign(s.bug, { inv: 0, slow: 0, flip: 0, taped: 0 });
+    s.load = l; clearField(s);
   }
   const next = (i, d) => { const c = i % COLS + DIR[d][0], r = Math.floor(i / COLS) + DIR[d][1]; return c < 0 || r < 0 || c >= COLS || r >= ROWS ? -1 : r * COLS + c; };
   const free = (l, i) => i >= 0 && !l.racks.has(i) && !l.cases.includes(i);
@@ -1485,7 +1522,7 @@ window.LB = (() => {
     }
   }
   function step(s, dt, tx, ty = BUG_Y) {
-    s.events = []; if (s.phase !== 'run') return; if (s.load) return loadStep(s, clamp(dt, 0, .05));
+    s.events = []; if (s.phase !== 'run') return; if (s.load) return loadStep(s, clamp(dt, 0, .05)); if (s.darts) return dartStep(s, clamp(dt, 0, .05));
     dt = clamp(dt, 0, .05); s.show = max(0, s.show - dt); s.t += dt; s.stageT += dt; s.scroll += 190 * s.speed * dt; s.banner = max(0, s.banner - dt);
     const b = s.bug, B = s.boss, z = s.size; if (s.bang) blast(s);
     // úrovně
@@ -1580,10 +1617,11 @@ window.LB = (() => {
   const toField = (cx, cy, r) => inField(raw(cx, cy, r));
   const drag = (a, b, bug) => inField({ x: bug.x + b.x - a.x, y: bug.y + b.y - a.y });
   const app = { name: '', state: null, screen: 'start', paused: false, target: { x: 180, y: BUG_Y }, pending: null };
-  const fire = () => { const s = app.state; if (app.screen === 'play' && !app.hold && s.phase === 'run' && !s.load && s.conf) s.bang = true; };
+  const fire = () => { const s = app.state; if (app.screen === 'play' && !app.hold && s.phase === 'run' && !s.load && !s.darts && s.conf) s.bang = true; };
   let finger = null; const keys = {};
   function touch(type, id, p) { // sleduje jen první prst
-    const s = app.state; if (s && s.load) { if (type === 'down') { if (finger || app.hold) return; finger = { id }; } else if (!finger || finger.id !== id) return; if (type === 'up') finger = null; return loadTouch(s, type, p); }
+    const s = app.state; if (s && s.darts) { if (type === 'down') { if (finger || app.hold) return; finger = { id }; } else if (!finger || finger.id !== id) return; if (type === 'up' || type === 'cancel') finger = null; return dartTouch(s, type, p); }
+    if (type === 'cancel') type = 'up'; if (s && s.load) { if (type === 'down') { if (finger || app.hold) return; finger = { id }; } else if (!finger || finger.id !== id) return; if (type === 'up') finger = null; return loadTouch(s, type, p); }
     if (type === 'down') { if (!finger) finger = { id, from: p, bug: { ...app.target } }; }
     else if (finger && finger.id === id) { if (type === 'up') finger = null; else app.target = drag(finger.from, p, finger.bug); }
   }
@@ -1594,6 +1632,7 @@ window.LB = (() => {
   const SQ = 'square', TR = 'triangle', SW = 'sawtooth', NO = 'noise';
   const seq = (fs, d, len, vol, type = SQ) => fs.map((f, i) => [f, f, len, vol, type, i * d]);
   const FX = {
+    dart: [[1500, 380, .22, .13, NO, 0], [700, 1300, .16, .05, TR, 0]],
     shot: [[1250, 520, .05, .035, SQ, 0]], hit: [[210, 120, .05, .09, SQ, 0], [3000, 3000, .03, .06, NO, 0]],
     pop: [[420, 1100, .07, .1, SQ, 0], [840, 1680, .07, .07, SQ, .05], [2500, 2500, .06, .08, NO, 0]],
     boom: [[900, 900, .35, .28, NO, 0], [160, 35, .35, .25, TR, 0]], hurt: [[620, 80, .32, .15, SQ, 0], [310, 45, .36, .13, SW, .02], [1200, 1200, .16, .14, NO, 0]],
@@ -1770,7 +1809,7 @@ window.LB = (() => {
     },
   };
   const TALK = { porter: .62, director: .95, clown: 1.45, stockman: .8, musician: 1.1, producer: 1.5, waiter: 1.2, soundtech: .75, security: .55, manager: .9, tourmanager: 1, groundskeeper: .7, designer: 1.65, host: 1.3 };
-  const tuneFor = () => { const s = app.state; return app.screen === 'play' ? app.hold ? null : s.load ? { theme: 'warehouse', stage: s.load.left < 20 ? 3 : 1 } : { theme: LEVELS[s.level].floor, stage: s.stage, show: s.show > 0 } : app.screen === 'lose' || (app.screen === 'win' && since() < 2.4) ? null : { theme: 'menu' }; };
+  const tuneFor = () => { const s = app.state; return app.screen === 'play' ? app.hold ? null : s.load ? { theme: 'warehouse', stage: s.load.left < 20 ? 3 : 1 } : s.darts ? { theme: LEVELS[s.level].floor, stage: 1 + THROWS - max(1, s.darts.left) } : { theme: LEVELS[s.level].floor, stage: s.stage, show: s.show > 0 } : app.screen === 'lose' || (app.screen === 'win' && since() < 2.4) ? null : { theme: 'menu' }; };
 
   // ---------- jméno a žebříček ----------
   // Dokud je board.url prázdná, skóre se ukládá jen v tomhle zařízení.
@@ -1785,19 +1824,19 @@ window.LB = (() => {
   // Neukládá se poloha invaderů, ale kolo, čas, životy bosse a co už spadlo, aby se zavíráním hry nedalo nic získat.
   const LEFT = ['coffeeAt', 'plateAt', 'crateAt', 'bulbAt']; // Infinity = už bylo, v záznamu null
   function keepRun(s, done = s.phase === 'win' || s.phase === 'packed') {
-    if (s.phase === 'lose') return; const truck = s.phase === 'win' ? loadDue(s) : s.load && !done;
-    if (done && !truck) return lastGig(s) ? dropRun(s) : store('-run', nextRun(s)); // po poslední akci není kam pokračovat
-    const at = truck ? { load: true } : { stage: s.stage, stageT: s.stageT, hp: s.boss.hp, bulbStage: s.bulbStage }; if (!truck) for (const k of LEFT) at[k] = s[k] === Infinity ? null : s[k];
+    if (s.phase === 'lose') return; if (s.phase === 'darted') return dropRun(s); const dart = s.darts ? [s.darts.left, ...s.darts.gone] : s.phase === 'win' && lastGig(s) ? [THROWS] : null, truck = s.phase === 'win' ? loadDue(s) : s.load && !done;
+    if (done && !truck && !dart) return store('-run', nextRun(s));
+    const at = dart ? { darts: dart } : truck ? { load: true } : { stage: s.stage, stageT: s.stageT, hp: s.boss.hp, bulbStage: s.bulbStage }; if (!truck && !dart) for (const k of LEFT) at[k] = s[k] === Infinity ? null : s[k];
     store('-run', { level: s.level, run: { score: s.score, lives: s.bug.lives, vest: s.vest, conf: s.conf, id: s.id, saved: s.saved, pos: s.pos, route: s.route }, at });
   }
   function backTo({ level, run, at }) { // zpátky doprostřed akce; Continue
-    begin(level, run); const s = app.state; if (at.load) startLoad(s); else { Object.assign(s, { stage: at.stage, stageT: at.stageT, bulbStage: at.bulbStage }); s.boss.hp = at.hp; for (const k of LEFT) s[k] = at[k] ?? Infinity; s.bug.inv = 1.5; }
+    begin(level, run); const s = app.state; if (at.darts) startDarts(s, at.darts); else if (at.load) startLoad(s); else { Object.assign(s, { stage: at.stage, stageT: at.stageT, bulbStage: at.bulbStage }); s.boss.hp = at.hp; for (const k of LEFT) s[k] = at[k] ?? Infinity; s.bug.inv = 1.5; }
     show('play'); keepRun(s); ready();
   }
   const dropRun = s => { if (savedRun()?.run.id === s.id) store('-run', null); };
   function savedRun() { // poškozený nebo cizí záznam se nebere
     const p = load('-run', null), r = p && p.run, a = p && p.at, num0 = n => Number.isFinite(n) && n >= 0, int = (n, a, b) => Number.isInteger(n) && n >= a && n <= b;
-    return r && Array.isArray(r.route) && r.route.length && r.route.every(i => int(i, 0, LEVELS.length - 1)) && int(r.pos, 0, r.route.length - 1) && r.route[r.pos] === p.level && int(r.lives, 1, 5) && int(r.score, 0, 1e9) && int(r.conf ?? 0, 0, 99) && !r.loop && typeof r.id === 'string' && typeof r.saved === 'string' && (!a || a.load === true || (int(a.stage, 1, 3) && num0(a.stageT) && num0(a.hp) && a.hp > 0 && a.hp <= 99 && int(a.bulbStage, 2, 3) && LEFT.every(k => a[k] === null || num0(a[k])))) ? p : null;
+    return r && Array.isArray(r.route) && r.route.length && r.route.every(i => int(i, 0, LEVELS.length - 1)) && int(r.pos, 0, r.route.length - 1) && r.route[r.pos] === p.level && int(r.lives, 1, 5) && int(r.score, 0, 1e9) && int(r.conf ?? 0, 0, 99) && !r.loop && typeof r.id === 'string' && typeof r.saved === 'string' && (!a || a.load === true || (Array.isArray(a.darts) && r.pos === r.route.length - 1 && int(a.darts[0], 0, THROWS) && a.darts.length <= 1 + THROWS && a.darts.every(n => int(n, 0, r.route.length - 1))) || (int(a.stage, 1, 3) && num0(a.stageT) && num0(a.hp) && a.hp > 0 && a.hp <= 99 && int(a.bulbStage, 2, 3) && LEFT.every(k => a[k] === null || num0(a[k])))) ? p : null;
   }
   // ---------- výzva od kamaráda: ?beat=12340&by=Pivot ----------
   // Skóre v odkazu jde přepsat, proto se nikam neukládá a na žebříček nemá vliv.
@@ -1915,9 +1954,9 @@ window.LB = (() => {
         <div class="new one">${cell('crate', 'Golden case', 'Shoot it, catch the bonus')}</div>
         <div class="dots">${run.route.map((r, i) => `<i style="${i <= run.pos ? 'background:' + LEVELS[r].color : ''}"></i>`).join('')}</div></div><div class="go"><button class="main" data-do="go">Let's go</button></div>`;
     },
-    play: () => '<button class="hold" data-do="pause" aria-label="Pause"><i></i><i></i></button>' + (app.state && app.state.load ? '<div class="sok"><button class="sec" data-do="undo">Undo</button><button class="sec" data-do="redo">Start over</button></div>' : '<button class="popb" data-do="pop" tabindex="-1" aria-label="Fire confetti" hidden></button>'),
+    play: () => '<button class="hold" data-do="pause" aria-label="Pause"><i></i><i></i></button>' + (app.state && app.state.load ? '<div class="sok"><button class="sec" data-do="undo">Undo</button><button class="sec" data-do="redo">Start over</button></div>' : app.state && app.state.darts ? '' : '<button class="popb" data-do="pop" tabindex="-1" aria-label="Fire confetti" hidden></button>'),
     hold: () => `<div class="brk"><h2>Crew break!</h2><p>The show waits for you.</p><button class="main" data-do="resume">Continue</button><div class="pair"><button class="sec" data-do="sound"></button><button class="sec" data-do="quit">End tour</button></div></div>`,
-    win: () => `<div class="panel off"><div class="score"><b>${num(app.state.score)}</b><span class="plus">${app.state.bonus ? `<b>Speed bonus +${app.state.bonus}</b>` : ''}+200 boss${app.state.bug.lives < 5 ? ', +1 bulb' : ''}</span></div><p class="thx">${THANKS}</p><div class="place"><span id="place"></span>${TABS}</div><ol id="board"></ol>${foot('next', lastGig(app.state) ? 'Finish tour' : 'Next gig')}`,
+    win: () => `<div class="panel off"><div class="score"><b>${num(app.state.score)}</b><span class="plus">${app.state.bonus ? `<b>Speed bonus +${app.state.bonus}</b>` : ''}+200 boss${app.state.bug.lives < 5 ? ', +1 bulb' : ''}</span></div><p class="thx">${THANKS}</p><div class="place"><span id="place"></span>${TABS}</div><ol id="board"></ol>${foot('next', lastGig(app.state) ? 'Bonus round' : 'Next gig')}`,
     podium: () => { const p = app.podium, [head, line] = [['Headliner!', 'The stage is yours. So is the load-out.'], ['Main support!', 'So close! Just blame the sound engineer.'], ['Opening act!', 'On the podium, and first in line for catering.']][p.rank - 1];
       return `<div class="panel pod"><h2>${head}</h2><p class="big3">#${p.rank} of all time with ${num(app.state.score)} points</p><p class="thx">${line}</p><div class="pair"><button class="sec" data-do="board">Leaderboard</button><button class="main" data-do="retry">Play again</button></div>${SHARE}</div>`; },
     packed: () => { const l = app.state.load, all = l.got === l.total; return `<div class="panel pod"><h2>${all ? 'Truck packed!' : 'Time is up!'}</h2><p class="big3">${l.got} of ${l.total} cases in place${all ? `, bonus +${l.bonus}` : ''}</p><p class="thx">${all ? 'You should see this crew play Tetris.' : 'The rest goes on your lap. Drive safe.'}${savedRun()?.run.id === app.state.id ? '<br><b>Game saved.</b> Continue now or later.' : ''}</p><div class="pair">${MENU}<button class="main" data-do="next">Next gig</button></div></div>`; },
@@ -1943,7 +1982,7 @@ window.LB = (() => {
   // pauza: tlačítko, klávesa, hovor nebo přepnutí jinam. Zpátky se jde vždy klepnutím a odpočtem.
   function pause() {
     if (app.screen !== 'play' || app.state.phase !== 'run' || (app.hold && !app.count)) return;
-    keepRun(app.state); app.hold = true; app.count = 0; ui.innerHTML = HTML.hold(); labels(); finger = null; for (const k in keys) keys[k] = false;
+    if (app.state.darts) app.state.darts.aim = null; keepRun(app.state); app.hold = true; app.count = 0; ui.innerHTML = HTML.hold(); labels(); finger = null; for (const k in keys) keys[k] = false;
   }
   function resume() { if (!app.hold || app.count) return; app.count = 1.8; app.target = { x: app.state.bug.x, y: app.state.bug.y }; ui.innerHTML = HTML.play(); }
   // zvuk přerušený telefonem (iPhone) = hovor; znovu nejdřív za 10 s, aby šlo hrát i při hlasitém hovoru
@@ -1953,7 +1992,7 @@ window.LB = (() => {
     if (action !== 'sound') sound.play('click');
     if (action === 'pause') pause();
     else if (action === 'resume') resume();
-    else if (action === 'quit') { app.state.phase = 'lose'; show('lose'); }
+    else if (action === 'quit' && app.state.darts) finishDarts(); else if (action === 'quit') { app.state.phase = 'lose'; show('lose'); }
     else if (action === 'menu') { // jedno klepnutí navíc, když by se ztratilo rozjeté turné nebo neuložené skóre
       const b = $('[data-do=menu]'), s = app.state, lost = s.score > 0 && !s.saved, going = app.screen === 'win' || app.screen === 'packed', kept = going && savedRun()?.run.id === s.id; // turné je uložené, není se na co ptát
       if (!kept && (lost || going) && b && !b.dataset.sure) { b.dataset.sure = 1; b.textContent = lost ? 'Leave unsaved?' : 'End this tour?'; } else show('start');
@@ -1973,7 +2012,7 @@ window.LB = (() => {
     else if (action === 'fresh') { const b = $('[data-do=fresh]'); if (b.dataset.sure) press('play'); else { b.dataset.sure = 1; b.textContent = 'Start over?'; } }
     else if (action === 'go') { if (!app.pending.run.pos) tally.add('start'); begin(app.pending.level, app.pending.run); ready(); }
     else if (action === 'undo' || action === 'redo') { if (app.state.load && !app.hold) { loadBack(app.state, action === 'redo'); sound.play('click'); } }
-    else if (action === 'next') { if (app.screen === 'win' && loadDue(app.state)) { startLoad(app.state); keepRun(app.state); app.target = { x: app.state.bug.x, y: app.state.bug.y }; show('play'); ready(); } else if (app.screen === 'win' || app.screen === 'packed') { if (lastGig(app.state)) { tally.add('tour'); show('end'); } else { app.pending = nextRun(app.state); show('pass'); } } }
+    else if (action === 'next') { if (app.screen === 'win' && loadDue(app.state)) { startLoad(app.state); keepRun(app.state); app.target = { x: app.state.bug.x, y: app.state.bug.y }; show('play'); ready(); } else if (app.screen === 'win' || app.screen === 'packed') { if (lastGig(app.state)) { startDarts(app.state); keepRun(app.state); show('play'); ready(); } else { app.pending = nextRun(app.state); show('pass'); } } }
   }
   // ---------- kartička se skóre do stories (1080 × 1920) ----------
   // Instagram zakrývá horních asi 80 a dolních asi 110 bodů z 640, proto je vše důležité uprostřed.
@@ -2018,7 +2057,7 @@ window.LB = (() => {
   }
   function setHidden(h) { app.paused = h; if (h) { pause(); sound.drop(); } else if (sound.on && !matchMedia('(pointer:coarse)').matches) sound.wake(); finger = null; for (const k in keys) keys[k] = false; }
   // Odpočet 3, 2, 1: před akcí hra stojí (app.count), na konci kola 1 a 2 běží dál a čísla jen odpočítají poslední vteřiny.
-  const lastSec = s => { const q = s.load ? s.load.done ? 0 : s.load.left : STAGES[s.stage].len - s.stageT; return s.phase !== 'run' || q > 3 || q <= 0 ? 0 : q; };
+  const lastSec = s => { const q = s.darts ? 0 : s.load ? s.load.done ? 0 : s.load.left : STAGES[s.stage].len - s.stageT; return s.phase !== 'run' || q > 3 || q <= 0 ? 0 : q; };
   const digit = () => app.screen !== 'play' ? 0 : app.hold ? Math.ceil(app.count / .6 - 1e-9) : Math.ceil(lastSec(app.state));
   // Konec bosse: po posledním zásahu se hraje ještě BOW vteřin v prostředí, pak přijde finále. [poslední slova, zvuky [čas, název]]
   const BOW = 2.9, LAST = {
@@ -2035,6 +2074,7 @@ window.LB = (() => {
   }
   let told = 0, waited = false;
   function tell() { const n = digit(), was = told; if (n === was) return; told = n; if (n) { waited = app.hold; sound.play('tick'); } else if (was === 1 && waited && app.screen === 'play' && !app.hold) sound.play('go'); }
+  const finishDarts = () => { app.state.phase = 'darted'; keepRun(app.state); tally.add('tour'); show('end'); };
   const ready = () => { app.hold = true; app.count = 1.8; };
   function tick(dt) {
     if (app.paused) return; clock += dt; sound.watch(dt); sound.music(tuneFor());
@@ -2046,7 +2086,7 @@ window.LB = (() => {
       step(s, dt, app.target.x, app.target.y); for (const e of new Set(s.events)) sound.play(e === 'win' && s.phase === 'win' ? 'boom' : e, e === 'say' ? TALK[s.boss.kind] : e === 'shot' ? .94 + random() * .12 : 1);
       if (app.duel && !app.passed && s.score > app.duel.score) { app.passed = true; s.note = { txt: `You beat ${rival()}!`, sub: 'Keep going', t: 2.6 }; sound.play('win'); }
       if (s.phase === 'run' && (app.kept = (app.kept || 0) + dt) > 2) { app.kept = 0; keepRun(s); }
-      if (s.phase === 'lose') tally.add('finish'); if (s.phase === 'win') { keepRun(s); s.bow = 0; s.crate = s.plate = null; s.pickups = []; s.fog = []; s.cone = 0; } else if (s.phase !== 'run') show(s.phase);
+      if (s.phase === 'lose') tally.add('finish'); if (s.phase === 'win') { keepRun(s); s.bow = 0; s.crate = s.plate = null; s.pickups = []; s.fog = []; s.cone = 0; } else if (s.phase === 'darted') finishDarts(); else if (s.phase !== 'run') show(s.phase);
     }
     if (!card && app.podium?.ready && app.podium.state === app.state && app.screen === app.podium.from && since() > (app.screen === 'lose' ? 5 : 2.5)) { app.podium.ready = false; show('podium'); sound.play('win'); }
     tell(); const p = ui.querySelector('.panel.off'); if (p && since() > (app.screen === 'win' ? 3.6 : 3.3)) p.classList.remove('off');
@@ -2102,7 +2142,7 @@ window.LB = (() => {
   }
   const COARSE = matchMedia('(pointer:coarse)').matches; // telefon: bez nápovědy klávesy
   function draw(g, s, bug = true) {
-    if (s.load) return drawLoad(g, s);
+    if (s.load) return drawLoad(g, s); if (s.darts) return drawDarts(g, s);
     const L = LEVELS[s.level], z = s.size, t = s.t; ART.floor(g, L.floor, s.scroll); const out = s.bow >= 0, lit = gloom(s) * (out ? max(0, 1 - s.bow * 3) : 1); if (lit) shade(g, s, L.dusk, lit);
     if (s.show > 0) { // Showtime: barevné reflektory a konfety pod postavami
       const a = min(1, s.show, (SHOW - s.show) * 4); g.save(); g.globalCompositeOperation = 'lighter';
@@ -2152,6 +2192,31 @@ window.LB = (() => {
     if (s.banner > 0) { ART.box(g, 0, 262, W, 66, 0, 'rgba(23,23,26,.9)'); let q = 30; const x = `${L.name} ${s.stage}`; do g.font = ART.font(q--, true); while (g.measureText(x).width > 330); g.fillStyle = '#FFD27A'; g.textAlign = 'center'; g.fillText(x, 180, 295); }
   }
   // Load-out: podlaha skladu, nahoře nacouvaný kamion, pod ním pole 6 × 8
+  function drawDarts(g, s) {
+    const d = s.darts, t = s.t, n = d.order.length, C = WHEEL, dart = (x, y, k, a) => put(g, x, y, k, () => { g.rotate(a); ART.dart(g); });
+    const q = g.createLinearGradient(0, 0, 0, H); q.addColorStop(0, '#17143A'); q.addColorStop(.63, '#4A2A66'); q.addColorStop(.632, '#2A1A3E'); q.addColorStop(1, '#1A1028'); ART.box(g, 0, 0, W, H, 0, q);
+    g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .3; [[30, '#FF9AD2'], [110, '#FFD27A'], [250, '#7FE0A8'], [330, '#7FD0FF']].forEach(([x, c], i) => { const h = g.createLinearGradient(x, 34, 180, 340), w = sin(t * .9 + i * 1.6) * 40; h.addColorStop(0, c); h.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = h; g.beginPath(); g.moveTo(x - 5, 34); g.lineTo(100 + w, 380); g.lineTo(260 + w, 380); g.lineTo(x + 5, 34); g.fill(); }); g.restore();
+    ART.dot(g, C.x + 4, C.y + 9, C.r + 13, 'rgba(0,0,0,.35)'); ART.dot(g, C.x, C.y, C.r + 10, '#17171A', '#A9AEB8', 4);
+    for (let i = 0; i < 22; i++) { const a = i * PI / 11; ART.dot(g, C.x + sin(a) * (C.r + 5), C.y - cos(a) * (C.r + 5), 2.6, (i + Math.floor(t * 5)) % 2 ? '#FFD27A' : '#6A5A3C'); }
+    put(g, C.x, C.y, 1, () => { g.rotate(d.rot);
+      for (let i = 0; i < n; i++) { const a = i * 2 * PI / n - PI / 2; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, C.r, a - PI / n, a + PI / n); g.closePath(); g.fillStyle = i === n - 1 ? '#E0A63A' : i % 2 ? '#F3E3C0' : '#C93A3C'; g.fill(); g.strokeStyle = '#17171A'; g.lineWidth = 2; g.stroke(); }
+      ART.dot(g, 0, 0, C.hub, '#17171A', '#FFD27A', 3);
+      for (let i = 0; i < n; i++) { g.save(); g.rotate(i * 2 * PI / n); g.translate(0, -C.ring); if (d.gone.includes(i)) ART.dot(g, 0, 0, 4, 'rgba(23,23,26,.5)'); else { g.save(); g.scale(.42, .42); ART.BOSS[d.order[i]](g, t + i); g.restore(); ART.dot(g, 0, -28, 4, '#FFD27A', '#17171A', 2); tag(g, num((i + 1) * 1000), 0, -45, '#FFD27A', 14); } g.restore(); }
+    });
+    put(g, C.x, C.y, .72, () => ART.INV.bulb(g, t));
+    for (const p of d.stuck) dart(C.x + sin(p.a + d.rot) * p.r, C.y - cos(p.a + d.rot) * p.r + 40, .34, 0);
+    for (const f of d.fall) { put(g, f.x, f.y, .55, () => { g.rotate(sin(f.t * 5) * .5); ART.BOSS[d.order[f.i]](g, t); }); if (f.t < 1.5 && f.y < 600) ART.bubble(g, f.say, f.x < 180 ? 262 : 98, 440, 142, 56); }
+    const to = aimAt(d), x0 = to ? 180 + (180 - to.x) * .35 : 180;
+    if (to) { for (let i = 1; i < 9; i++) { const u = i / 9; ART.dot(g, x0 + (to.x - x0) * u, 510 + (to.y - 510) * u - sin(u * PI) * 34, 5.5 - u * 3, '#fff', '#17171A', 1.5); }
+      for (const [c, w] of [['#17171A', 7], ['#fff', 3]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(to.x, to.y, 15, 0, PI * 2); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { g.moveTo(to.x + a * 8, to.y + b * 8); g.lineTo(to.x + a * 23, to.y + b * 23); } g.stroke(); } }
+    if (d.fly) { const u = d.fly.t / FLY, k = 1 - u * .68; dart(d.fly.x0 + (d.fly.x - d.fly.x0) * u, 556 + (d.fly.y + 40 - 556) * u - sin(u * PI) * 34, k, (d.fly.x - d.fly.x0) / 620 * (1 - u)); }
+    else if (d.left) dart(x0, 556 + (to ? 8 : sin(t * 3) * 3), 1, to ? (to.x - x0) / 620 : 0);
+    for (const f of s.fx) { if (f.boom) for (let i = 0; i < 26; i++) { const a = i * 2.4, r = (30 + i % 5 * 16) * Math.sqrt(f.t / .8); g.globalAlpha = 1 - f.t / .8; put(g, f.x + cos(a) * r, f.y + sin(a) * r + f.t * f.t * 40, 1, () => { g.rotate(i + f.t * 9); ART.box(g, -4, -2.5, 8, 5, 1, ['#FFD27A', '#F2A0B8', '#7FD0FF', '#7FE0A8', '#F0384A'][i % 5]); }); }
+      else { g.globalAlpha = min(1, (1 - f.t / .8) * 2); tag(g, f.txt, f.x, f.y - f.t * 34, f.color, 28); } g.globalAlpha = 1; }
+    if (!d.thrown && !d.aim && !app.hold) tag(g, 'Pull back, aim, let go!', 180, 432, '#fff', 18);
+    for (let i = 0; i < THROWS; i++) { g.globalAlpha = i < d.left ? 1 : .25; dart(26 + i * 34, 622, .2, 0); g.globalAlpha = 1; }
+    ART.box(g, 0, 0, W, 34, 0, 'rgba(23,23,26,.86)'); g.font = ART.font(15); g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.textAlign = 'left'; g.fillText('Bonus round', 12, 17); g.textAlign = 'right'; g.fillText(num(s.score), 316, 17);
+  }
   function drawLoad(g, s) {
     const l = s.load, t = s.t, gx = i => spotAt(i).x, gy = i => spotAt(i).y, bw = COLS * CELL, bh = ROWS * CELL, k = l.move ? l.move.t / WALK : 1;
     ART.box(g, 0, 0, W, H, 0, '#4B5463'); for (let x = 0; x < W; x += 15) ART.box(g, x, 34, 6, 80, 0, '#56606F'); ART.box(g, 0, 112, W, H - 112, 0, '#5F584C');
@@ -2220,9 +2285,9 @@ window.LB = (() => {
   const at = e => raw(e.clientX, e.clientY, stage.getBoundingClientRect());
   addEventListener('pointerdown', e => { if (e.target.closest?.('[data-do=pop]')) fire(); }); // hned na dotyk: klik se při druhém prstu na displeji nemusí ozvat
   addEventListener('keydown', e => { if (app.screen === 'play' && e.key === ' ' && !e.target.closest?.('button')) { e.preventDefault(); if (!e.repeat) fire(); } });
-  addEventListener('pointerdown', e => { if (app.screen === 'play' && (e.pointerType !== 'mouse' || app.state.load) && !e.target.closest?.('button')) touch('down', e.pointerId, at(e)); });
-  addEventListener('pointermove', e => { if (app.screen !== 'play') return; if (e.pointerType === 'mouse' && !app.state.load) app.target = inField(at(e)); else touch('move', e.pointerId, at(e)); });
-  for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => touch('up', e.pointerId));
+  addEventListener('pointerdown', e => { if (app.screen === 'play' && (e.pointerType !== 'mouse' || app.state.load || app.state.darts) && !e.target.closest?.('button')) touch('down', e.pointerId, at(e)); });
+  addEventListener('pointermove', e => { if (app.screen !== 'play') return; if (e.pointerType === 'mouse' && !app.state.load && !app.state.darts) app.target = inField(at(e)); else touch('move', e.pointerId, at(e)); });
+  for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => touch(n === 'pointerup' ? 'up' : 'cancel', e.pointerId));
   addEventListener('contextmenu', e => { if (app.screen === 'play') e.preventDefault(); });
   addEventListener('keydown', e => { if (app.screen === 'play' && e.key.startsWith('Arrow')) { const l = app.state.load; if (l && !app.hold) { if (l.sel >= 0) letGo(l); if (l.q.length < (e.repeat ? 1 : 3)) l.q.push(e.key[5]); } else if (!l) keys[e.key] = true; e.preventDefault(); } });
   addEventListener('keydown', e => { if (app.screen === 'play' && !e.repeat && ['Escape', 'p', 'P'].includes(e.key)) app.hold && !app.count ? resume() : pause(); });
@@ -2233,7 +2298,7 @@ window.LB = (() => {
   ui.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'name') { e.target.blur(); if (app.screen !== 'start') save(); } });
   app.name = String(load('-name', '')); app.coat = +load('-color', 0) || 0; setCoat(app.coat); setFace(+load('-face', 0) || 0);
   app.duel = duelFrom(location.search); show(app.duel ? 'duel' : 'start'); shownAt = -1; tally.open(); if (board.url) warm();
-  const LBx = { LOADS, LOAD_TIME, startLoad, loadMove, loadBack, loadTouch, wayTo, pushWay, spotAt, W, H, BUG_Y, PERKS, KINDS, COMMON, LEVELS, SAYS, nextLine, COATS, setCoat, setFace, makeRoute, firstRoute, newGame, nextRun, savedRun, keepRun, step, toField, drag, touch, fire, app, sound, show, press, begin, golden, setHidden, pause, interrupted, tick, render, cleanName, soundWanted, board, known, warm, boardView, renderBoard, saveScore, tally, duelFrom, duelLink, drawCard, get card() { return card; } };
+  const LBx = { startDarts, slotAt, WHEEL, LOADS, LOAD_TIME, startLoad, loadMove, loadBack, loadTouch, wayTo, pushWay, spotAt, W, H, BUG_Y, PERKS, KINDS, COMMON, LEVELS, SAYS, nextLine, COATS, setCoat, setFace, makeRoute, firstRoute, newGame, nextRun, savedRun, keepRun, step, toField, drag, touch, fire, app, sound, show, press, begin, golden, setHidden, pause, interrupted, tick, render, cleanName, soundWanted, board, known, warm, boardView, renderBoard, saveScore, tally, duelFrom, duelLink, drawCard, get card() { return card; } };
   if (!/[?&]test/.test(location.search)) { let last = performance.now(), pace = .016; requestAnimationFrame(function loop(n) { if (app.screen === 'play' && !app.hold && !app.paused && n - last < 400) { pace += ((n - last) / 1000 - pace) * .02; if (pace > .045) app.bright = true; } // když telefon nestíhá, světla se vypnou
     const dt = min(.05, max(0, (n - last) / 1000)); last = n; tick(dt); render(); requestAnimationFrame(loop); }); }
   return LBx;
