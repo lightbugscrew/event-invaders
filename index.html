@@ -166,7 +166,7 @@ li.me{background:#FFD27A;color:#17171A;font-weight:700;margin-top:2px}
 #ui li.note .sec{padding:0 16px}
 #ui .here{margin:10px 0 0;color:#C6CAD2;font-size:14px}
 #ui .hold{position:absolute;right:0;top:0;width:44px;height:46px;min-height:0;padding:0 0 12px;background:none;display:flex;gap:5px;align-items:center;justify-content:center;touch-action:manipulation}
-#ui .popb{position:absolute;right:2px;bottom:12px;width:84px;height:88px;min-height:0;padding:0;background:none;touch-action:none}#ui .popb[hidden]{display:none}
+#ui .popb{position:absolute;left:2px;bottom:12px;width:84px;height:88px;min-height:0;padding:0;background:none;touch-action:none}#ui .popb[hidden]{display:none}
 #ui .hold i{width:5px;height:17px;border-radius:2px;background:#fff}
 #ui .brk{position:absolute;left:34px;right:34px;top:190px;text-align:center;color:#fff}
 #ui .brk h2{margin:0;color:#FFD27A;font:var(--hw) calc(34px*var(--hk))/1 var(--head),system-ui,sans-serif}
@@ -2226,7 +2226,7 @@ window.LB = (() => {
       else if (q.color) ART.box(g, -q.w / 2, -13, q.w, 26, 4, q.color, '#fff', 2); else { g.scale(q.w / 8, 1); ART.shot(g, 0, 0); }
     });
     if (bug && s.conf > 0 && s.phase === 'run' && app.screen === 'play') { // tlačítko na konfety, pod světluškou
-      const k = 1 + .05 * sin(t * 5); g.globalAlpha = .88; ART.dot(g, 318, 584, 33 * k, '#17171A', '#FFD27A', 4); g.globalAlpha = 1; put(g, 316, 586, .78, () => ART.INV.confetti(g, t)); if (s.conf > 1) tag(g, 'x' + s.conf, 340, 560, '#FFD27A', 18); if (!COARSE) tag(g, 'Space', 318, 628, '#fff', 15);
+      const k = 1 + .05 * sin(t * 5); g.globalAlpha = .88; ART.dot(g, 42, 584, 33 * k, '#17171A', '#FFD27A', 4); g.globalAlpha = 1; put(g, 40, 586, .78, () => ART.INV.confetti(g, t)); if (s.conf > 1) tag(g, 'x' + s.conf, 20, 560, '#FFD27A', 18); if (!COARSE) tag(g, 'Space', 42, 628, '#fff', 15);
     }
     if (bug) for (const m of s.mates) put(g, m.x, m.y, .23 * z, () => ART.firefly(g, t + m.side * .3, { lives: 5 }));
     if (bug && s.vest) { g.lineWidth = 7; g.strokeStyle = '#17171A'; g.beginPath(); g.arc(s.bug.x, s.bug.y, 46 * z, 0, PI * 2); g.stroke(); g.lineWidth = 4; g.strokeStyle = '#D9F23A'; g.stroke(); }
