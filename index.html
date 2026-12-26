@@ -133,6 +133,10 @@ li.me{background:#FFD27A;color:#17171A;font-weight:700;margin-top:2px}
 #ui .card{position:absolute;inset:0;z-index:5;background:#17171A;display:flex;flex-direction:column;align-items:center;gap:12px;padding:16px 28px 20px;pointer-events:auto}
 #ui .card img{flex:1;min-height:0;max-width:100%;object-fit:contain;border-radius:12px;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
 #ui .out{text-align:center;margin:0 0 -10px}#ui .out .fol{display:inline-block;margin:0;padding:8px 14px 6px;line-height:1.2}
+#ui .out button.fol{background:none;min-height:0;border:0;font-size:14px;font-weight:400;color:#DDE0E6;text-decoration:underline;cursor:pointer}
+#ui .how{justify-content:center;gap:16px}#ui .how>img{flex:none;width:92px;height:92px;border-radius:21px}#ui .how h2{margin:0;color:#FFD27A;text-align:center;font:var(--hw) calc(25px*var(--hk))/1.05 var(--head),system-ui,sans-serif}
+#ui .how ol{margin:0;padding:0;list-style:none;width:100%}#ui .how li{display:flex;gap:14px;align-items:center;margin:0 0 8px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.1);color:#fff;font-size:16px;line-height:1.3;text-align:left}
+#ui .how li span:nth-child(2){overflow:visible;white-space:normal;flex:1}#ui .how li b{color:#FFD27A}#ui .how svg{flex:none;width:34px;height:34px;fill:none;stroke:#FFD27A;color:#FFD27A;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#ui .how .main{width:100%;margin:0}
 #ui .card .pair,#ui .card>.sec{width:100%;margin:0}
 #ui .card p{margin:0;color:#DDE0E6;font-size:13px;line-height:1.3;text-align:center}
 #ui .vs{margin:0 0 8px;color:#FFD27A;font-weight:700;font-size:16px}
@@ -1976,7 +1980,11 @@ window.LB = (() => {
   const TABS = '<div class="tabs"><button data-kind="tonight">Tonight</button><button data-kind="all">All time</button></div>';
   const SHARE = `<div class="pair shr"><button class="sec" data-do="share">Battle me</button>${LINK}</div>`;
   const MENU = '<button class="sec" data-do="menu">Main menu</button>';
-  const foot = (act, txt) => `<div id="ask"></div><div class="pair"><button class="sec" data-do="save">Save score</button><button class="main" data-do="${act}">${txt}</button></div>${act === 'next' && app.screen === 'win' ? `<div class="pair shr">${MENU}${LINK}</div>` : `<div class="pair shr"><button class="sec" data-do="share">Battle me</button>${MENU}</div><div class="out">${LINK}</div>`}</div>`;
+  // Ikonka na plochu (Martin 26. 12.): Android má okno na jedno ťuknutí, iPhone jen návod, z prohlížeče v Instagramu se musí nejdřív ven
+  const phone = (ua, touch, alone) => alone ? '' : /Instagram|FBAN|FBAV|FB_IAB|musical_ly|Bytedance|; wv\)/.test(ua) || /iPhone|iPad/.test(ua) && !/Safari\//.test(ua) ? 'app' : /iPhone|iPad|iPod/.test(ua) || /Macintosh/.test(ua) && touch > 1 ? 'ios' : /Android/.test(ua) ? 'android' : '';
+  const icon = { ask: null, mode: phone(navigator.userAgent, navigator.maxTouchPoints, matchMedia('(display-mode:standalone)').matches || navigator.standalone === true) };
+  const PLUS = () => icon.mode && load('-packed', 0) ? /* až kdo dohrál první mezihru (Martin) */ '<button class="fol" data-do="icon">+ Home screen</button>' : '';
+  const foot = (act, txt) => `<div id="ask"></div><div class="pair"><button class="sec" data-do="save">Save score</button><button class="main" data-do="${act}">${txt}</button></div>${act === 'next' && app.screen === 'win' ? `<div class="pair shr">${MENU}${LINK}</div>${PLUS() && `<div class="out">${PLUS()}</div>`}` : `<div class="pair shr"><button class="sec" data-do="share">Battle me</button>${MENU}</div><div class="out">${PLUS()}${LINK}</div>`}</div>`;
   const again = () => { // úvod: Play, nebo volba mezi uloženou a novou hrou
     const p = savedRun(); if (!p) return '<button class="main" data-do="play">Play</button><p>Drag to fly. Your light does the rest.</p>';
     return `<div class="pair cont"><button class="sec" data-do="fresh">New tour</button><button class="main" data-do="continue">Continue</button></div><p>Gig ${p.run.pos + 1} of ${p.run.route.length}, ${num(p.run.score)} points</p>`;
@@ -2000,7 +2008,7 @@ window.LB = (() => {
     win: () => `<div class="panel off"><div class="score"><b>${num(app.state.score)}</b><span class="plus">${app.state.bonus ? `<b>Speed bonus +${app.state.bonus}</b>` : ''}+200 boss${app.state.bug.lives < 5 ? ', +1 bulb' : ''}</span></div><p class="thx">${THANKS}</p><div class="place"><span id="place"></span>${TABS}</div><ol id="board"></ol>${foot('next', lastGig(app.state) ? 'Bonus round' : 'Next gig')}`,
     podium: () => { const p = app.podium, [head, line] = [['Headliner!', 'The stage is yours. So is the load-out.'], ['Main support!', 'So close! Just blame the sound engineer.'], ['Opening act!', 'On the podium, and first in line for catering.']][p.rank - 1];
       return `<div class="panel pod"><h2>${head}</h2><p class="big3">#${p.rank} of all time with ${num(app.state.score)} points</p><p class="thx">${line}</p><div class="pair"><button class="sec" data-do="board">Leaderboard</button><button class="main" data-do="retry">Play again</button></div>${SHARE}</div>`; },
-    packed: () => { const l = app.state.load, all = l.got === l.total; return `<div class="panel pod"><h2>${all ? 'Truck packed!' : 'Time is up!'}</h2><p class="big3">${l.got} of ${l.total} cases in place${all ? `, bonus +${l.bonus}` : ''}</p><p class="thx">${all ? 'You should see this crew play Tetris.' : 'The rest goes on your lap. Drive safe.'}${savedRun()?.run.id === app.state.id ? '<br><b>Game saved.</b> Continue now or later.' : ''}</p><div class="pair">${MENU}<button class="main" data-do="next">Next gig</button></div></div>`; },
+    packed: () => { const l = app.state.load, all = l.got === l.total; return `<div class="panel pod"><h2>${all ? 'Truck packed!' : 'Time is up!'}</h2><p class="big3">${l.got} of ${l.total} cases in place${all ? `, bonus +${l.bonus}` : ''}</p><p class="thx">${all ? 'You should see this crew play Tetris.' : 'The rest goes on your lap. Drive safe.'}${savedRun()?.run.id === app.state.id ? '<br><b>Game saved.</b> Continue now or later.' : ''}</p><div class="pair">${MENU}<button class="main" data-do="next">Next gig</button></div>${PLUS() && `<div class="out">${PLUS()}</div>`}</div>`; },
     lose: () => `<div class="panel off"><div class="score"><b>${num(app.state.score)}</b><span id="place"></span></div>${verdict()}<ol id="board"></ol>${foot('retry', 'Lights on again')}`,
     end: () => `<div class="panel"><div class="score"><b>${num(app.state.score)}</b><span>${app.state.route.length} of ${app.state.route.length} gigs</span></div>${verdict()}<p class="thx">${WORD[app.state.route.length] || app.state.route.length} gigs, one light. ${THANKS}</p><div class="place"><span id="place"></span></div><ol id="board"></ol>${foot('retry', 'Play again')}`,
   };
@@ -2009,7 +2017,7 @@ window.LB = (() => {
   function setLang(i) { ART.lang(i ? 1 : 0); for (const b of ui.querySelectorAll('[data-lang]')) b.setAttribute('aria-pressed', +b.dataset.lang === ART.lang()); }
   function setFace(i) { app.face = ART.face(i); for (const b of ui.querySelectorAll('[data-face]')) b.setAttribute('aria-pressed', +b.dataset.face === app.face); }
   function show(screen) {
-    if (screen === 'packed') keepRun(app.state, true); else if (screen === 'lose') dropRun(app.state);
+    if (screen === 'packed') { keepRun(app.state, true); store('-packed', 1); } else if (screen === 'lose') dropRun(app.state);
     shutCard(); app.screen = screen; app.hold = false; app.count = 0; shownAt = clock; ui.innerHTML = HTML[screen](); labels(); finger = null; kind = screen === 'board' ? 'all' : 'tonight'; resize();
     if (screen === 'custom') { setCoat(app.coat); setFace(app.face); setLang(ART.lang()); } if ($('#name')) $('#name').value = app.name;
     if (['win', 'lose', 'end'].includes(screen) && app.state.saved) resave(app.state, $('[data-do=save]'));
@@ -2043,6 +2051,8 @@ window.LB = (() => {
     else if (action === 'again') refresh();
     else if (action === 'share') openCard();
     else if (action === 'shut') shutCard();
+    else if (action === 'icon') openIcon();
+    else if (action === 'link') copyHome($('[data-do=link]'));
     else if (action === 'send') sendCard();
     else if (action === 'battle') battle();
     else if (action === 'board') show('board');
@@ -2083,6 +2093,17 @@ window.LB = (() => {
     d.className = 'card'; d.innerHTML = '<img alt="Your battle card"><p>Stories: share the picture, then paste the copied link into a Link sticker.</p><div class="pair"><button class="sec" data-do="send" disabled>One moment</button><button class="main" data-do="battle">Battle me</button></div><button class="sec" data-do="shut">Back</button>'; ui.append(d); card.box = d;
     card.ready = new Promise(ok => c.toBlob(b => { if (card === me && b) { me.file = new File([b], `event-invaders-${app.state.score}.png`, { type: 'image/png' }); me.url = URL.createObjectURL(b); d.querySelector('img').src = me.url; const x = d.querySelector('[data-do=send]'); x.disabled = false; x.textContent = canShare() ? 'Share picture' : 'Save picture'; } ok(); }, 'image/png'));
   }
+  const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`, DOTS = up => svg([5, 12, 19].map(q => `<circle cx="${up ? 12 : q}" cy="${up ? q : 12}" r="2.2" fill="currentColor" stroke="none"/>`).join(''));
+  const ADD = svg('<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/>'), STEPS = {
+    ios: ['Put the light on your home screen', [[svg('<path d="M12 15V3M8 6.5 12 2.5l4 4M8 10H5v11h14V10h-3"/>'), 'Tap <b>Share</b>. Not there? Look under the three dots.'], [ADD, 'Scroll down and tap <b>Add to Home Screen</b>.'], [svg('<path d="M4 12.5 9.5 18 20 6.5"/>'), 'Tap <b>Add</b>. Done!']], 'Finish this tour here first. The icon may start a new one.'],
+    android: ['Put the light on your home screen', [[DOTS(1), 'Open the browser <b>menu</b>.'], [ADD, 'Tap <b>Add to Home screen</b> or <b>Install</b>.'], [svg('<path d="M4 12.5 9.5 18 20 6.5"/>'), 'Confirm. Done!']], ''],
+    app: ['First, out of this app', [[DOTS(), 'Tap the <b>three dots</b> at the top.'], [svg('<path d="M10 4H4v16h16v-6M14 4h6v6M20 4l-9 9"/>'), 'Tap <b>Open in browser</b>.'], [ADD, 'The next steps are waiting there.']], 'No such option? Copy the link and paste it into your browser.'] };
+  function openIcon() {
+    if (icon.ask) { const a = icon.ask; icon.ask = null; shutCard(); a.prompt(); return; } if (card || !icon.mode) return;
+    const [head, steps, note] = STEPS[icon.mode], d = document.createElement('div'); d.className = 'card how'; if (icon.mode === 'app') history.replaceState(null, '', '#icon');
+    d.innerHTML = `<img src="icon.png" alt=""><h2>${head}</h2><ol>${steps.map(([i, t]) => `<li>${i}<span>${t}</span></li>`).join('')}</ol>${note ? `<p>${note}</p>` : ''}${icon.mode === 'app' ? '<button class="sec" data-do="link">Copy link</button>' : ''}<button class="main" data-do="shut">Got it</button>`; ui.append(d); card = { box: d, icon: true };
+  }
+  async function copyHome(b) { const u = `https://${GAME}/#icon`; try { await navigator.clipboard.writeText(u); b.textContent = 'Link copied!'; } catch { prompt('Copy the link:', u); } }
   function shutCard() { if (!card) return; const { url, box } = card; box.remove(); card = null; if (url) setTimeout(() => URL.revokeObjectURL(url), 4000); }
   function saveCard() { const a = document.createElement('a'); a.href = card.url; a.download = card.file.name; document.body.append(a); a.click(); a.remove(); }
   const myLink = () => duelLink(app.state.score, app.state.saved || (app.name ? cleanName(app.name) : ''));
@@ -2330,17 +2351,21 @@ window.LB = (() => {
   addEventListener('pointerdown', e => { if (app.screen === 'play' && (e.pointerType !== 'mouse' || app.state.load || app.state.darts) && !e.target.closest?.('button')) touch('down', e.pointerId, at(e)); });
   addEventListener('pointermove', e => { if (app.screen !== 'play') return; if (e.pointerType === 'mouse' && !app.state.load && !app.state.darts) app.target = inField(at(e)); else touch('move', e.pointerId, at(e)); });
   for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => touch(n === 'pointerup' ? 'up' : 'cancel', e.pointerId));
+  document.addEventListener('touchmove', e => { if (app.screen === 'play' && e.cancelable) e.preventDefault(); }, { passive: false }); /* prohlížeče uvnitř jiných aplikací jinak posouvají celou stránku */
   addEventListener('contextmenu', e => { if (app.screen === 'play') e.preventDefault(); });
   addEventListener('keydown', e => { if (app.screen === 'play' && e.key.startsWith('Arrow')) { const l = app.state.load; if (l && !app.hold) { if (l.sel >= 0) letGo(l); if (l.q.length < (e.repeat ? 1 : 3)) l.q.push(e.key[5]); } else if (!l) keys[e.key] = true; e.preventDefault(); } });
   addEventListener('keydown', e => { if (app.screen === 'play' && !e.repeat && ['Escape', 'p', 'P'].includes(e.key)) app.hold && !app.count ? resume() : pause(); });
   addEventListener('keyup', e => { keys[e.key] = false; });
+  if (icon.mode !== 'ios') { const m = document.createElement('link'); m.rel = 'manifest'; m.href = 'manifest.json'; document.head.append(m); } /* iPhone bez manifestu: ikonka otevře hru jako dosud */
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); if (!icon.mode) return; icon.ask = e; const b = card?.icon && card.box.querySelector('.main'); if (b) { b.dataset.do = 'icon'; b.textContent = 'Add it now'; } });
+  addEventListener('appinstalled', () => { icon.mode = ''; icon.ask = null; if (card?.icon) shutCard(); for (const b of ui.querySelectorAll('[data-do=icon]')) b.remove(); });
   ui.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (b && since() > .35) press(b.dataset.do); const k = e.target.closest('[data-kind]'); if (k) { kind = k.dataset.kind; refresh(); } const c = e.target.closest('[data-color]'); if (c) { setCoat(+c.dataset.color); store('-color', app.coat); sound.play('click'); } const l = e.target.closest('[data-lang]'); if (l) { setLang(+l.dataset.lang); store('-lang', ART.lang()); sound.play('click'); } const f = e.target.closest('[data-face]'); if (f) { setFace(+f.dataset.face); store('-face', app.face); sound.play('click'); } });
   ui.addEventListener('input', e => { if (e.target.id === 'name') setName(e.target.value); });
   ui.addEventListener('focusout', () => setTimeout(resize, 100));
   ui.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'name') { e.target.blur(); if (app.screen !== 'start') save(); } });
   app.name = String(load('-name', '')); app.coat = +load('-color', 0) || 0; setCoat(app.coat); setFace(+load('-face', 0) || 0); setLang(load('-lang', 0) === 1);
-  app.duel = duelFrom(location.search); show(app.duel ? 'duel' : 'start'); shownAt = -1; tally.open(); if (board.url) warm();
-  const LBx = { RIKA, POSLEDNI, setLang, startDarts, slotAt, WHEEL, LOADS, LOAD_TIME, startLoad, loadMove, loadBack, loadTouch, wayTo, pushWay, spotAt, W, H, BUG_Y, PERKS, KINDS, COMMON, LEVELS, SAYS, nextLine, COATS, setCoat, setFace, makeRoute, firstRoute, newGame, nextRun, savedRun, keepRun, step, toField, drag, touch, fire, app, sound, show, press, begin, golden, setHidden, pause, interrupted, tick, render, cleanName, soundWanted, board, known, warm, boardView, renderBoard, saveScore, tally, duelFrom, duelLink, drawCard, get card() { return card; } };
+  app.duel = duelFrom(location.search); show(app.duel ? 'duel' : 'start'); shownAt = -1; if (location.hash === '#icon' && icon.mode !== 'app') { history.replaceState(null, '', location.pathname + location.search); openIcon(); } tally.open(); if (board.url) warm();
+  const LBx = { icon, phone, RIKA, POSLEDNI, setLang, startDarts, slotAt, WHEEL, LOADS, LOAD_TIME, startLoad, loadMove, loadBack, loadTouch, wayTo, pushWay, spotAt, W, H, BUG_Y, PERKS, KINDS, COMMON, LEVELS, SAYS, nextLine, COATS, setCoat, setFace, makeRoute, firstRoute, newGame, nextRun, savedRun, keepRun, step, toField, drag, touch, fire, app, sound, show, press, begin, golden, setHidden, pause, interrupted, tick, render, cleanName, soundWanted, board, known, warm, boardView, renderBoard, saveScore, tally, duelFrom, duelLink, drawCard, get card() { return card; } };
   if (!/[?&]test/.test(location.search)) { let last = performance.now(), pace = .016; requestAnimationFrame(function loop(n) { if (app.screen === 'play' && !app.hold && !app.paused && n - last < 400) { pace += ((n - last) / 1000 - pace) * .02; if (pace > .045) app.bright = true; } // když telefon nestíhá, světla se vypnou
     const dt = min(.05, max(0, (n - last) / 1000)); last = n; tick(dt); render(); requestAnimationFrame(loop); }); }
   return LBx;

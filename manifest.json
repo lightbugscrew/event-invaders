@@ -1,0 +1,16 @@
+{
+  "name": "Event INVADERS",
+  "short_name": "Event INVADERS",
+  "description": "A free browser game by Light Bugs Crew.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0C0A2A",
+  "theme_color": "#0C0A2A",
+  "icons": [
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
