@@ -1309,19 +1309,18 @@ window.LB = (() => {
     const pos = run.pos ?? level, row = LEVELS[pos], own = LEVELS[level], stage = 1, bag = Object.keys(PERKS);
     for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; }
     return {
-      level, pos, route: run.route || LEVELS.map((_, i) => i).slice(0, 11), loop: run.loop || 0, rng, size: 1,
+      level, pos, route: run.route || LEVELS.map((_, i) => i).slice(0, 11), rng, size: 1,
       stage, stageT: 0, t: 0, scroll: 0, phase: 'run', banner: 1.4,
       bug: { x: 180, y: BUG_Y, lives: run.lives ?? 5, inv: 0, slow: 0, flip: 0 }, shots: [], enemies: [], bubbles: [], pickups: [], puddles: [], fog: [], fx: [],
-      coffee: 0, coffeeAt: Infinity, cool: 0, id: run.id || newId(), saved: run.saved || '', score: run.score || 0, speed: row.speed * (1 + .15 * (run.loop || 0)), release: row.release, max: row.max,
+      coffee: 0, coffeeAt: Infinity, cool: 0, id: run.id || newId(), saved: run.saved || '', score: run.score || 0, speed: row.speed, release: row.release, max: row.max,
       boss: { kind: own.boss, x: 180, y: STAGES[1].y, hp: row.hp, max: row.hp, hit: 0, open: 2 }, specials: own.kinds.slice(COMMON.length), commons: [...ALWAYS, ...shuffled(COMMON.filter(k => !ALWAYS.includes(k)), rng).slice(0, PICK - ALWAYS.length)],
       rel: .6, say: 3, plate: null, plateAt: 6 + rng() * 19, bulbStage: rng() < .5 ? 2 : 3, bulbAt: 3 + rng() * 5, events: [],
       bag, crate: null, crateAt: 7 + rng() * 14, perk: { splitter: 0, laser: 0, stagehand: 0, soundcheck: 0, laptop: 0, smoke: 0 }, cone: 0, puffAt: 0, vest: !!run.vest, mates: [], note: null, combo: 0, show: 0, load: null,
     };
   }
-  const nextRun = s => {
-    const last = s.pos + 1 >= s.route.length, route = last ? makeRoute() : s.route, pos = last ? 0 : s.pos + 1;
-    return { level: route[pos], run: { score: s.score, lives: min(5, s.bug.lives + 1), vest: s.vest, id: s.id, saved: s.saved, loop: s.loop + (last ? 1 : 0), pos, route } };
-  };
+  // Poslední akcí hra končí, druhá tour není (Martin 26. 12.)
+  const lastGig = s => s.pos + 1 >= s.route.length;
+  const nextRun = s => ({ level: s.route[s.pos + 1], run: { score: s.score, lives: min(5, s.bug.lives + 1), vest: s.vest, id: s.id, saved: s.saved, pos: s.pos + 1, route: s.route } });
   const spawn = (s, kind, x, y, a, v = KINDS[kind].speed * s.speed) => s.enemies.push({ kind, x, y, vx: sin(a) * v, vy: cos(a) * v, hp: KINDS[kind].hp, t: 0, used: false });
   const pop = (s, x, y, txt, color) => s.fx.push({ x, y, txt, color, t: 0 });
   function hurt(s) {
@@ -1423,7 +1422,7 @@ window.LB = (() => {
   const speedBonus = s => s.stage === 3 ? max(0, 500 - 10 * Math.floor(s.stageT)) : 0; // čím dřív boss padne, tím víc
   const loadDue = s => !s.load && s.pos % 3 === 2 && s.pos + 1 < s.route.length;
   const DIR = { L: [-1, 0], R: [1, 0], U: [0, -1], D: [0, 1] }, OPP = { L: 'R', R: 'L', U: 'D', D: 'U' };
-  function startLoad(s, tier = min(2, Math.floor(s.pos / 3) + s.loop), n = Math.floor(s.rng() * LOADS[0].length), flip = s.rng() < .5) {
+  function startLoad(s, tier = min(2, Math.floor(s.pos / 3)), n = Math.floor(s.rng() * LOADS[0].length), flip = s.rng() < .5) {
     const l = { left: LOAD_TIME, t: 0, tier, racks: new Set(), spots: new Set(), cases: [], man: null, dir: 'D', q: [], move: null, back: [], done: 0, got: 0, total: 0, from: null, sel: -1, path: [], no: 0 };
     LOADS[tier][n].split('/').forEach((row, r) => [...row].forEach((ch, x) => { const c = flip ? COLS - 1 - x : x, i = r * COLS + c; if (ch === '#') l.racks.add(i); if (ch === '.') l.spots.add(i); if (ch === '$') l.cases.push(i); if (ch === '@') l.man = i; }));
     l.total = l.cases.length; l.start = { man: l.man, cases: [...l.cases], dir: 'D' };
@@ -1677,7 +1676,7 @@ window.LB = (() => {
       X: [[0, 4, 0, 3], '7.....7.7...9...|8.....7.8...9...|7.....7.9...b...|c...........c...'], x: [[0, 4, 3, 0], 'b.....9.9...7...|8.....7.8...9.8.|7.....5.5...4...|7...............'],
       B: [[3, 0, 1, 4], 'c...e...c.a.....|b...e...b.9.....|a...c...a.8.....|b...d...f.......'], C: [[3, 4, 0, 0], 'c...e...c.......|b...d...f.......|e.......b.......|e...............'] } },
   };
-  const bpm = o => THEME[o.theme].bpm + ((o.stage || 1) - 1) * 9 + min(3, o.loop || 0) * 6;
+  const bpm = o => THEME[o.theme].bpm + ((o.stage || 1) - 1) * 9;
   const songLength = name => THEME[name].form.length * 4 * THEME[name].bar;
   // Tóny jednoho kroku (šestnáctiny). Druhá úroveň přidá doprovod, boss zahraje tentýž motiv temněji, s hnanou basou a poplachem.
   function notes(step, o) {
@@ -1765,7 +1764,7 @@ window.LB = (() => {
     },
   };
   const TALK = { porter: .62, director: .95, clown: 1.45, stockman: .8, musician: 1.1, producer: 1.5, waiter: 1.2, soundtech: .75, security: .55, manager: .9, tourmanager: 1, groundskeeper: .7, designer: 1.65, host: 1.3 };
-  const tuneFor = () => { const s = app.state; return app.screen === 'play' ? app.hold ? null : s.load ? { theme: 'warehouse', stage: s.load.left < 20 ? 3 : 1, loop: 0 } : { theme: LEVELS[s.level].floor, stage: s.stage, loop: s.loop, show: s.show > 0 } : app.screen === 'lose' || (app.screen === 'win' && since() < 2.4) ? null : { theme: 'menu' }; };
+  const tuneFor = () => { const s = app.state; return app.screen === 'play' ? app.hold ? null : s.load ? { theme: 'warehouse', stage: s.load.left < 20 ? 3 : 1 } : { theme: LEVELS[s.level].floor, stage: s.stage, show: s.show > 0 } : app.screen === 'lose' || (app.screen === 'win' && since() < 2.4) ? null : { theme: 'menu' }; };
 
   // ---------- jméno a žebříček ----------
   // Dokud je board.url prázdná, skóre se ukládá jen v tomhle zařízení.
@@ -1781,9 +1780,9 @@ window.LB = (() => {
   const LEFT = ['coffeeAt', 'plateAt', 'crateAt', 'bulbAt']; // Infinity = už bylo, v záznamu null
   function keepRun(s, done = s.phase === 'win' || s.phase === 'packed') {
     if (s.phase === 'lose') return; const truck = s.phase === 'win' ? loadDue(s) : s.load && !done;
-    if (done && !truck) return store('-run', nextRun(s));
+    if (done && !truck) return lastGig(s) ? dropRun(s) : store('-run', nextRun(s)); // po poslední akci není kam pokračovat
     const at = truck ? { load: true } : { stage: s.stage, stageT: s.stageT, hp: s.boss.hp, bulbStage: s.bulbStage }; if (!truck) for (const k of LEFT) at[k] = s[k] === Infinity ? null : s[k];
-    store('-run', { level: s.level, run: { score: s.score, lives: s.bug.lives, vest: s.vest, id: s.id, saved: s.saved, loop: s.loop, pos: s.pos, route: s.route }, at });
+    store('-run', { level: s.level, run: { score: s.score, lives: s.bug.lives, vest: s.vest, id: s.id, saved: s.saved, pos: s.pos, route: s.route }, at });
   }
   function backTo({ level, run, at }) { // zpátky doprostřed akce; Continue
     begin(level, run); const s = app.state; if (at.load) startLoad(s); else { Object.assign(s, { stage: at.stage, stageT: at.stageT, bulbStage: at.bulbStage }); s.boss.hp = at.hp; for (const k of LEFT) s[k] = at[k] ?? Infinity; s.bug.inv = 1.5; }
@@ -1792,7 +1791,7 @@ window.LB = (() => {
   const dropRun = s => { if (savedRun()?.run.id === s.id) store('-run', null); };
   function savedRun() { // poškozený nebo cizí záznam se nebere
     const p = load('-run', null), r = p && p.run, a = p && p.at, num0 = n => Number.isFinite(n) && n >= 0, int = (n, a, b) => Number.isInteger(n) && n >= a && n <= b;
-    return r && Array.isArray(r.route) && r.route.length && r.route.every(i => int(i, 0, LEVELS.length - 1)) && int(r.pos, 0, r.route.length - 1) && r.route[r.pos] === p.level && int(r.lives, 1, 5) && int(r.score, 0, 1e9) && int(r.loop, 0, 999) && typeof r.id === 'string' && typeof r.saved === 'string' && (!a || a.load === true || (int(a.stage, 1, 3) && num0(a.stageT) && num0(a.hp) && a.hp > 0 && a.hp <= 99 && int(a.bulbStage, 2, 3) && LEFT.every(k => a[k] === null || num0(a[k])))) ? p : null;
+    return r && Array.isArray(r.route) && r.route.length && r.route.every(i => int(i, 0, LEVELS.length - 1)) && int(r.pos, 0, r.route.length - 1) && r.route[r.pos] === p.level && int(r.lives, 1, 5) && int(r.score, 0, 1e9) && !r.loop && typeof r.id === 'string' && typeof r.saved === 'string' && (!a || a.load === true || (int(a.stage, 1, 3) && num0(a.stageT) && num0(a.hp) && a.hp > 0 && a.hp <= 99 && int(a.bulbStage, 2, 3) && LEFT.every(k => a[k] === null || num0(a[k])))) ? p : null;
   }
   // ---------- výzva od kamaráda: ?beat=12340&by=Pivot ----------
   // Skóre v odkazu jde přepsat, proto se nikam neukládá a na žebříček nemá vliv.
@@ -1855,7 +1854,7 @@ window.LB = (() => {
     renderBoard(boardView(r.rows, s && { name: s.saved || (app.name ? cleanName(app.name) : 'You'), score: s.score, rank: r.rank }));
   }
   function saveScore(name) { // dvojí klepnutí uloží jednou, jedno kolo = jeden řádek
-    if (saving) return saving; const s = app.state, e = { id: s.id, name: cleanName(name), score: s.score, level: s.level, loop: s.loop };
+    if (saving) return saving; const s = app.state, e = { id: s.id, name: cleanName(name), score: s.score, level: s.level, loop: 0 };
     return saving = board.submit(e).then(ok => { saving = null; if (ok) { s.saved = e.name; s.kept = e.score; if (app.state === s && savedRun()?.run.id === s.id) keepRun(s); } return ok; });
   }
   // kdo dohrál, má uložené skóre a je celkově na 1. až 3. místě, dostane stupně vítězů
@@ -1894,7 +1893,7 @@ window.LB = (() => {
   const foot = (act, txt) => `<div id="ask"></div><div class="pair"><button class="sec" data-do="save">Save score</button><button class="main" data-do="${act}">${txt}</button></div>${act === 'next' && app.screen === 'win' ? `<div class="pair shr">${MENU}${LINK}</div>` : `<div class="pair shr"><button class="sec" data-do="share">Battle me</button>${MENU}</div><div class="out">${LINK}</div>`}</div>`;
   const again = () => { // úvod: Play, nebo volba mezi uloženou a novou hrou
     const p = savedRun(); if (!p) return '<button class="main" data-do="play">Play</button><p>Drag to fly. Your light does the rest.</p>';
-    return `<div class="pair cont"><button class="sec" data-do="fresh">New tour</button><button class="main" data-do="continue">Continue</button></div><p>${p.run.loop ? `Tour ${p.run.loop + 1}, g` : 'G'}ig ${p.run.pos + 1} of ${p.run.route.length}, ${num(p.run.score)} points</p>`;
+    return `<div class="pair cont"><button class="sec" data-do="fresh">New tour</button><button class="main" data-do="continue">Continue</button></div><p>Gig ${p.run.pos + 1} of ${p.run.route.length}, ${num(p.run.score)} points</p>`;
   };
   const HTML = {
     duel: () => '<div class="go"><button class="main" data-do="back">Challenge accepted</button></div>',
@@ -1903,8 +1902,8 @@ window.LB = (() => {
       <div class="menu"><div class="me2">${NAME}<button class="cus" data-do="custom"><canvas data-mini="face" width="30" height="40"></canvas><span>Custom bug</span></button></div>${again()}<div class="pair"><button class="sec" data-do="board">Leaderboard</button><button class="sec" data-do="sound"></button></div></div><div class="made">© 2026 Light Bugs Crew<br>Created by Wocier, design by Claude Code</div>`,
     custom: () => `<h2 class="cut">Custom bug</h2><div class="shop"><div class="cols" role="group" aria-label="Colour">${COATS.map(([n, c], i) => `<button data-color="${i}" aria-label="${n}"><i style="background:${c}"></i></button>`).join('')}</div><div class="cols heads" role="group" aria-label="Face">${ART.FACES.map(([n], i) => `<button data-face="${i}" aria-label="${n}"><canvas data-mini="face" data-n="${i}" width="40" height="46"></canvas></button>`).join('')}</div><button class="main" data-do="back">Done</button></div>`,
     pass: () => {
-      const { level, run } = app.pending, L = LEVELS[level], n = run.route.length, gig = `ig ${run.pos + 1} of ${n}`;
-      return `<div class="lan"></div><div class="clip"></div><div class="pass${L.kinds.length > 7 || L.name.length > 17 ? ' tri' : ''}"><div class="top" style="background:${L.color}"><span>${run.loop ? `Tour ${run.loop + 1}, g${gig}` : 'G' + gig}</span><span>Crew</span></div><h2>${L.name}</h2><canvas data-mini="boss" width="292" height="134"></canvas><div class="who"><b>${L.bossName}</b></div>
+      const { level, run } = app.pending, L = LEVELS[level], n = run.route.length, gig = `Gig ${run.pos + 1} of ${n}`;
+      return `<div class="lan"></div><div class="clip"></div><div class="pass${L.kinds.length > 7 || L.name.length > 17 ? ' tri' : ''}"><div class="top" style="background:${L.color}"><span>${gig}</span><span>Crew</span></div><h2>${L.name}</h2><canvas data-mini="boss" width="292" height="134"></canvas><div class="who"><b>${L.bossName}</b></div>
         <h3>Shoot</h3><div class="new">${L.kinds.slice(COMMON.length).map(k => cell(k, ITEM[k], KINDS[k].score ? KINDS[k].score + ' points' : 'Dodge it!')).join('')}</div>
         <h3>Catch</h3><div class="new">${cell('coffee', 'Coffee', 'Faster light')}${cell('bulb', 'Bulb', '+1 life')}</div>
         <div class="new one">${cell('crate', 'Golden case', 'Shoot it, catch the bonus')}</div>
@@ -1912,12 +1911,12 @@ window.LB = (() => {
     },
     play: () => '<button class="hold" data-do="pause" aria-label="Pause"><i></i><i></i></button>' + (app.state && app.state.load ? '<div class="sok"><button class="sec" data-do="undo">Undo</button><button class="sec" data-do="redo">Start over</button></div>' : ''),
     hold: () => `<div class="brk"><h2>Crew break!</h2><p>The show waits for you.</p><button class="main" data-do="resume">Continue</button><div class="pair"><button class="sec" data-do="sound"></button><button class="sec" data-do="quit">End tour</button></div></div>`,
-    win: () => `<div class="panel off"><div class="score"><b>${num(app.state.score)}</b><span class="plus">${app.state.bonus ? `<b>Speed bonus +${app.state.bonus}</b>` : ''}+200 boss${app.state.bug.lives < 5 ? ', +1 bulb' : ''}</span></div><p class="thx">${THANKS}</p><div class="place"><span id="place"></span>${TABS}</div><ol id="board"></ol>${foot('next', 'Next gig')}`,
+    win: () => `<div class="panel off"><div class="score"><b>${num(app.state.score)}</b><span class="plus">${app.state.bonus ? `<b>Speed bonus +${app.state.bonus}</b>` : ''}+200 boss${app.state.bug.lives < 5 ? ', +1 bulb' : ''}</span></div><p class="thx">${THANKS}</p><div class="place"><span id="place"></span>${TABS}</div><ol id="board"></ol>${foot('next', lastGig(app.state) ? 'Finish tour' : 'Next gig')}`,
     podium: () => { const p = app.podium, [head, line] = [['Headliner!', 'The stage is yours. So is the load-out.'], ['Main support!', 'So close! Just blame the sound engineer.'], ['Opening act!', 'On the podium, and first in line for catering.']][p.rank - 1];
-      return `<div class="panel pod"><h2>${head}</h2><p class="big3">#${p.rank} of all time with ${num(app.state.score)} points</p><p class="thx">${line}</p><div class="pair"><button class="sec" data-do="board">Leaderboard</button><button class="main" data-do="${p.from === 'end' ? 'next' : 'retry'}">${p.from === 'end' ? 'Start tour ' + (app.state.loop + 2) : 'Play again'}</button></div>${SHARE}</div>`; },
+      return `<div class="panel pod"><h2>${head}</h2><p class="big3">#${p.rank} of all time with ${num(app.state.score)} points</p><p class="thx">${line}</p><div class="pair"><button class="sec" data-do="board">Leaderboard</button><button class="main" data-do="retry">Play again</button></div>${SHARE}</div>`; },
     packed: () => { const l = app.state.load, all = l.got === l.total; return `<div class="panel pod"><h2>${all ? 'Truck packed!' : 'Time is up!'}</h2><p class="big3">${l.got} of ${l.total} cases in place${all ? `, bonus +${l.bonus}` : ''}</p><p class="thx">${all ? 'You should see this crew play Tetris.' : 'The rest goes on your lap. Drive safe.'}${savedRun()?.run.id === app.state.id ? '<br><b>Game saved.</b> Continue now or later.' : ''}</p><div class="pair">${MENU}<button class="main" data-do="next">Next gig</button></div></div>`; },
     lose: () => `<div class="panel off"><div class="score"><b>${num(app.state.score)}</b><span id="place"></span></div>${verdict()}<ol id="board"></ol>${foot('retry', 'Lights on again')}`,
-    end: () => `<div class="panel"><div class="score"><b>${num(app.state.score)}</b><span>${app.state.route.length} of ${app.state.route.length} gigs</span></div>${verdict()}<p class="thx">${WORD[app.state.route.length] || app.state.route.length} gigs, one light. ${THANKS}</p><div class="place"><span id="place"></span></div><ol id="board"></ol>${foot('next', 'Start tour ' + (app.state.loop + 2))}`,
+    end: () => `<div class="panel"><div class="score"><b>${num(app.state.score)}</b><span>${app.state.route.length} of ${app.state.route.length} gigs</span></div>${verdict()}<p class="thx">${WORD[app.state.route.length] || app.state.route.length} gigs, one light. ${THANKS}</p><div class="place"><span id="place"></span></div><ol id="board"></ol>${foot('retry', 'Play again')}`,
   };
   const labels = () => { const b = $('[data-do=sound]'); if (b) b.textContent = sound.on ? 'Sound on' : 'Sound off'; };
   function setCoat(i) { app.coat = COATS[i] ? i : 0; ART.coat(COATS[app.coat][1]); for (const b of ui.querySelectorAll('[data-color]')) b.setAttribute('aria-pressed', +b.dataset.color === app.coat); }
@@ -1963,12 +1962,12 @@ window.LB = (() => {
     else if (action === 'back') show('start');
     else if (action === 'custom') show('custom');
     else if (action === 'sound') { sound.toggle(); store('-sound', sound.on); labels(); }
-    else if (action === 'play' || action === 'retry') { app.passed = false; const route = firstRoute(location.search); app.pending = { level: route[0], run: { score: 0, lives: 5, loop: 0, pos: 0, route } }; show('pass'); }
+    else if (action === 'play' || action === 'retry') { app.passed = false; const route = firstRoute(location.search); app.pending = { level: route[0], run: { score: 0, lives: 5, pos: 0, route } }; show('pass'); }
     else if (action === 'continue') { const p = savedRun(); if (!p) return show('start'); app.passed = !!app.duel && p.run.score > app.duel.score; if (p.at) return backTo(p); app.pending = p; show('pass'); }
     else if (action === 'fresh') { const b = $('[data-do=fresh]'); if (b.dataset.sure) press('play'); else { b.dataset.sure = 1; b.textContent = 'Start over?'; } }
-    else if (action === 'go') { if (!app.pending.run.pos && !app.pending.run.loop) tally.add('start'); begin(app.pending.level, app.pending.run); ready(); }
+    else if (action === 'go') { if (!app.pending.run.pos) tally.add('start'); begin(app.pending.level, app.pending.run); ready(); }
     else if (action === 'undo' || action === 'redo') { if (app.state.load && !app.hold) { loadBack(app.state, action === 'redo'); sound.play('click'); } }
-    else if (action === 'next') { if (app.screen === 'win' && loadDue(app.state)) { startLoad(app.state); keepRun(app.state); app.target = { x: app.state.bug.x, y: app.state.bug.y }; show('play'); ready(); } else if (app.screen === 'win' || app.screen === 'packed') { app.pending = nextRun(app.state); const done = app.state.pos + 1 >= app.state.route.length; if (done) tally.add('tour'); show(done ? 'end' : 'pass'); } else show('pass'); }
+    else if (action === 'next') { if (app.screen === 'win' && loadDue(app.state)) { startLoad(app.state); keepRun(app.state); app.target = { x: app.state.bug.x, y: app.state.bug.y }; show('play'); ready(); } else if (app.screen === 'win' || app.screen === 'packed') { if (lastGig(app.state)) { tally.add('tour'); show('end'); } else { app.pending = nextRun(app.state); show('pass'); } } }
   }
   // ---------- kartička se skóre do stories (1080 × 1920) ----------
   // Instagram zakrývá horních asi 80 a dolních asi 110 bodů z 640, proto je vše důležité uprostřed.
@@ -1986,7 +1985,7 @@ window.LB = (() => {
     const lit = (...a) => line(g, ...a);
     scene(g, L, t);
     if (name) lit(name, 222, 30, '#fff'); lit(num(s.score), name ? 266 : 256, 66, '#FFD27A'); lit('points', name ? 303 : 296, 20, '#fff');
-    lit(app.screen === 'podium' ? `#${app.podium.rank} of all time` : full ? `All ${n} gigs lit!` : `Tour ${s.loop + 1}, gig ${s.pos + 1} of ${n}`, 331, 22, '#fff'); if (!full) lit(L.name, 354, 20, '#fff');
+    lit(app.screen === 'podium' ? `#${app.podium.rank} of all time` : full ? `All ${n} gigs lit!` : `Gig ${s.pos + 1} of ${n}`, 331, 22, '#fff'); if (!full) lit(L.name, 354, 20, '#fff');
     lit('Battle me!', 518, 40, '#FFD27A');
     ART.box(g, 24, 540, 312, 25, 12, 'rgba(23,23,26,.9)'); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; let z = 14; do g.font = ART.font(z--); while (g.measureText(GAME).width > 294); g.fillText(GAME, 180, 553);
   }
