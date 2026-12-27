@@ -106,7 +106,7 @@ li.me{background:#FFD27A;color:#17171A;font-weight:700;margin-top:2px}
 #ui .pass.tri [data-mini=boss]{object-fit:cover;height:122px}
 #ui .pass.tri .new canvas{width:36px;height:36px}
 #ui .pass.tri h3{margin-top:5px}
-#ui .sok{position:absolute;left:20px;right:20px;top:493px;display:flex;justify-content:space-between}#ui .sok .sec{width:104px;height:44px;min-height:0;padding:0 4px;font-size:15px;line-height:1.15;touch-action:manipulation}
+#ui .sok{position:absolute;left:6px;right:6px;top:50px;display:flex;justify-content:space-between}#ui .sok .sec{width:80px;height:46px;min-height:0;padding:0 4px;font-size:15px;line-height:1.15;touch-action:manipulation}
 #ui .menu{bottom:37px}
 #ui .menu p{margin:8px -20px 9px}
 #ui .me2{display:grid;grid-template-columns:1fr auto;gap:6px;margin-bottom:9px}
@@ -1552,7 +1552,7 @@ window.LB = (() => {
   // Jedno zmáčknutí = jedno políčko, podržení nic nepřidá. Rychlá zmáčknutí čekají ve frontě, střídat se můžou oba palce.
   const KEYS = { U: [180, 521], L: [92, 591], D: [180, 591], R: [268, 591] };
   function loadKey(l, d, room = 3) { if (l.done || app.hold) return; l.lit[d] = .18; if (l.q.length < room) l.q.push(d); }
-  function loadTouch(s, p) { const far = d => hypot(p.x - KEYS[d][0], p.y - KEYS[d][1]), d = Object.keys(KEYS).sort((a, b) => far(a) - far(b))[0]; if (far(d) < 46) loadKey(s.load, d); }
+  function loadTouch(s, p) { const far = d => hypot(p.x - KEYS[d][0], p.y - KEYS[d][1]), d = Object.keys(KEYS).sort((a, b) => far(a) - far(b))[0]; if (far(d) < 58) loadKey(s.load, d); }
   function step(s, dt, tx, ty = BUG_Y) {
     s.events = []; if (s.phase !== 'run') return; if (s.load) return loadStep(s, clamp(dt, 0, .05)); if (s.darts) return dartStep(s, clamp(dt, 0, .05));
     dt = clamp(dt, 0, .05); s.show = max(0, s.show - dt); s.t += dt; s.stageT += dt; s.scroll += 190 * s.speed * dt; s.banner = max(0, s.banner - dt);
