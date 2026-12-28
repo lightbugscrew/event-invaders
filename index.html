@@ -1506,8 +1506,10 @@ window.LB = (() => {
   // ---------- bonusové kolo po poslední akci: šipky na točící se terč (nápad Martin 26. 12.) ----------
   // Na terči visí bossové v pořadí, jak je hráč porazil: první za 1000, každý další o 1000 víc. Míří se tahem dolů a do stran, puštění hodí.
   const THROWS = 3, FLY = .45, WHEEL = { x: 180, y: 232, r: 158, ring: 102, hub: 46 };
+  // Terč mění směr i sám, pokaždé za jinak dlouho (tester Pivot 28. 12.: po první šipce se dal lehce přečíst). Když šipka letí, neotočí se, to by nebylo fér.
+  const TURN = s => 1.2 + s.rng() * 2.2;
   function startDarts(s, [left, ...gone] = [THROWS]) {
-    clearField(s); s.stage = 1; s.darts = { left, gone, order: s.route.map(i => LEVELS[i].boss), rot: s.rng() * 6.28, spin: .6 + gone.length * .35, aim: null, fly: null, stuck: [], fall: [], end: 0, thrown: gone.length > 0 || left < THROWS };
+    clearField(s); s.stage = 1; s.darts = { left, gone, order: s.route.map(i => LEVELS[i].boss), rot: s.rng() * 6.28, spin: .9 + gone.length * .35, turn: TURN(s), aim: null, fly: null, stuck: [], fall: [], end: 0, thrown: gone.length > 0 || left < THROWS };
   }
   function aimAt(d) { // kam šipka poletí; dole u kraje stačí kratší tah
     const a = d.aim; if (!a || a.y - a.y0 < 12) return null; const far = min(120, max(50, H - 14 - a.y0));
@@ -1520,7 +1522,7 @@ window.LB = (() => {
     const to = type === 'up' && aimAt(d); d.aim = null; if (!to) return; d.fly = { t: 0, x0: 180 + (180 - to.x) * .35, ...to }; d.left--; d.thrown = true;
   }
   function dartStep(s, dt) {
-    const d = s.darts; s.t += dt; for (const f of s.fx) f.t += dt; s.fx = s.fx.filter(f => f.t < .8); d.rot = (d.rot + d.spin * dt) % (2 * PI);
+    const d = s.darts; s.t += dt; for (const f of s.fx) f.t += dt; s.fx = s.fx.filter(f => f.t < .8); if (!d.fly && !d.end && (d.turn -= dt) <= 0) { d.turn = TURN(s); d.spin = -d.spin; } d.vel ??= d.spin; d.vel += (d.spin - d.vel) * min(1, dt * 9); d.rot = (d.rot + d.vel * dt) % (2 * PI);
     for (const f of d.fall) { f.t += dt; f.vy += 900 * dt; f.y += f.vy * dt; f.x += f.vx * dt; } d.fall = d.fall.filter(f => f.t < 2.2);
     if (d.fly) {
       if (!d.fly.t) s.events.push('dart'); d.fly.t += dt; if (d.fly.t < FLY) return; const { x, y } = d.fly, r = hypot(x - WHEEL.x, y - WHEEL.y); d.fly = null;
