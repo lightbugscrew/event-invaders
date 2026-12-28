@@ -132,8 +132,8 @@ li.me{background:#FFD27A;color:#17171A;font-weight:700;margin-top:2px}
 #ui .made{position:absolute;right:28px;bottom:6px;color:#C6CAD2;font-size:11px;line-height:1.25;text-align:right}
 #ui .fill{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;margin-top:8px}
 #ui .fill .sec{height:46px;min-height:0;padding:0 4px;line-height:1.1}
-#ui .ico{display:flex;align-items:center;justify-content:center;gap:7px}#ui .ico img{width:32px;height:32px;border-radius:8px;flex:none}
-#ui .ico:nth-child(3) span{width:min-content;text-align:left}
+#ui .ico{display:flex;align-items:center;justify-content:center;gap:7px}#ui .ico img{width:30px;height:30px;border-radius:8px;flex:none}
+#ui .ico span{width:min-content;text-align:left;line-height:1.1}
 #ui .card{position:absolute;inset:0;z-index:5;background:#17171A;display:flex;flex-direction:column;align-items:center;gap:12px;padding:16px 28px 20px;pointer-events:auto}
 #ui .card img{flex:1;min-height:0;max-width:100%;object-fit:contain;border-radius:12px;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
 #ui .out{text-align:center;margin:0 0 -10px}#ui .out .fol{display:inline-block;margin:0;padding:8px 14px 6px;line-height:1.2;font-size:12.5px}
@@ -155,8 +155,9 @@ li.me{background:#FFD27A;color:#17171A;font-weight:700;margin-top:2px}
 #ui .menu .name{margin:0}
 #ui .big .main,#ui .big input{min-height:54px!important;height:54px}
 #ui .big .main{font-size:calc(22px*var(--hk))}
-#ui .menu .three{grid-template-columns:1.35fr 1fr 1fr;gap:8px}
-#ui .three .sec{font-size:13.5px;padding:0 4px}
+#ui .menu .three{grid-template-columns:1.5fr .7fr 1.2fr;gap:8px}#ui .menu .duo{grid-template-columns:2.4fr 1fr}
+#ui .three .sec{font-size:16px;padding:0 4px}#ui .three .ico{font-size:14.5px}
+#ui .snd{display:flex;align-items:center;justify-content:center}#ui .snd svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #ui .panel .pair{margin-top:8px}
 #ui .panel .pair .main{padding:0 6px;font-size:calc(17px*var(--hk));line-height:1}
 #ui .score{margin-bottom:8px;align-items:flex-end}
@@ -1982,13 +1983,13 @@ window.LB = (() => {
   const NAME = '<div class="name"><input id="name" aria-label="Your name" placeholder="Your name" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></div>';
   const TABS = '<div class="tabs"><button data-kind="tonight">Tonight</button><button data-kind="all">All time</button></div>';
   const LOW = `<div class="out">${LINK}</div>`; // odkaz na Instagram je vždycky malý a úplně dole (Martin 28. 12.)
-  const SHARE = () => `<div class="fill"><button class="sec" data-do="share">Battle me</button>${PLUS()}</div>${LOW}`;
+  const SHARE = `<div class="fill"><button class="sec" data-do="share">Battle me</button></div>${LOW}`;
   const MENU = '<button class="sec" data-do="menu">Main menu</button>';
   // Ikonka na plochu (Martin 26. 12.): Android má okno na jedno ťuknutí, iPhone jen návod, z prohlížeče v Instagramu se musí nejdřív ven
   const phone = (ua, touch, alone) => alone ? '' : /Instagram|FBAN|FBAV|FB_IAB|musical_ly|Bytedance|; wv\)/.test(ua) || /iPhone|iPad/.test(ua) && !/Safari\//.test(ua) ? 'app' : /iPhone|iPad|iPod/.test(ua) || /Macintosh/.test(ua) && touch > 1 ? 'ios' : /Android/.test(ua) ? 'android' : '';
   const icon = { ask: null, mode: phone(navigator.userAgent, navigator.maxTouchPoints, matchMedia('(display-mode:standalone)').matches || navigator.standalone === true) };
-  const PLUS = () => icon.mode && load('-packed', 0) ? /* až kdo dohrál první mezihru (Martin) */ '<button class="sec ico" data-do="icon"><img src="icon.png" alt=""><span>Create icon</span></button>' : '';
-  const foot = (act, txt) => `<div id="ask"></div><div class="pair"><button class="sec" data-do="save">Save score</button><button class="main" data-do="${act}">${txt}</button></div><div class="fill">${act === 'next' && app.screen === 'win' ? '' : '<button class="sec" data-do="share">Battle me</button>'}${MENU}${PLUS()}</div>${LOW}</div>`;
+  const PLUS = () => icon.mode && load('-packed', 0) ? /* jen na hlavní obrazovce, a až kdo dohrál první mezihru (Martin) */ '<button class="sec ico" data-do="icon"><img src="icon.png" alt=""><span>Create icon</span></button>' : '';
+  const foot = (act, txt) => `<div id="ask"></div><div class="pair"><button class="sec" data-do="save">Save score</button><button class="main" data-do="${act}">${txt}</button></div><div class="fill"><button class="sec" data-do="share">Battle me</button>${MENU}</div>${LOW}</div>`;
   const again = () => { // úvod: Play, nebo volba mezi uloženou a novou hrou
     const p = savedRun(); if (!p) return '<button class="main" data-do="play">Play</button><p>Drag to fly. Your light does the rest.</p>';
     return `<div class="pair cont"><button class="sec" data-do="fresh">New tour</button><button class="main" data-do="continue">Continue</button></div><p>Gig ${p.run.pos + 1} of ${p.run.route.length}, ${num(p.run.score)} points</p>`;
@@ -1999,7 +2000,7 @@ window.LB = (() => {
     duel: () => '<div class="go"><button class="main" data-do="back">Challenge accepted</button></div>',
     board: () => `<div class="full"><h2>Leaderboard</h2><p class="here how">Points for the whole tour, not one gig</p>${TABS}<ol id="board"></ol>${board.url ? '' : '<p class="here">Scores on this device only.</p>'}<button class="main" data-do="back">Back</button></div>`,
     start: () => `<div class="by">by Light Bugs Crew</div><div class="ded"><a href="https://spaceinvaders.jp/" target="_blank" rel="noopener">Dedicated to the developers of Space Invaders</a></div>
-      <div class="menu"><div class="me2">${NAME}<button class="cus" data-do="custom"><canvas data-mini="face" width="30" height="40"></canvas><span>Custom bug</span></button><button class="hey" data-do="custom" tabindex="-1" aria-hidden="true"></button></div>${again()}<div class="pair"><button class="sec" data-do="board">Leaderboard</button><button class="sec" data-do="sound"></button></div></div><div class="made">© 2026 Light Bugs Crew<br>Created by Wocier, design by Claude Code</div>`,
+      <div class="menu"><div class="me2">${NAME}<button class="cus" data-do="custom"><canvas data-mini="face" width="30" height="40"></canvas><span>Custom bug</span></button><button class="hey" data-do="custom" tabindex="-1" aria-hidden="true"></button></div>${again()}<div class="pair ${PLUS() ? 'three' : 'duo'}"><button class="sec" data-do="board">Leaderboard</button><button class="sec" data-do="sound"></button>${PLUS()}</div></div><div class="made">© 2026 Light Bugs Crew<br>Created by Wocier, design by Claude Code</div>`,
     custom: () => `<h2 class="cut">Custom bug</h2><div role="group" aria-label="Boss lines">${TONGUES.map(([n], i) => `<button class="lng${i % 2 ? ' cz' : ''}" style="top:${54 + (i >> 1) * 98}px" data-lang="${i}" aria-label="${n}"></button>`).join('')}</div><div class="shop"><div class="cols" role="group" aria-label="Colour">${COATS.map(([n, c], i) => `<button data-color="${i}" aria-label="${n}"><i style="background:${c}"></i></button>`).join('')}</div><div class="cols heads" role="group" aria-label="Face">${ART.FACES.map(([n], i) => `<button data-face="${i}" aria-label="${n}"><canvas data-mini="face" data-n="${i}" width="40" height="46"></canvas></button>`).join('')}</div><button class="main" data-do="back">Done</button></div>`,
     pass: () => {
       const { level, run } = app.pending, L = LEVELS[level], n = run.route.length, gig = `Gig ${run.pos + 1} of ${n}`;
@@ -2013,12 +2014,12 @@ window.LB = (() => {
     hold: () => `<div class="brk"><h2>Crew break!</h2><p>The show waits for you.</p><button class="main" data-do="resume">Continue</button><div class="pair"><button class="sec" data-do="sound"></button><button class="sec" data-do="quit">End tour</button></div></div>`,
     win: () => `<div class="panel off"><div class="score">${TOTAL()}<span class="plus">${GIG()}${app.state.bonus ? `Speed bonus +${app.state.bonus}<br>` : ''}Boss +200${app.state.bug.lives < 5 ? ', +1 bulb' : ''}</span></div><p class="thx">${THANKS}</p><div class="place"><span id="place"></span>${TABS}</div><ol id="board"></ol>${foot('next', lastGig(app.state) ? 'Bonus round' : 'Next gig')}`,
     podium: () => { const p = app.podium, [head, line] = [['Headliner!', 'The stage is yours. So is the load-out.'], ['Main support!', 'So close! Just blame the sound engineer.'], ['Opening act!', 'On the podium, and first in line for catering.']][p.rank - 1];
-      return `<div class="panel pod"><h2>${head}</h2><p class="big3">#${p.rank} of all time with ${num(app.state.score)} points</p><p class="thx">${line}</p><div class="pair"><button class="sec" data-do="board">Leaderboard</button><button class="main" data-do="retry">Play again</button></div>${SHARE()}</div>`; },
-    packed: () => { const l = app.state.load, all = l.got === l.total; return `<div class="panel pod"><h2>${all ? 'Truck packed!' : 'Time is up!'}</h2><p class="big3">${l.got} of ${l.total} cases in place${all ? `, bonus +${l.bonus}` : ''}</p><p class="thx">${all ? 'You should see this crew play Tetris.' : 'The rest goes on your lap. Drive safe.'}${savedRun()?.run.id === app.state.id ? '<br><b>Game saved.</b> Continue now or later.' : ''}</p><div class="pair">${MENU}<button class="main" data-do="next">Next gig</button></div><div class="fill">${PLUS()}</div></div>`; },
+      return `<div class="panel pod"><h2>${head}</h2><p class="big3">#${p.rank} of all time with ${num(app.state.score)} points</p><p class="thx">${line}</p><div class="pair"><button class="sec" data-do="board">Leaderboard</button><button class="main" data-do="retry">Play again</button></div>${SHARE}</div>`; },
+    packed: () => { const l = app.state.load, all = l.got === l.total; return `<div class="panel pod"><h2>${all ? 'Truck packed!' : 'Time is up!'}</h2><p class="big3">${l.got} of ${l.total} cases in place${all ? `, bonus +${l.bonus}` : ''}</p><p class="thx">${all ? 'You should see this crew play Tetris.' : 'The rest goes on your lap. Drive safe.'}${savedRun()?.run.id === app.state.id ? '<br><b>Game saved.</b> Continue now or later.' : ''}</p><div class="pair">${MENU}<button class="main" data-do="next">Next gig</button></div></div>`; },
     lose: () => `<div class="panel off"><div class="score">${TOTAL()}<span class="plus">${GIG()}<span id="place"></span></span></div>${verdict()}<ol id="board"></ol>${foot('retry', 'Lights on again')}`,
     end: () => `<div class="panel"><div class="score">${TOTAL()}<span>${app.state.route.length} of ${app.state.route.length} gigs</span></div>${verdict()}<p class="thx">${WORD[app.state.route.length] || app.state.route.length} gigs, one light. ${THANKS}</p><div class="place"><span id="place"></span></div><ol id="board"></ol>${foot('retry', 'Play again')}`,
   };
-  const labels = () => { const b = $('[data-do=sound]'); if (b) b.textContent = sound.on ? 'Sound on' : 'Sound off'; };
+  const labels = () => { const b = $('[data-do=sound]'); if (b) { b.classList.add('snd'); b.setAttribute('aria-label', sound.on ? 'Sound on' : 'Sound off'); b.innerHTML = svg('<path d="M3 9v6h4l6 5V4L7 9z" fill="currentColor"/>' + (sound.on ? '<path d="M16.5 8.5a5 5 0 0 1 0 7M19 5.5a9.2 9.2 0 0 1 0 13"/>' : '<path d="M2.5 2.5l19 19" stroke="#3A3A40" stroke-width="6"/><path d="M2.5 2.5l19 19" stroke="#FF6B5E" stroke-width="2.6"/>')); } }; // jen repráček, vypnutý je přeškrtnutý (Martin 28. 12.)
   function setCoat(i) { app.coat = COATS[i] ? i : 0; ART.coat(COATS[app.coat][1]); for (const b of ui.querySelectorAll('[data-color]')) b.setAttribute('aria-pressed', +b.dataset.color === app.coat); }
   function setLang(i) { ART.lang(TONGUES[i] ? i : 0); for (const b of ui.querySelectorAll('[data-lang]')) b.setAttribute('aria-pressed', +b.dataset.lang === ART.lang()); }
   function setFace(i) { app.face = ART.face(i); for (const b of ui.querySelectorAll('[data-face]')) b.setAttribute('aria-pressed', +b.dataset.face === app.face); }
