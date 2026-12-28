@@ -1580,7 +1580,7 @@ window.LB = (() => {
     // boss
     B.x = 180 + sin(s.t * .75 * s.speed) * 108; B.y += (STAGES[s.stage].y - B.y) * min(1, dt * 4); B.hit = max(0, B.hit - dt); B.open = min(2, B.open + 6 * dt); // boss snese nejvýš šest zásahů za vteřinu, ať ho žádná kombinace nesmaže
     if ((s.rel -= dt) <= 0) { if (s.enemies.length < s.max) { release(s); s.rel = releaseGap(s); } else s.rel = .1; }
-    if ((s.say -= dt) <= 0 && s.bubbles.length < 2) { s.say = s.stage === 3 ? 4 : 6; s.events.push('say'); s.bubbles.push({ text: nextLine(B.kind), x: clamp(B.x + (B.x < 180 ? 70 : -70), 60, 300), y: B.y + 62, vx: 0, vy: 0, grow: .5, hp: 10 }); }
+    if ((s.say -= dt) <= 0 && s.bubbles.length < 2) { s.say = s.stage === 3 ? 4 : 6; s.events.push('say'); s.bubbles.push({ text: nextLine(B.kind), x: clamp(B.x + (B.x < 180 ? 70 : -70), 60, 300), y: B.y + 62, vx: 0, vy: 0, grow: .5, hp: 9 }); }
     // invadeři
     const slow = s.perk.soundcheck > 0 ? dt / 2 : dt; for (const e of [...s.enemies]) moveEnemy(s, e, slow);
     // kouř: pětkrát za vteřinu zasáhne všechno v trychtýři; hlášky, case, talíř a bosse trefí stejně jako obyčejná střela
@@ -1594,7 +1594,7 @@ window.LB = (() => {
       for (const e of [...s.enemies]) if (!q.gone && !e.gone && (e.kind === 'truss' ? near(e, q.x, q.y) < 8 + q.w / 2 : abs(e.x - q.x) < KINDS[e.kind].r * FOE * z + q.w / 2 && abs(e.y - q.y) < KINDS[e.kind].r * FOE * z + 10) && take(q, e)) hitEnemy(s, e, q.laser ? 2 : 1);
       if (q.gone) continue;
       const u = s.bubbles.find(u => !u.gone && u.grow <= 0 && abs(u.x - q.x) < 58 * TALKS + q.w / 2 && abs(u.y - q.y) < 26 * TALKS);
-      if (u && take(q, u)) { // desátý zásah hlášku rozstřelí a vyletí z ní dva běžní invadeři
+      if (u && take(q, u)) { // devátý zásah hlášku rozstřelí a vyletí z ní dva běžní invadeři
         u.hit = .12; s.events.push('hit');
         if (--u.hp <= 0) { u.gone = true; s.events.push('pop'); pop(s, u.x, u.y, 'Pop!'); for (const d of [-1, 1]) { spawn(s, s.commons[Math.floor(s.rng() * s.commons.length)], clamp(u.x + d * 52, 20, 340), u.y, d * (.7 + s.rng() * .5)); s.enemies[s.enemies.length - 1].used = true; } }
         if (q.gone) continue;
@@ -2206,7 +2206,7 @@ window.LB = (() => {
     if (s.note) { g.globalAlpha = min(1, s.note.t * 3); line(g, s.note.txt, 236, 26, '#FFD27A', 340); tag(g, s.note.sub, 180, 264, '#fff', 15); g.globalAlpha = 1; } // co chycený bonus dělá, pod postavami
     if (s.crate) { const c = s.crate; put(g, c.x, c.y, .66 * (c.hit > 0 ? 1.12 : 1), () => drawItem(g, 'crate', t)); tag(g, 'Shoot!', c.x, c.y + 33, '#7FE9FF', 15); }
     if (lit && s.bug.lives > 0) rays(g, s, lit);
-    for (const q of s.bubbles) ART.bubble(g, q.text, q.x, q.y, s.boss.x, s.boss.y, TALKS * (q.grow > 0 ? max(.05, 1 - q.grow / .5) : 1 + (10 - q.hp) * .02 + (q.hit > 0 ? .06 : 0)));
+    for (const q of s.bubbles) ART.bubble(g, q.text, q.x, q.y, s.boss.x, s.boss.y, TALKS * (q.grow > 0 ? max(.05, 1 - q.grow / .5) : 1 + (9 - q.hp) * .02 + (q.hit > 0 ? .06 : 0)));
     for (const e of s.enemies) put(g, e.x, e.y, .72 * FOE * z * (e.hit > 0 ? 1.18 : 1), () => { if (e.kind === 'heel') { if (e.vx < 0) g.scale(-1, 1); g.rotate(Math.atan2(e.vy, abs(e.vx)) - .55); } if (lit) glow(g, e.kind, false, e.t, lit); ART.INV[e.kind](g, e.t); });
     for (const e of s.enemies) if (e.aim) { const { x, y, t: left } = e.aim, w = 35 + left * 12; g.lineWidth = 3; g.strokeStyle = '#fff'; g.beginPath(); for (const i of [-1, 1]) for (const j of [-1, 1]) { g.moveTo(x + i * w, y + j * (w - 14)); g.lineTo(x + i * w, y + j * w); g.lineTo(x + i * (w - 14), y + j * w); } g.stroke(); }
     if (s.plate) { put(g, s.plate.x, s.plate.y, .56, () => ART.INV.plate(g, t)); tag(g, 'Shoot!', s.plate.x, s.plate.y + 23, '#7FE9FF', 15); }
