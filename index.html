@@ -1987,7 +1987,7 @@ window.LB = (() => {
   // Ikonka na plochu (Martin 26. 12.): Android má okno na jedno ťuknutí, iPhone jen návod, z prohlížeče v Instagramu se musí nejdřív ven
   const phone = (ua, touch, alone) => alone ? '' : /Instagram|FBAN|FBAV|FB_IAB|musical_ly|Bytedance|; wv\)/.test(ua) || /iPhone|iPad/.test(ua) && !/Safari\//.test(ua) ? 'app' : /iPhone|iPad|iPod/.test(ua) || /Macintosh/.test(ua) && touch > 1 ? 'ios' : /Android/.test(ua) ? 'android' : '';
   const icon = { ask: null, mode: phone(navigator.userAgent, navigator.maxTouchPoints, matchMedia('(display-mode:standalone)').matches || navigator.standalone === true) };
-  const PLUS = () => icon.mode && load('-packed', 0) ? /* až kdo dohrál první mezihru (Martin) */ '<button class="sec ico" data-do="icon"><img src="icon.png" alt=""><span>Home screen</span></button>' : '';
+  const PLUS = () => icon.mode && load('-packed', 0) ? /* až kdo dohrál první mezihru (Martin) */ '<button class="sec ico" data-do="icon"><img src="icon.png" alt=""><span>Create icon</span></button>' : '';
   const foot = (act, txt) => `<div id="ask"></div><div class="pair"><button class="sec" data-do="save">Save score</button><button class="main" data-do="${act}">${txt}</button></div><div class="fill">${act === 'next' && app.screen === 'win' ? '' : '<button class="sec" data-do="share">Battle me</button>'}${MENU}${PLUS()}</div>${LOW}</div>`;
   const again = () => { // úvod: Play, nebo volba mezi uloženou a novou hrou
     const p = savedRun(); if (!p) return '<button class="main" data-do="play">Play</button><p>Drag to fly. Your light does the rest.</p>';
