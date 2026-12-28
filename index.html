@@ -132,6 +132,8 @@ li.me{background:#FFD27A;color:#17171A;font-weight:700;margin-top:2px}
 #ui .made{position:absolute;right:28px;bottom:6px;color:#C6CAD2;font-size:11px;line-height:1.25;text-align:right}
 #ui .fill{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;margin-top:8px}
 #ui .fill .sec{height:46px;min-height:0;padding:0 4px;line-height:1.1}
+#ui .fill.duo{grid-auto-flow:row;grid-template-columns:1.25fr 1fr}#ui .fill .bat,#ui .fill.duo .sec{height:58px}
+#ui .bat b{display:block;font-size:21px;line-height:1.1}#ui .bat i{display:block;margin-top:3px;font-style:normal;font-weight:400;font-size:13px;line-height:1.1;color:#FFD27A}
 #ui .ico{display:flex;align-items:center;justify-content:center;gap:7px}#ui .ico img{width:30px;height:30px;border-radius:8px;flex:none}
 #ui .ico span{width:min-content;text-align:left;line-height:1.1}
 #ui .card{position:absolute;inset:0;z-index:5;background:#17171A;display:flex;flex-direction:column;align-items:center;gap:12px;padding:16px 28px 20px;pointer-events:auto}
@@ -1983,13 +1985,14 @@ window.LB = (() => {
   const NAME = '<div class="name"><input id="name" aria-label="Your name" placeholder="Your name" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></div>';
   const TABS = '<div class="tabs"><button data-kind="tonight">Tonight</button><button data-kind="all">All time</button></div>';
   const LOW = `<div class="out">${LINK}</div>`; // odkaz na Instagram je vždycky malý a úplně dole (Martin 28. 12.)
-  const SHARE = `<div class="fill"><button class="sec" data-do="share">Battle me</button></div>${LOW}`;
+  const BATTLE = '<button class="sec bat" data-do="share"><b>Battle me</b><i>Send to a friend</i></button>'; // popisek, ať je jasné, že jde o odkaz pro kamaráda (Martin 28. 12.)
+  const SHARE = `<div class="fill">${BATTLE}</div>${LOW}`;
   const MENU = '<button class="sec" data-do="menu">Main menu</button>';
   // Ikonka na plochu (Martin 26. 12.): Android má okno na jedno ťuknutí, iPhone jen návod, z prohlížeče v Instagramu se musí nejdřív ven
   const phone = (ua, touch, alone) => alone ? '' : /Instagram|FBAN|FBAV|FB_IAB|musical_ly|Bytedance|; wv\)/.test(ua) || /iPhone|iPad/.test(ua) && !/Safari\//.test(ua) ? 'app' : /iPhone|iPad|iPod/.test(ua) || /Macintosh/.test(ua) && touch > 1 ? 'ios' : /Android/.test(ua) ? 'android' : '';
   const icon = { ask: null, mode: phone(navigator.userAgent, navigator.maxTouchPoints, matchMedia('(display-mode:standalone)').matches || navigator.standalone === true) };
   const PLUS = () => icon.mode && load('-packed', 0) ? /* jen na hlavní obrazovce, a až kdo dohrál první mezihru (Martin) */ '<button class="sec ico" data-do="icon"><img src="icon.png" alt=""><span>Create icon</span></button>' : '';
-  const foot = (act, txt) => `<div id="ask"></div><div class="pair"><button class="sec" data-do="save">Save score</button><button class="main" data-do="${act}">${txt}</button></div><div class="fill"><button class="sec" data-do="share">Battle me</button>${MENU}</div>${LOW}</div>`;
+  const foot = (act, txt) => `<div id="ask"></div><div class="pair"><button class="sec" data-do="save">Save score</button><button class="main" data-do="${act}">${txt}</button></div><div class="fill duo">${BATTLE}${MENU}</div>${LOW}</div>`;
   const again = () => { // úvod: Play, nebo volba mezi uloženou a novou hrou
     const p = savedRun(); if (!p) return '<button class="main" data-do="play">Play</button><p>Drag to fly. Your light does the rest.</p>';
     return `<div class="pair cont"><button class="sec" data-do="fresh">New tour</button><button class="main" data-do="continue">Continue</button></div><p>Gig ${p.run.pos + 1} of ${p.run.route.length}, ${num(p.run.score)} points</p>`;
