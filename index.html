@@ -156,7 +156,9 @@ li.me{background:#FFD27A;color:#17171A;font-weight:700;margin-top:2px}
 #ui .three .sec{font-size:13.5px;padding:0 4px}
 #ui .panel .pair{margin-top:8px}
 #ui .panel .pair .main{padding:0 6px;font-size:calc(17px*var(--hk));line-height:1}
-#ui .score{margin-bottom:8px}
+#ui .score{margin-bottom:8px;align-items:flex-end}
+#ui .sum i{display:block;font:700 13px/1.2 var(--body);color:#C6CAD2;margin-bottom:3px}
+#ui .here.how{margin:-6px 0 6px}
 #ui .plus{text-align:right;line-height:1.25}
 #ui .score .plus b{display:block;font:700 15px/1.25 var(--body)}
 #ui .full{pointer-events:auto}
@@ -1228,21 +1230,22 @@ window.LB = (() => {
   };
   const COMMON = ['tape', 'cable', 'leatherman', 'glove', 'helmet', 'mic', 'radio', 'ledpar'], ALWAYS = ['radio', 'ledpar'], PICK = 5; // každá akce si z běžných vezme pět: vysílačku a LED PAR vždy (Martin), tři vylosuje
   // Rychlost, životy bosse, vypouštění a počet platí pro POŘADÍ akce (první řádek = první akce), zbytek pro prostředí.
+  // `even` dorovnává bosse, protože pořadí je náhodné (Martin 28. 12.): násobí mezeru mezi vypuštěnými věcmi, změřeno robotem.
   const LEVELS = [
-    { name: 'The Club', speed: 1, boss: 'musician', bossName: 'The Musician', hp: 29, release: 1.2, max: 5, kinds: [...COMMON, 'guitar', 'speaker'], floor: 'club', color: '#C22428', dusk: .5 },
-    { name: 'The Wedding', speed: 1.04, boss: 'producer', bossName: 'The Producer', hp: 29, release: 1.16, max: 5, kinds: [...COMMON, 'balloon', 'mirrorball'], floor: 'wedding', color: '#3B7F38', dusk: 0.66 },
-    { name: 'The Corporate Party', speed: 1.08, boss: 'waiter', bossName: 'The Waiter', hp: 29, release: 1.12, max: 5, kinds: [...COMMON, 'baguette', 'case'], floor: 'party', color: '#3563A6', dusk: 0.6 },
-    { name: 'The Theatre', speed: 1.12, boss: 'soundtech', bossName: 'The Sound Engineer', hp: 27, release: 1.08, max: 5, kinds: [...COMMON, 'fogmachine', 'dmx'], floor: 'theatre', color: '#8A5A2E', dusk: 0.54 },
-    { name: 'The Festival', speed: 1.16, boss: 'security', bossName: 'Security', hp: 27, release: 1.04, max: 5, kinds: [...COMMON, 'beer', 'boot'], floor: 'festival', color: '#6B4B31', dusk: 0.56 },
-    { name: 'The Hotel Lobby', speed: 1.2, boss: 'manager', bossName: 'The Hotel Manager', hp: 27, release: 1, max: 6, kinds: [...COMMON, 'pen', 'cart'], floor: 'lobby', color: '#86662A', dusk: 0.64 },
-    { name: 'The Arena', speed: 1.24, boss: 'tourmanager', bossName: 'The Tour Manager', hp: 27, release: 0.96, max: 6, kinds: [...COMMON, 'movinghead', 'truss'], floor: 'arena', color: '#565D68', dusk: 0.54 },
-    { name: 'The Stadium', speed: 1.28, boss: 'groundskeeper', bossName: 'The Groundskeeper', hp: 27, release: 0.92, max: 6, kinds: [...COMMON, 'football', 'vuvuzela'], floor: 'stadium', color: '#2F7A3A', dusk: 0.62 },
-    { name: 'The Fashion Show', speed: 1.32, boss: 'designer', bossName: 'The Designer', hp: 29, release: 0.88, max: 7, kinds: [...COMMON, 'heel', 'camera'], floor: 'fashion', color: '#8E3F81', dusk: 0.56 },
-    { name: 'The New Year\'s Eve Party', speed: 1.36, boss: 'host', bossName: 'The Host', hp: 31, release: 0.84, max: 7, kinds: [...COMMON, 'bottle', 'firecracker'], floor: 'newyear', color: '#1F7573', dusk: 0.56 },
-    { name: 'The Warehouse', speed: 1.36, boss: 'stockman', bossName: 'The Warehouseman', hp: 31, release: 0.84, max: 7, kinds: [...COMMON, 'pallet', 'wrap', 'palletjack'], floor: 'warehouse', color: '#B5561C', dusk: 0.6 },
-    { name: 'The Film Studio', speed: 1.36, boss: 'director', bossName: 'The Director', hp: 31, release: 0.84, max: 7, kinds: [...COMMON, 'clapper', 'reel', 'dolly'], floor: 'film', color: '#3B4252', dusk: 0.58 },
-    { name: 'The Birthday Party', speed: 1.36, boss: 'clown', bossName: 'The Clown', hp: 31, release: 0.84, max: 7, kinds: [...COMMON, 'gift', 'cake', 'pinata'], floor: 'birthday', color: '#B83A66', dusk: 0.6 },
-    { name: 'The Shopping Mall', speed: 1.36, boss: 'porter', bossName: 'The Doorman', hp: 31, release: 0.84, max: 7, kinds: [...COMMON, 'bauble', 'shopbag', 'trolley'], floor: 'mall', color: '#1E5E4A', dusk: 0.58 },
+    { name: 'The Club', speed: 1, boss: 'musician', bossName: 'The Musician', even: 1.2, hp: 29, release: 1.2, max: 5, kinds: [...COMMON, 'guitar', 'speaker'], floor: 'club', color: '#C22428', dusk: .5 },
+    { name: 'The Wedding', speed: 1.04, boss: 'producer', bossName: 'The Producer', even: 0.87, hp: 29, release: 1.16, max: 5, kinds: [...COMMON, 'balloon', 'mirrorball'], floor: 'wedding', color: '#3B7F38', dusk: 0.66 },
+    { name: 'The Corporate Party', speed: 1.08, boss: 'waiter', bossName: 'The Waiter', even: 1.5, hp: 29, release: 1.12, max: 5, kinds: [...COMMON, 'baguette', 'case'], floor: 'party', color: '#3563A6', dusk: 0.6 },
+    { name: 'The Theatre', speed: 1.12, boss: 'soundtech', bossName: 'The Sound Engineer', even: 0.7, hp: 27, release: 1.08, max: 5, kinds: [...COMMON, 'fogmachine', 'dmx'], floor: 'theatre', color: '#8A5A2E', dusk: 0.54 },
+    { name: 'The Festival', speed: 1.16, boss: 'security', bossName: 'Security', even: 1, hp: 27, release: 1.04, max: 5, kinds: [...COMMON, 'beer', 'boot'], floor: 'festival', color: '#6B4B31', dusk: 0.56 },
+    { name: 'The Hotel Lobby', speed: 1.2, boss: 'manager', bossName: 'The Hotel Manager', even: 1.25, hp: 27, release: 1, max: 6, kinds: [...COMMON, 'pen', 'cart'], floor: 'lobby', color: '#86662A', dusk: 0.64 },
+    { name: 'The Arena', speed: 1.24, boss: 'tourmanager', bossName: 'The Tour Manager', even: 1.08, hp: 27, release: 0.96, max: 6, kinds: [...COMMON, 'movinghead', 'truss'], floor: 'arena', color: '#565D68', dusk: 0.54 },
+    { name: 'The Stadium', speed: 1.28, boss: 'groundskeeper', bossName: 'The Groundskeeper', even: 0.75, hp: 27, release: 0.92, max: 6, kinds: [...COMMON, 'football', 'vuvuzela'], floor: 'stadium', color: '#2F7A3A', dusk: 0.62 },
+    { name: 'The Fashion Show', speed: 1.32, boss: 'designer', bossName: 'The Designer', even: 0.68, hp: 29, release: 0.88, max: 7, kinds: [...COMMON, 'heel', 'camera'], floor: 'fashion', color: '#8E3F81', dusk: 0.56 },
+    { name: 'The New Year\'s Eve Party', speed: 1.36, boss: 'host', bossName: 'The Host', even: 0.88, hp: 31, release: 0.84, max: 7, kinds: [...COMMON, 'bottle', 'firecracker'], floor: 'newyear', color: '#1F7573', dusk: 0.56 },
+    { name: 'The Warehouse', speed: 1.36, boss: 'stockman', bossName: 'The Warehouseman', even: 1.5, hp: 31, release: 0.84, max: 7, kinds: [...COMMON, 'pallet', 'wrap', 'palletjack'], floor: 'warehouse', color: '#B5561C', dusk: 0.6 },
+    { name: 'The Film Studio', speed: 1.36, boss: 'director', bossName: 'The Director', even: 1.3, hp: 31, release: 0.84, max: 7, kinds: [...COMMON, 'clapper', 'reel', 'dolly'], floor: 'film', color: '#3B4252', dusk: 0.58 },
+    { name: 'The Birthday Party', speed: 1.36, boss: 'clown', bossName: 'The Clown', even: 1.3, hp: 31, release: 0.84, max: 7, kinds: [...COMMON, 'gift', 'cake', 'pinata'], floor: 'birthday', color: '#B83A66', dusk: 0.6 },
+    { name: 'The Shopping Mall', speed: 1.36, boss: 'porter', bossName: 'The Doorman', even: 1.4, hp: 31, release: 0.84, max: 7, kinds: [...COMMON, 'bauble', 'shopbag', 'trolley'], floor: 'mall', color: '#1E5E4A', dusk: 0.58 },
   ];
   const ITEM = { trolley: 'Trolley', shopbag: 'Shopping bag', bauble: 'Bauble', balloon: 'Balloon', clapper: 'Clapperboard', reel: 'Film reel', dolly: 'Camera dolly', gift: 'Present', cake: 'Birthday cake', pinata: 'Pinata', pallet: 'Pallet', wrap: 'Stretch wrap', palletjack: 'Pallet jack', guitar: 'Guitar', speaker: 'Speaker', mic: 'Microphone', mirrorball: 'Mirror ball', baguette: 'Baguette', case: 'Flight case',
     fogmachine: 'Fog machine', dmx: 'DMX desk', beer: 'Beer cup', boot: 'Muddy boot', pen: 'Hotel pen', cart: 'Luggage cart', movinghead: 'Moving head', truss: 'Truss', football: 'Football', vuvuzela: 'Vuvuzela', heel: 'High heel', camera: 'Camera', bottle: 'Bottle', firecracker: 'Firecracker' };
@@ -1376,7 +1379,7 @@ window.LB = (() => {
       level, pos, route: run.route || LEVELS.map((_, i) => i).slice(0, 11), rng, size: 1,
       stage, stageT: 0, t: 0, scroll: 0, phase: 'run', banner: 1.4,
       bug: { x: 180, y: BUG_Y, lives: run.lives ?? 5, inv: 0, slow: 0, flip: 0 }, shots: [], enemies: [], bubbles: [], pickups: [], puddles: [], fog: [], fx: [],
-      coffee: 0, coffeeAt: Infinity, cool: 0, id: run.id || newId(), saved: run.saved || '', score: run.score || 0, speed: row.speed, release: row.release, max: row.max,
+      coffee: 0, coffeeAt: Infinity, cool: 0, id: run.id || newId(), saved: run.saved || '', score: run.score || 0, from: run.from ?? run.score ?? 0, speed: row.speed, release: row.release * own.even, max: row.max,
       boss: { kind: own.boss, x: 180, y: STAGES[1].y, hp: row.hp, max: row.hp, hit: 0, open: 2 }, specials: own.kinds.slice(COMMON.length), commons: [...ALWAYS, ...shuffled(COMMON.filter(k => !ALWAYS.includes(k)), rng).slice(0, PICK - ALWAYS.length)],
       rel: .6, say: 3, plate: null, plateAt: 6 + rng() * 19, bulbStage: rng() < .5 ? 2 : 3, bulbAt: 3 + rng() * 5, events: [],
       bag, crate: null, crateAt: 7 + rng() * 14, perk: { splitter: 0, laser: 0, stagehand: 0, soundcheck: 0, laptop: 0, smoke: 0 }, cone: 0, puffAt: 0, vest: !!run.vest, conf: run.conf || 0, mates: [], note: null, combo: 0, show: 0, load: null,
@@ -1462,6 +1465,13 @@ window.LB = (() => {
       else if (e.stop > 0 && (e.stop -= dt) <= 0) { e.vx = dx / d * 210; e.vy = dy / d * 210; }
     }
     const every = n => Math.floor(e.t / n) > Math.floor((e.t - dt) / n);
+    if (e.kind === 'boot') { // dupe: krok, zastávka, a po každém kroku blátivá stopa
+      if (every(.8)) s.puddles.push({ x: e.x, y: e.y + 6, r: 17, t: 1, color: '#6E4A2A' });
+      const go = e.t % .8 < .4 ? 1 : -1; e.x += e.vx * go * dt; e.y += e.vy * go * dt;
+    }
+    if (e.kind === 'pen') { e.x += 150 * cos(e.t * 4) * dt; e.y += 150 * sin(e.t * 4) * dt; } // podepisuje se: letí v kličkách
+    if (e.kind === 'football' && e.y > 150) { if (!e.used) { e.used = true; e.curl = dx > 0 ? 1 : -1; } e.vx = clamp(e.vx + e.curl * 330 * dt, -230, 230); } // falšovaná střela, zatáčí za světluškou
+    if (e.kind === 'heel') { const n = Math.floor(e.t / .45); if (n !== e.turn) { e.turn = n; e.vx = (e.vx < 0 ? 1 : -1) * v * .85; e.vy = v * .6; } } // kráčí po mole ze strany na stranu
     if (e.kind === 'fogmachine' && every(1)) s.fog.push({ x: e.x, y: e.y, r: 45, t: 3 });
     if (e.kind === 'reel' && every(.2)) s.puddles.push({ x: e.x, y: e.y - 8, r: 9, t: .7, color: '#6E5330' });
     if (e.kind === 'wrap' && every(.22)) s.puddles.push({ x: e.x, y: e.y - 8, r: 9, t: .7, color: '#D6F1F7' });
@@ -1859,7 +1869,7 @@ window.LB = (() => {
     if (s.phase === 'lose') return; if (s.phase === 'darted') return dropRun(s); const dart = s.darts ? [s.darts.left, ...s.darts.gone] : s.phase === 'win' && lastGig(s) ? [THROWS] : null, truck = s.phase === 'win' ? loadDue(s) : s.load && !done;
     if (done && !truck && !dart) return store('-run', nextRun(s));
     const at = dart ? { darts: dart } : truck ? { load: true } : { stage: s.stage, stageT: s.stageT, hp: s.boss.hp, bulbStage: s.bulbStage }; if (!truck && !dart) for (const k of LEFT) at[k] = s[k] === Infinity ? null : s[k];
-    store('-run', { level: s.level, run: { score: s.score, lives: s.bug.lives, vest: s.vest, conf: s.conf, id: s.id, saved: s.saved, pos: s.pos, route: s.route }, at });
+    store('-run', { level: s.level, run: { score: s.score, from: s.from, lives: s.bug.lives, vest: s.vest, conf: s.conf, id: s.id, saved: s.saved, pos: s.pos, route: s.route }, at });
   }
   function backTo({ level, run, at }) { // zpátky doprostřed akce; Continue
     begin(level, run); const s = app.state; if (at.darts) startDarts(s, at.darts); else if (at.load) startLoad(s); else { Object.assign(s, { stage: at.stage, stageT: at.stageT, bulbStage: at.bulbStage }); s.boss.hp = at.hp; for (const k of LEFT) s[k] = at[k] ?? Infinity; s.bug.inv = 1.5; }
@@ -1976,9 +1986,11 @@ window.LB = (() => {
     const p = savedRun(); if (!p) return '<button class="main" data-do="play">Play</button><p>Drag to fly. Your light does the rest.</p>';
     return `<div class="pair cont"><button class="sec" data-do="fresh">New tour</button><button class="main" data-do="continue">Continue</button></div><p>Gig ${p.run.pos + 1} of ${p.run.route.length}, ${num(p.run.score)} points</p>`;
   };
+  // Testeři nevěděli, jestli je skóre za akci, nebo za celé turné (Martin 28. 12.): velké číslo je součet turné, vedle je zvlášť tahle akce
+  const TOTAL = () => `<div class="sum"><i>Tour total</i><b>${num(app.state.score)}</b></div>`, GIG = () => `<b>This gig +${num(max(0, app.state.score - app.state.from))}</b>`;
   const HTML = {
     duel: () => '<div class="go"><button class="main" data-do="back">Challenge accepted</button></div>',
-    board: () => `<div class="full"><h2>Leaderboard</h2>${TABS}<ol id="board"></ol>${board.url ? '' : '<p class="here">Scores on this device only.</p>'}<button class="main" data-do="back">Back</button></div>`,
+    board: () => `<div class="full"><h2>Leaderboard</h2><p class="here how">Points for the whole tour, not one gig</p>${TABS}<ol id="board"></ol>${board.url ? '' : '<p class="here">Scores on this device only.</p>'}<button class="main" data-do="back">Back</button></div>`,
     start: () => `<div class="by">by Light Bugs Crew</div><div class="ded"><a href="https://spaceinvaders.jp/" target="_blank" rel="noopener">Dedicated to the developers of Space Invaders</a></div>
       <div class="menu"><div class="me2">${NAME}<button class="cus" data-do="custom"><canvas data-mini="face" width="30" height="40"></canvas><span>Custom bug</span></button></div>${again()}<div class="pair"><button class="sec" data-do="board">Leaderboard</button><button class="sec" data-do="sound"></button></div></div><div class="made">© 2026 Light Bugs Crew<br>Created by Wocier, design by Claude Code</div>`,
     custom: () => `<h2 class="cut">Custom bug</h2><div role="group" aria-label="Boss lines">${TONGUES.map(([n], i) => `<button class="lng${i % 2 ? ' cz' : ''}" style="top:${54 + (i >> 1) * 98}px" data-lang="${i}" aria-label="${n}"></button>`).join('')}</div><div class="shop"><div class="cols" role="group" aria-label="Colour">${COATS.map(([n, c], i) => `<button data-color="${i}" aria-label="${n}"><i style="background:${c}"></i></button>`).join('')}</div><div class="cols heads" role="group" aria-label="Face">${ART.FACES.map(([n], i) => `<button data-face="${i}" aria-label="${n}"><canvas data-mini="face" data-n="${i}" width="40" height="46"></canvas></button>`).join('')}</div><button class="main" data-do="back">Done</button></div>`,
@@ -1992,12 +2004,12 @@ window.LB = (() => {
     },
     play: () => '<button class="hold" data-do="pause" aria-label="Pause"><i></i><i></i></button>' + (app.state && app.state.load ? '<div class="sok"><button class="sec" data-do="undo">Undo</button><button class="sec" data-do="redo">Start over</button></div>' : app.state && app.state.darts ? '' : '<button class="popb" data-do="pop" tabindex="-1" aria-label="Fire confetti" hidden></button>'),
     hold: () => `<div class="brk"><h2>Crew break!</h2><p>The show waits for you.</p><button class="main" data-do="resume">Continue</button><div class="pair"><button class="sec" data-do="sound"></button><button class="sec" data-do="quit">End tour</button></div></div>`,
-    win: () => `<div class="panel off"><div class="score"><b>${num(app.state.score)}</b><span class="plus">${app.state.bonus ? `<b>Speed bonus +${app.state.bonus}</b>` : ''}+200 boss${app.state.bug.lives < 5 ? ', +1 bulb' : ''}</span></div><p class="thx">${THANKS}</p><div class="place"><span id="place"></span>${TABS}</div><ol id="board"></ol>${foot('next', lastGig(app.state) ? 'Bonus round' : 'Next gig')}`,
+    win: () => `<div class="panel off"><div class="score">${TOTAL()}<span class="plus">${GIG()}${app.state.bonus ? `Speed bonus +${app.state.bonus}<br>` : ''}Boss +200${app.state.bug.lives < 5 ? ', +1 bulb' : ''}</span></div><p class="thx">${THANKS}</p><div class="place"><span id="place"></span>${TABS}</div><ol id="board"></ol>${foot('next', lastGig(app.state) ? 'Bonus round' : 'Next gig')}`,
     podium: () => { const p = app.podium, [head, line] = [['Headliner!', 'The stage is yours. So is the load-out.'], ['Main support!', 'So close! Just blame the sound engineer.'], ['Opening act!', 'On the podium, and first in line for catering.']][p.rank - 1];
       return `<div class="panel pod"><h2>${head}</h2><p class="big3">#${p.rank} of all time with ${num(app.state.score)} points</p><p class="thx">${line}</p><div class="pair"><button class="sec" data-do="board">Leaderboard</button><button class="main" data-do="retry">Play again</button></div>${SHARE}</div>`; },
     packed: () => { const l = app.state.load, all = l.got === l.total; return `<div class="panel pod"><h2>${all ? 'Truck packed!' : 'Time is up!'}</h2><p class="big3">${l.got} of ${l.total} cases in place${all ? `, bonus +${l.bonus}` : ''}</p><p class="thx">${all ? 'You should see this crew play Tetris.' : 'The rest goes on your lap. Drive safe.'}${savedRun()?.run.id === app.state.id ? '<br><b>Game saved.</b> Continue now or later.' : ''}</p><div class="pair">${MENU}<button class="main" data-do="next">Next gig</button></div>${PLUS() && `<div class="out">${PLUS()}</div>`}</div>`; },
-    lose: () => `<div class="panel off"><div class="score"><b>${num(app.state.score)}</b><span id="place"></span></div>${verdict()}<ol id="board"></ol>${foot('retry', 'Lights on again')}`,
-    end: () => `<div class="panel"><div class="score"><b>${num(app.state.score)}</b><span>${app.state.route.length} of ${app.state.route.length} gigs</span></div>${verdict()}<p class="thx">${WORD[app.state.route.length] || app.state.route.length} gigs, one light. ${THANKS}</p><div class="place"><span id="place"></span></div><ol id="board"></ol>${foot('retry', 'Play again')}`,
+    lose: () => `<div class="panel off"><div class="score">${TOTAL()}<span class="plus">${GIG()}<span id="place"></span></span></div>${verdict()}<ol id="board"></ol>${foot('retry', 'Lights on again')}`,
+    end: () => `<div class="panel"><div class="score">${TOTAL()}<span>${app.state.route.length} of ${app.state.route.length} gigs</span></div>${verdict()}<p class="thx">${WORD[app.state.route.length] || app.state.route.length} gigs, one light. ${THANKS}</p><div class="place"><span id="place"></span></div><ol id="board"></ol>${foot('retry', 'Play again')}`,
   };
   const labels = () => { const b = $('[data-do=sound]'); if (b) b.textContent = sound.on ? 'Sound on' : 'Sound off'; };
   function setCoat(i) { app.coat = COATS[i] ? i : 0; ART.coat(COATS[app.coat][1]); for (const b of ui.querySelectorAll('[data-color]')) b.setAttribute('aria-pressed', +b.dataset.color === app.coat); }
