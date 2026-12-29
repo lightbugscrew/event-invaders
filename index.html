@@ -1424,19 +1424,24 @@ window.LB = (() => {
   const STAGES = [null, { len: ROUND, rel: 1.75, sp: 1, own: .4, y: 58 }, { len: ROUND, rel: 1.4, sp: 2, own: .5, y: 58 }, { len: Infinity, rel: .85, sp: 9, own: .55, y: 146 }];
 
   // ---------- pravidla ----------
-  function makeRoute(rng = random) { // deset vylosovaných prostředí a silvestrovský mejdan nakonec; obtížnost určuje pořadí, ne prostředí
+  function makeRoute(rng = random) { // všechna prostředí v náhodném pořadí a silvestrovský mejdan nakonec (Martin 29. 12.); nové prostředí se přidá samo; obtížnost určuje pořadí, ne prostředí
     const last = LEVELS.findIndex(l => l.floor === 'newyear'), a = LEVELS.map((_, i) => i).filter(i => i !== last);
     for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
-    return [...a.slice(0, 10), last];
+    return [...a, last];
+  }
+  // Prvních deset řádků LEVELS je křivka obtížnosti. Natáhne se na celé turné, ať je dlouhé jakkoli: první akce = první řádek, poslední = desátý.
+  function rowAt(pos) {
+    const q = min(9, pos * 9 / (LEVELS.length - 1)), a = LEVELS[Math.floor(q)], b = LEVELS[Math.ceil(q)], u = q % 1, mix = k => a[k] + (b[k] - a[k]) * u;
+    return { speed: mix('speed'), release: mix('release'), hp: Math.round(mix('hp')), max: Math.round(mix('max')) };
   }
   // Jen pro zkoušení: index.html?gig=7 začne sedmým prostředím. Před vydáním odebrat.
-  function firstRoute(q) { const a = makeRoute(), g = +(/[?&]gig=(\d+)/.exec(q) || [])[1] - 1; if (!LEVELS[g]) return a; const b = a.filter(i => i !== g); return [g, ...b.slice(b.length - 10)]; }
+  function firstRoute(q) { const a = makeRoute(), g = +(/[?&]gig=(\d+)/.exec(q) || [])[1] - 1; if (!LEVELS[g]) return a; return [g, ...a.filter(i => i !== g)]; }
   const shuffled = (a, rng) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   function newGame(level, rng = random, run = {}) {
-    const pos = run.pos ?? level, row = LEVELS[pos], own = LEVELS[level], stage = 1, bag = Object.keys(PERKS);
+    const pos = run.pos ?? level, row = rowAt(pos), own = LEVELS[level], stage = 1, bag = Object.keys(PERKS);
     for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; }
     return {
-      level, pos, route: run.route || LEVELS.map((_, i) => i).slice(0, 11), rng, size: 1,
+      level, pos, route: run.route || LEVELS.map((_, i) => i), rng, size: 1,
       stage, stageT: 0, t: 0, scroll: 0, phase: 'run', banner: 1.4,
       bug: { x: 180, y: BUG_Y, lives: run.lives ?? 5, inv: 0, slow: 0, flip: 0 }, shots: [], enemies: [], bubbles: [], pickups: [], puddles: [], fog: [], fx: [],
       coffee: 0, coffeeAt: Infinity, cool: 0, id: run.id || newId(), saved: run.saved || '', score: run.score || 0, from: run.from ?? run.score ?? 0, speed: row.speed, release: row.release * own.even, max: row.max,
@@ -1569,7 +1574,8 @@ window.LB = (() => {
   }
   // ---------- bonusové kolo po poslední akci: šipky na točící se terč (nápad Martin 26. 12.) ----------
   // Na terči visí bossové v pořadí, jak je hráč porazil: první za 1000, každý další o 1000 víc. Míří se tahem dolů a do stran, puštění hodí.
-  const THROWS = 3, FLY = .45, WHEEL = { x: 180, y: 232, r: 158, ring: 102, hub: 46 };
+  const THROWS = 3, FLY = .45, WHEEL = { x: 180, y: 232, r: 158, ring: 112, hub: 46 };
+  const small = d => min(1, 12 / d.order.length); // čím víc bossů na terči, tím jsou menší, aby se vešli
   // Terč se točí pořád doprava jako hodiny a postavy si na něm za jízdy po dvou přeskakují místa (Martin 29. 12.). Nejdražší je nejneposednější, jinak by to bylo lehčí než dřív. Když šipka letí, nová výměna nezačne, to by nebylo fér.
   const TURN = s => .15 + s.rng() * .7, HOP = .7;
   function startDarts(s, [left, ...gone] = [THROWS]) {
@@ -1599,7 +1605,7 @@ window.LB = (() => {
     for (const f of d.fall) { f.t += dt; f.vy += 900 * dt; f.y += f.vy * dt; f.x += f.vx * dt; } d.fall = d.fall.filter(f => f.t < 2.2);
     if (d.fly) {
       if (!d.fly.t) s.events.push('dart'); d.fly.t += dt; if (d.fly.t < FLY) return; const { x, y } = d.fly, r = hypot(x - WHEEL.x, y - WHEEL.y); d.fly = null;
-      const i = r > WHEEL.r ? -1 : d.order.findIndex((_, n) => { const p = slotAt(d, n); return !d.gone.includes(n) && hypot(p.x - x, p.y - y) < 29; });
+      const i = r > WHEEL.r ? -1 : d.order.reduce((best, _, n) => { const p = slotAt(d, n), l = hypot(p.x - x, p.y - y); return !d.gone.includes(n) && l < best[1] ? [n, l] : best; }, [-1, 30 * small(d)])[0]; // platí ten nejbližší
       if (r <= WHEEL.r) d.stuck.push({ r, a: Math.atan2(x - WHEEL.x, WHEEL.y - y) - d.rot });
       if (i < 0) { s.events.push(r > WHEEL.r ? 'slip' : 'thud'); pop(s, x, y - 24, 'Miss!', '#fff'); }
       else { const n = (i + 1) * 1000; s.score += n; d.gone.push(i); d.spin += .35; s.events.push('thud', 'bulb'); s.fx.push({ x, y, boom: true, t: 0 }); pop(s, clamp(x, 60, 300), y - 34, '+' + num(n), '#FFD27A'); d.fall.push({ i, t: 0, x, y, vx: (x < 180 ? 1 : -1) * 25, vy: -240, say: nextLine(d.order[i]) }); }
@@ -2050,7 +2056,7 @@ window.LB = (() => {
   // ---------- obrazovky ----------
   const $ = q => document.querySelector(q), canvas = $('#c'), ctx = canvas.getContext('2d'), ui = $('#ui'), stage = $('#stage');
   const LINK = '<a class="fol" href="https://www.instagram.com/lightbugscrew/" target="_blank" rel="noopener">Follow Light Bugs Crew</a>';
-  const num = n => String(n).replace(/\B(?=(\d{3})+$)/g, ' '), WORD = { 3: 'Three', 10: 'Ten', 11: 'Eleven' };
+  const num = n => String(n).replace(/\B(?=(\d{3})+$)/g, ' '), WORD = { 3: 'Three', 11: 'Eleven', 15: 'Fifteen', 16: 'Sixteen', 17: 'Seventeen', 18: 'Eighteen' };
   const THANKS = 'Thank you to everyone who works in events. You make the show happen.';
   let clock = 0, shownAt = 0, minis = [], scale = 1;
   const since = () => clock - shownAt;
@@ -2353,7 +2359,7 @@ window.LB = (() => {
     put(g, C.x, C.y, .72, () => ART.INV.bulb(g, t));
     const jump = i => d.swap && (d.swap.a === i || d.swap.b === i); // kdo zrovna přeskakuje, je navrchu a o kousek větší
     put(g, C.x, C.y, 1, () => { g.rotate(d.rot);
-      for (const i of d.order.map((_, i) => i).filter(i => !d.gone.includes(i)).sort((p, q) => !!jump(p) - !!jump(q))) { const p = placeOf(d, i); g.save(); g.translate(p.x, p.y); g.rotate(p.a); g.scale(1 + p.up * .25, 1 + p.up * .25); { if (i === n - 1) ART.dot(g, 0, 0, 30, '#E0A63A', '#17171A', 2); g.save(); g.scale(.42, .42); ART.BOSS[d.order[i]](g, t + i); g.restore(); ART.dot(g, 0, -28, 4, '#FFD27A', '#17171A', 2); tag(g, num((i + 1) * 1000), 0, -45, '#FFD27A', 14); } g.restore(); }
+      for (const i of d.order.map((_, i) => i).filter(i => !d.gone.includes(i)).sort((p, q) => !!jump(p) - !!jump(q))) { const p = placeOf(d, i); g.save(); g.translate(p.x, p.y); g.rotate(p.a); { const k = (1 + p.up * .25) * small(d); g.scale(k, k); } { if (i === n - 1) ART.dot(g, 0, 0, 30, '#E0A63A', '#17171A', 2); g.save(); g.scale(.42, .42); ART.BOSS[d.order[i]](g, t + i); g.restore(); ART.dot(g, 0, -28, 4, '#FFD27A', '#17171A', 2); tag(g, num((i + 1) * 1000), 0, -45, '#FFD27A', 14); } g.restore(); }
     });
     for (const p of d.stuck) dart(C.x + sin(p.a + d.rot) * p.r, C.y - cos(p.a + d.rot) * p.r + 40, .34, 0);
     for (const f of d.fall) { put(g, f.x, f.y, .55, () => { g.rotate(sin(f.t * 5) * .5); ART.BOSS[d.order[f.i]](g, t); }); if (f.t < 1.5 && f.y < 600) ART.bubble(g, f.say, f.x < 180 ? 262 : 98, 440, 142, 56); }
@@ -2449,7 +2455,7 @@ window.LB = (() => {
   ui.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'name') { e.target.blur(); if (app.screen !== 'start') save(); } });
   app.name = String(load('-name', '')); app.coat = +load('-color', 0) || 0; setCoat(app.coat); setFace(+load('-face', 0) || 0); setLang(load('-lang', 0));
   app.duel = duelFrom(location.search); show(app.duel ? 'duel' : 'start'); shownAt = -1; if (location.hash === '#icon' && icon.mode !== 'app') { history.replaceState(null, '', location.pathname + location.search); openIcon(); } tally.open(); if (board.url) warm();
-  const LBx = { myLook, lookOf, MORE, HELLO, TONGUES, SPEAK, LOSE, icon, phone, RIKA, POSLEDNI, setLang, startDarts, slotAt, placeOf, WHEEL, LOADS, LOAD_TIME, startLoad, loadMove, loadBack, loadTouch, spotAt, KEYS, W, H, BUG_Y, PERKS, KINDS, COMMON, LEVELS, SAYS, nextLine, COATS, setCoat, setFace, makeRoute, firstRoute, newGame, nextRun, savedRun, keepRun, step, toField, drag, touch, fire, app, sound, show, press, begin, golden, setHidden, pause, interrupted, tick, render, cleanName, soundWanted, board, known, warm, boardView, renderBoard, saveScore, tally, duelFrom, duelLink, drawCard, get card() { return card; } };
+  const LBx = { myLook, lookOf, MORE, HELLO, TONGUES, SPEAK, LOSE, icon, phone, RIKA, POSLEDNI, setLang, startDarts, slotAt, placeOf, WHEEL, LOADS, LOAD_TIME, startLoad, loadMove, loadBack, loadTouch, spotAt, KEYS, W, H, BUG_Y, PERKS, KINDS, COMMON, LEVELS, SAYS, nextLine, COATS, setCoat, setFace, makeRoute, rowAt, firstRoute, newGame, nextRun, savedRun, keepRun, step, toField, drag, touch, fire, app, sound, show, press, begin, golden, setHidden, pause, interrupted, tick, render, cleanName, soundWanted, board, known, warm, boardView, renderBoard, saveScore, tally, duelFrom, duelLink, drawCard, get card() { return card; } };
   if (!/[?&]test/.test(location.search)) { let last = performance.now(), pace = .016; requestAnimationFrame(function loop(n) { if (app.screen === 'play' && !app.hold && !app.paused && n - last < 400) { pace += ((n - last) / 1000 - pace) * .02; if (pace > .045) app.bright = true; } // když telefon nestíhá, světla se vypnou
     const dt = min(.05, max(0, (n - last) / 1000)); last = n; tick(dt); render(); requestAnimationFrame(loop); }); }
   return LBx;
