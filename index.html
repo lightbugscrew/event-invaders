@@ -111,7 +111,7 @@ li.me{background:#FFD27A;color:#17171A;font-weight:700;margin-top:2px}
 #ui .menu p{margin:8px -20px 9px}
 #ui .me2{display:grid;grid-template-columns:1fr auto;gap:6px;margin-bottom:9px}
 #ui .menu .cont .sec{height:50px}
-#ui .auto{margin:8px 0 0;font-size:13px;text-align:center;color:#FFD27A}
+#ui .pair.solo{grid-template-columns:1fr;gap:2px}#ui .saved{min-height:34px;padding:0;background:none;color:#C6CAD2;font-size:14px;font-weight:400}#ui .saved b{color:#FFD27A;text-decoration:underline;text-decoration-color:#8A7340;text-underline-offset:3px}
 #ui .menu .main{min-height:50px!important;height:50px;font-size:calc(22px*var(--hk));line-height:1}
 #ui .me2{position:relative}
 #ui .cus{display:flex;align-items:center;gap:5px;padding:0 9px 0 6px;background:#2B1B52;color:#FFD27A;font-size:18px;letter-spacing:-.02em;border:2px solid #FFD27A;animation:pulz 1.5s ease-in-out infinite}
@@ -2047,7 +2047,7 @@ window.LB = (() => {
   const lookOf = n => Number.isInteger(n) && n > 0 && n <= COATS.length * ART.FACES.length ? [COATS[(n - 1) % COATS.length][1], Math.floor((n - 1) / COATS.length)] : null;
   function saveScore(name) { // dvojí klepnutí uloží jednou, jedno kolo = jeden řádek
     if (saving) return saving; const s = app.state, e = { id: s.id, name: cleanName(name), score: s.score, level: s.level, loop: myLook() };
-    return saving = board.submit(e).then(ok => { saving = null; if (ok) { s.saved = e.name; s.kept = e.score; if (app.state === s && savedRun()?.run.id === s.id) keepRun(s); } return ok; });
+    s.busy = true; return saving = board.submit(e).then(ok => { saving = null; s.busy = false; if (ok) { s.saved = e.name; s.kept = e.score; if (app.state === s && savedRun()?.run.id === s.id) keepRun(s); } return ok; });
   }
   // kdo dohrál, má uložené skóre a je celkově na 1. až 3. místě, dostane stupně vítězů
   async function checkPodium() {
@@ -2057,17 +2057,18 @@ window.LB = (() => {
     const two = r.rows.slice(0, 2), names = two.map(q => q.name), looks = two.map(q => lookOf(q.look)); names.splice(r.rank - 1, 0, s.saved); looks.splice(r.rank - 1, 0, lookOf(myLook())); app.podium = { rank: r.rank, names, looks, from: on, state: s, ready: true };
   }
   function setName(t) { app.name = t; store('-name', t); }
-  const savedAs = s => `Saved ${num(s.kept)}`;
-  // Kdo jednou uložil, tomu se skóre po každé další akci uloží samo do stejného řádku; tlačítko ukáže, kolik je uloženo.
-  async function resave(s, b) {
-    b.disabled = true; if (s.kept !== s.score) { b.textContent = 'Saving...'; const ok = await saveScore(s.saved); if (!b.isConnected) return; if (!ok) { b.disabled = false; b.textContent = 'No signal. Again?'; return; } }
-    b.textContent = savedAs(s); checkPodium();
+  // Kdo má jméno, tomu se skóre po každé akci uloží samo do stejného řádku a vidí jen "Saved as Vocet" (Martin 29. 12.). Klepnutím na nápis jméno změní.
+  // Tlačítko Save score vidí jen ten, kdo jméno ještě nezadal.
+  const myName = () => app.name.trim() ? cleanName(app.name) : '';
+  async function resave(s, b, name = myName() || s.saved) {
+    b.disabled = true; if (s.kept !== s.score || s.saved !== name) { b.textContent = 'Saving...'; const ok = await saveScore(name); if (!b.isConnected) return; if (!ok) { b.disabled = false; b.textContent = 'No signal. Again?'; return; } }
+    b.disabled = false; b.className = 'saved'; b.innerHTML = 'Saved as <b></b>'; b.lastChild.textContent = s.saved; b.parentNode.classList.add('solo'); checkPodium();
   }
   async function save() {
-    const b = $('[data-do=save]'), i = $('#name'); if (!b || b.disabled) return;
-    if (!app.name && !i) { $('#ask').innerHTML = NAME; $('#name').focus(); return; }
-    b.disabled = true; b.textContent = 'Saving...'; const ok = await saveScore(app.name); if (!b.isConnected) return;
-    b.textContent = ok ? savedAs(app.state) : 'No signal. Again?'; b.disabled = ok; if (ok) { $('#ask').innerHTML = app.screen === 'win' ? '<p class="auto">From now on it saves itself after every gig.</p>' : ''; refresh(); checkPodium(); }
+    const b = $('[data-do=save]'), i = $('#name'), s = app.state; if (!b || b.disabled) return;
+    if (!i && (!myName() || (s.saved && s.kept === s.score))) { $('#ask').innerHTML = NAME; $('#name').value = app.name; $('#name').focus(); b.className = 'sec'; b.textContent = 'Save'; return; }
+    if (i && !myName()) return i.focus();
+    if (i) $('#ask').innerHTML = ''; await resave(s, b); if (b.isConnected && s.saved) refresh();
   }
 
   // ---------- obrazovky ----------
@@ -2088,7 +2089,7 @@ window.LB = (() => {
   const phone = (ua, touch, alone) => alone ? '' : /Instagram|FBAN|FBAV|FB_IAB|musical_ly|Bytedance|; wv\)/.test(ua) || /iPhone|iPad/.test(ua) && !/Safari\//.test(ua) ? 'app' : /iPhone|iPad|iPod/.test(ua) || /Macintosh/.test(ua) && touch > 1 ? 'ios' : /Android/.test(ua) ? 'android' : '';
   const icon = { ask: null, mode: phone(navigator.userAgent, navigator.maxTouchPoints, matchMedia('(display-mode:standalone)').matches || navigator.standalone === true) };
   const PLUS = () => icon.mode && load('-packed', 0) ? /* jen na hlavní obrazovce, a až kdo dohrál první mezihru (Martin) */ '<button class="sec ico" data-do="icon"><img src="icon.png" alt=""><span>Create icon</span></button>' : '';
-  const foot = (act, txt) => `<div id="ask"></div><div class="pair"><button class="sec" data-do="save">Save score</button><button class="main" data-do="${act}">${txt}</button></div><div class="fill duo">${BATTLE}${MENU}</div>${LOW}</div>`;
+  const foot = (act, txt) => `<div id="ask"></div><div class="pair${myName() || app.state.saved || !app.state.score ? ' solo' : ''}">${app.state.score ? `<button class="${myName() || app.state.saved ? 'saved' : 'sec'}" data-do="save">Save score</button>` : ''}<button class="main" data-do="${act}">${txt}</button></div><div class="fill duo">${BATTLE}${MENU}</div>${LOW}</div>`;
   const again = () => { // úvod: Play, nebo volba mezi uloženou a novou hrou
     const p = savedRun(); if (!p) return '<button class="main" data-do="play">Play</button><p>Drag to fly. Your light does the rest.</p>';
     return `<div class="pair cont"><button class="sec" data-do="fresh">New tour</button><button class="main" data-do="continue">Continue</button></div><p>Gig ${p.run.pos + 1} of ${p.run.route.length}, ${num(p.run.score)} points</p>`;
@@ -2126,7 +2127,7 @@ window.LB = (() => {
     if (screen === 'packed') { keepRun(app.state, true); store('-packed', 1); } else if (screen === 'lose') dropRun(app.state);
     shutCard(); app.screen = screen; app.hold = false; app.count = 0; shownAt = clock; ui.innerHTML = HTML[screen](); labels(); finger = null; kind = screen === 'board' ? 'all' : 'tonight'; resize();
     if (screen === 'custom') { setCoat(app.coat); setFace(app.face); setLang(ART.lang()); } if ($('#name')) $('#name').value = app.name;
-    if (['win', 'lose', 'end'].includes(screen) && app.state.saved) resave(app.state, $('[data-do=save]'));
+    if (['win', 'lose', 'end'].includes(screen) && app.state.score && (myName() || app.state.saved)) resave(app.state, $('[data-do=save]'));
     refresh();
     const L = app.pending && LEVELS[app.pending.level], q = min(3, max(2, devicePixelRatio || 1));
     minis = [...ui.querySelectorAll('[data-mini]')].map(c => {
@@ -2150,7 +2151,7 @@ window.LB = (() => {
     else if (action === 'resume') resume();
     else if (action === 'quit' && app.state.darts) finishDarts(); else if (action === 'quit') { app.state.phase = 'lose'; show('lose'); }
     else if (action === 'menu') { // jedno klepnutí navíc, když by se ztratilo rozjeté turné nebo neuložené skóre
-      const b = $('[data-do=menu]'), s = app.state, lost = s.score > 0 && !s.saved, going = app.screen === 'win' || app.screen === 'packed', kept = going && savedRun()?.run.id === s.id; // turné je uložené, není se na co ptát
+      const b = $('[data-do=menu]'), s = app.state, lost = s.score > 0 && !s.saved && !s.busy, going = app.screen === 'win' || app.screen === 'packed', kept = going && savedRun()?.run.id === s.id; // turné je uložené, není se na co ptát
       if (!kept && (lost || going) && b && !b.dataset.sure) { b.dataset.sure = 1; b.textContent = lost ? 'Leave unsaved?' : 'End this tour?'; } else show('start');
     }
     else if (action === 'save') save();
