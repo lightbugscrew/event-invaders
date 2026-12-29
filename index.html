@@ -1514,30 +1514,39 @@ window.LB = (() => {
   // ---------- bonusové kolo po poslední akci: šipky na točící se terč (nápad Martin 26. 12.) ----------
   // Na terči visí bossové v pořadí, jak je hráč porazil: první za 1000, každý další o 1000 víc. Míří se tahem dolů a do stran, puštění hodí.
   const THROWS = 3, FLY = .45, WHEEL = { x: 180, y: 232, r: 158, ring: 102, hub: 46 };
-  // Terč mění směr i sám, pokaždé za jinak dlouho (tester Pivot 28. 12.: po první šipce se dal lehce přečíst). Když šipka letí, neotočí se, to by nebylo fér.
-  const TURN = s => 1.2 + s.rng() * 2.2;
+  // Terč se točí pořád doprava jako hodiny a postavy si na něm za jízdy po dvou přeskakují místa (Martin 29. 12.). Nejdražší je nejneposednější, jinak by to bylo lehčí než dřív. Když šipka letí, nová výměna nezačne, to by nebylo fér.
+  const TURN = s => .15 + s.rng() * .7, HOP = .7;
   function startDarts(s, [left, ...gone] = [THROWS]) {
-    clearField(s); s.stage = 1; s.darts = { left, gone, order: s.route.map(i => LEVELS[i].boss), rot: s.rng() * 6.28, spin: .9 + gone.length * .35, turn: TURN(s), aim: null, fly: null, stuck: [], fall: [], end: 0, thrown: gone.length > 0 || left < THROWS };
+    clearField(s); s.stage = 1; s.darts = { left, gone, order: s.route.map(i => LEVELS[i].boss), rot: s.rng() * 6.28, spin: 1.25 + gone.length * .35, turn: TURN(s), seat: s.route.map((_, i) => i), swap: null, aim: null, fly: null, stuck: [], fall: [], end: 0, thrown: gone.length > 0 || left < THROWS };
   }
   function aimAt(d) { // kam šipka poletí; dole u kraje stačí kratší tah
     const a = d.aim; if (!a || a.y - a.y0 < 12) return null; const far = min(120, max(50, H - 14 - a.y0));
     return { x: clamp(180 - (a.x - a.x0) * 1.6, 8, 352), y: 440 - 385 * min(1, (a.y - a.y0 - 12) / (far - 12)) };
   }
-  const slotAt = (d, i) => { const a = d.rot + i * 2 * PI / d.order.length; return { x: WHEEL.x + sin(a) * WHEEL.ring, y: WHEEL.y - cos(a) * WHEEL.ring, a }; };
+  function placeOf(d, i) { // místo postavy na stojícím terči; při výměně jde každý po své pravé straně, takže se nesrazí
+    const one = 2 * PI / d.order.length, A = d.seat[i] * one, R = WHEEL.ring, w = d.swap; if (!w || (w.a !== i && w.b !== i)) return { x: sin(A) * R, y: -cos(A) * R, a: A, up: 0 };
+    const B = d.seat[w.a === i ? w.b : w.a] * one, q = w.t / HOP, u = q * q * (3 - 2 * q), up = sin(PI * u), k = 1 - up * .1, dx = (sin(B) - sin(A)) * R, dy = (cos(A) - cos(B)) * R, l = hypot(dx, dy);
+    return { x: k * (sin(A) * R + dx * u - dy / l * up * (24 + l * .1)), y: k * (-cos(A) * R + dy * u + dx / l * up * (24 + l * .1)), a: A + Math.atan2(sin(B - A), cos(B - A)) * u, up };
+  }
+  const slotAt = (d, i) => { const p = placeOf(d, i), c = cos(d.rot), z = sin(d.rot); return { x: WHEEL.x + p.x * c - p.y * z, y: WHEEL.y + p.x * z + p.y * c, a: p.a + d.rot }; };
+  function swapSeats(s, dt) {
+    const d = s.darts, w = d.swap; if (w) { if ((w.t += dt) >= HOP) { [d.seat[w.a], d.seat[w.b]] = [d.seat[w.b], d.seat[w.a]]; d.swap = null; } return; }
+    if (d.fly || d.end || (d.turn -= dt) > 0) return; d.turn = TURN(s); const live = d.order.map((_, i) => i).filter(i => !d.gone.includes(i)), a = live.splice(s.rng() < .5 ? live.length - 1 : Math.floor(s.rng() * live.length), 1)[0], b = live[Math.floor(s.rng() * live.length)]; if (b !== undefined) d.swap = { a, b, t: 0 };
+  }
   function dartTouch(s, type, p) {
     const d = s.darts; if (type === 'down') { if (!d.fly && d.left && !d.end) d.aim = { x0: p.x, y0: p.y, x: p.x, y: p.y }; return; }
     if (type === 'move') { if (d.aim) { d.aim.x = p.x; d.aim.y = p.y; } return; }
     const to = type === 'up' && aimAt(d); d.aim = null; if (!to) return; d.fly = { t: 0, x0: 180 + (180 - to.x) * .35, ...to }; d.left--; d.thrown = true;
   }
   function dartStep(s, dt) {
-    const d = s.darts; s.t += dt; for (const f of s.fx) f.t += dt; s.fx = s.fx.filter(f => f.t < .8); if (!d.fly && !d.end && (d.turn -= dt) <= 0) { d.turn = TURN(s); d.spin = -d.spin; } d.vel ??= d.spin; d.vel += (d.spin - d.vel) * min(1, dt * 9); d.rot = (d.rot + d.vel * dt) % (2 * PI);
+    const d = s.darts; s.t += dt; for (const f of s.fx) f.t += dt; s.fx = s.fx.filter(f => f.t < .8); swapSeats(s, dt); d.vel ??= d.spin; d.vel += (d.spin - d.vel) * min(1, dt * 9); d.rot = (d.rot + d.vel * dt) % (2 * PI);
     for (const f of d.fall) { f.t += dt; f.vy += 900 * dt; f.y += f.vy * dt; f.x += f.vx * dt; } d.fall = d.fall.filter(f => f.t < 2.2);
     if (d.fly) {
       if (!d.fly.t) s.events.push('dart'); d.fly.t += dt; if (d.fly.t < FLY) return; const { x, y } = d.fly, r = hypot(x - WHEEL.x, y - WHEEL.y); d.fly = null;
       const i = r > WHEEL.r ? -1 : d.order.findIndex((_, n) => { const p = slotAt(d, n); return !d.gone.includes(n) && hypot(p.x - x, p.y - y) < 29; });
       if (r <= WHEEL.r) d.stuck.push({ r, a: Math.atan2(x - WHEEL.x, WHEEL.y - y) - d.rot });
       if (i < 0) { s.events.push(r > WHEEL.r ? 'slip' : 'thud'); pop(s, x, y - 24, 'Miss!', '#fff'); }
-      else { const n = (i + 1) * 1000; s.score += n; d.gone.push(i); d.spin = -d.spin - Math.sign(d.spin) * .35; s.events.push('thud', 'bulb'); s.fx.push({ x, y, boom: true, t: 0 }); pop(s, clamp(x, 60, 300), y - 34, '+' + num(n), '#FFD27A'); d.fall.push({ i, t: 0, x, y, vx: (x < 180 ? 1 : -1) * 25, vy: -240, say: nextLine(d.order[i]) }); }
+      else { const n = (i + 1) * 1000; s.score += n; d.gone.push(i); d.spin += .35; s.events.push('thud', 'bulb'); s.fx.push({ x, y, boom: true, t: 0 }); pop(s, clamp(x, 60, 300), y - 34, '+' + num(n), '#FFD27A'); d.fall.push({ i, t: 0, x, y, vx: (x < 180 ? 1 : -1) * 25, vy: -240, say: nextLine(d.order[i]) }); }
     }
     if (!d.left && !d.fly && (d.end += dt) > 2) s.phase = 'darted';
   }
@@ -2276,11 +2285,15 @@ window.LB = (() => {
     ART.dot(g, C.x + 4, C.y + 9, C.r + 13, 'rgba(0,0,0,.35)'); ART.dot(g, C.x, C.y, C.r + 10, '#17171A', '#A9AEB8', 4);
     for (let i = 0; i < 22; i++) { const a = i * PI / 11; ART.dot(g, C.x + sin(a) * (C.r + 5), C.y - cos(a) * (C.r + 5), 2.6, (i + Math.floor(t * 5)) % 2 ? '#FFD27A' : '#6A5A3C'); }
     put(g, C.x, C.y, 1, () => { g.rotate(d.rot);
-      for (let i = 0; i < n; i++) { const a = i * 2 * PI / n - PI / 2; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, C.r, a - PI / n, a + PI / n); g.closePath(); g.fillStyle = i === n - 1 ? '#E0A63A' : i % 2 ? '#F3E3C0' : '#C93A3C'; g.fill(); g.strokeStyle = '#17171A'; g.lineWidth = 2; g.stroke(); }
+      for (let i = 0; i < n; i++) { const a = i * 2 * PI / n - PI / 2; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, C.r, a - PI / n, a + PI / n); g.closePath(); g.fillStyle = i === n - 1 ? '#573F80' : i % 2 ? '#F3E3C0' : '#C93A3C'; g.fill(); g.strokeStyle = '#17171A'; g.lineWidth = 2; g.stroke(); }
       ART.dot(g, 0, 0, C.hub, '#17171A', '#FFD27A', 3);
-      for (let i = 0; i < n; i++) { g.save(); g.rotate(i * 2 * PI / n); g.translate(0, -C.ring); if (d.gone.includes(i)) ART.dot(g, 0, 0, 4, 'rgba(23,23,26,.5)'); else { g.save(); g.scale(.42, .42); ART.BOSS[d.order[i]](g, t + i); g.restore(); ART.dot(g, 0, -28, 4, '#FFD27A', '#17171A', 2); tag(g, num((i + 1) * 1000), 0, -45, '#FFD27A', 14); } g.restore(); }
+      for (const i of d.gone) { const p = placeOf(d, i); ART.dot(g, p.x, p.y, 4, 'rgba(23,23,26,.5)'); }
     });
     put(g, C.x, C.y, .72, () => ART.INV.bulb(g, t));
+    const jump = i => d.swap && (d.swap.a === i || d.swap.b === i); // kdo zrovna přeskakuje, je navrchu a o kousek větší
+    put(g, C.x, C.y, 1, () => { g.rotate(d.rot);
+      for (const i of d.order.map((_, i) => i).filter(i => !d.gone.includes(i)).sort((p, q) => !!jump(p) - !!jump(q))) { const p = placeOf(d, i); g.save(); g.translate(p.x, p.y); g.rotate(p.a); g.scale(1 + p.up * .25, 1 + p.up * .25); { if (i === n - 1) ART.dot(g, 0, 0, 30, '#E0A63A', '#17171A', 2); g.save(); g.scale(.42, .42); ART.BOSS[d.order[i]](g, t + i); g.restore(); ART.dot(g, 0, -28, 4, '#FFD27A', '#17171A', 2); tag(g, num((i + 1) * 1000), 0, -45, '#FFD27A', 14); } g.restore(); }
+    });
     for (const p of d.stuck) dart(C.x + sin(p.a + d.rot) * p.r, C.y - cos(p.a + d.rot) * p.r + 40, .34, 0);
     for (const f of d.fall) { put(g, f.x, f.y, .55, () => { g.rotate(sin(f.t * 5) * .5); ART.BOSS[d.order[f.i]](g, t); }); if (f.t < 1.5 && f.y < 600) ART.bubble(g, f.say, f.x < 180 ? 262 : 98, 440, 142, 56); }
     const to = aimAt(d), x0 = to ? 180 + (180 - to.x) * .35 : 180;
@@ -2375,7 +2388,7 @@ window.LB = (() => {
   ui.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'name') { e.target.blur(); if (app.screen !== 'start') save(); } });
   app.name = String(load('-name', '')); app.coat = +load('-color', 0) || 0; setCoat(app.coat); setFace(+load('-face', 0) || 0); setLang(load('-lang', 0));
   app.duel = duelFrom(location.search); show(app.duel ? 'duel' : 'start'); shownAt = -1; if (location.hash === '#icon' && icon.mode !== 'app') { history.replaceState(null, '', location.pathname + location.search); openIcon(); } tally.open(); if (board.url) warm();
-  const LBx = { myLook, lookOf, MORE, HELLO, TONGUES, SPEAK, LOSE, icon, phone, RIKA, POSLEDNI, setLang, startDarts, slotAt, WHEEL, LOADS, LOAD_TIME, startLoad, loadMove, loadBack, loadTouch, spotAt, KEYS, W, H, BUG_Y, PERKS, KINDS, COMMON, LEVELS, SAYS, nextLine, COATS, setCoat, setFace, makeRoute, firstRoute, newGame, nextRun, savedRun, keepRun, step, toField, drag, touch, fire, app, sound, show, press, begin, golden, setHidden, pause, interrupted, tick, render, cleanName, soundWanted, board, known, warm, boardView, renderBoard, saveScore, tally, duelFrom, duelLink, drawCard, get card() { return card; } };
+  const LBx = { myLook, lookOf, MORE, HELLO, TONGUES, SPEAK, LOSE, icon, phone, RIKA, POSLEDNI, setLang, startDarts, slotAt, placeOf, WHEEL, LOADS, LOAD_TIME, startLoad, loadMove, loadBack, loadTouch, spotAt, KEYS, W, H, BUG_Y, PERKS, KINDS, COMMON, LEVELS, SAYS, nextLine, COATS, setCoat, setFace, makeRoute, firstRoute, newGame, nextRun, savedRun, keepRun, step, toField, drag, touch, fire, app, sound, show, press, begin, golden, setHidden, pause, interrupted, tick, render, cleanName, soundWanted, board, known, warm, boardView, renderBoard, saveScore, tally, duelFrom, duelLink, drawCard, get card() { return card; } };
   if (!/[?&]test/.test(location.search)) { let last = performance.now(), pace = .016; requestAnimationFrame(function loop(n) { if (app.screen === 'play' && !app.hold && !app.paused && n - last < 400) { pace += ((n - last) / 1000 - pace) * .02; if (pace > .045) app.bright = true; } // když telefon nestíhá, světla se vypnou
     const dt = min(.05, max(0, (n - last) / 1000)); last = n; tick(dt); render(); requestAnimationFrame(loop); }); }
   return LBx;
