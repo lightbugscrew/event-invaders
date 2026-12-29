@@ -169,7 +169,7 @@ li.me{background:#FFD27A;color:#17171A;font-weight:700;margin-top:2px}
 #ui .score .plus b{display:block;font:700 15px/1.25 var(--body)}
 #ui .full{pointer-events:auto}
 #ui .full h2{color:#fff}
-#ui .full ol{margin:0}
+#ui .full ol{margin:0}#ui .full .tabs button{flex:1;padding:0 6px;white-space:nowrap}#ui .full ol.months li{padding:4px 10px}#ui ol.months li{grid-template-columns:86px 1fr auto}#ui ol.months li span:first-child{color:#FFD27A}
 #ui li.note{display:block;text-align:center;padding:12px 0;color:#DDE0E6}
 #ui li.note .sec{padding:0 16px}
 #ui .here{margin:10px 0 0;color:#C6CAD2;font-size:14px}
@@ -1573,13 +1573,23 @@ window.LB = (() => {
     for (const k in s.perk) s.perk[k] = 0; Object.assign(s.bug, { inv: 0, slow: 0, flip: 0, taped: 0 });
   }
   // ---------- bonusové kolo po poslední akci: šipky na točící se terč (nápad Martin 26. 12.) ----------
-  // Na terči visí bossové v pořadí, jak je hráč porazil: první za 1000, každý další o 1000 víc. Míří se tahem dolů a do stran, puštění hodí.
+  // Na terči visí všichni poražení bossové. Kolik je za koho, rozlosuje na začátku ruleta (Martin 29. 12.): postavy se točí doprava, okraj s čísly
+  // proti nim, zpomalí a zastaví se, chvíli je vidět, kdo je za kolik, a čísla zmizí. Pak už si to hráč musí pamatovat. Míří se tahem dolů a do stran, puštění hodí.
   const THROWS = 3, FLY = .45, WHEEL = { x: 180, y: 232, r: 158, ring: 112, hub: 46 };
   const small = d => min(1, 12 / d.order.length); // čím víc bossů na terči, tím jsou menší, aby se vešli
-  // Terč se točí pořád doprava jako hodiny a postavy si na něm za jízdy po dvou přeskakují místa (Martin 29. 12.). Nejdražší je nejneposednější, jinak by to bylo lehčí než dřív. Když šipka letí, nová výměna nezačne, to by nebylo fér.
+  // Terč se točí pořád doprava jako hodiny a postavy si na něm za jízdy po dvou přeskakují místa (Martin 29. 12.). Kdo skáče, je čistě náhoda, ať to neprozradí toho nejdražšího. Když šipka letí, nová výměna nezačne, to by nebylo fér.
+  const ROLL = 4, KNOW = 3, GONE = .5; // ruleta se točí, čísla stojí, čísla mizí (s)
+  const spun = d => 1 - (1 - min(1, d.intro / ROLL)) ** 3; // 0 až 1, na konci plynule zastaví
   const TURN = s => .15 + s.rng() * .7, HOP = .7;
   function startDarts(s, [left, ...gone] = [THROWS]) {
-    clearField(s); s.stage = 1; s.darts = { left, gone, order: s.route.map(i => LEVELS[i].boss), rot: s.rng() * 6.28, spin: 1.25 + gone.length * .35, turn: TURN(s), seat: s.route.map((_, i) => i), swap: null, aim: null, fly: null, stuck: [], fall: [], end: 0, thrown: gone.length > 0 || left < THROWS };
+    clearField(s); s.stage = 1; s.darts = { left, gone, order: s.route.map(i => LEVELS[i].boss), vals: shuffled(s.route.map((_, i) => i + 1), s.rng), intro: 0, from: s.rng() * 6.28, rot: 0, ring: 0, tock: 0, spin: 1.25 + gone.length * .35, turn: TURN(s), seat: s.route.map((_, i) => i), swap: null, aim: null, fly: null, stuck: [], fall: [], end: 0, thrown: gone.length > 0 || left < THROWS };
+    roll(s, 0);
+  }
+  function roll(s, dt) { // ruleta; hází se, až čísla zmizí
+    const d = s.darts, one = 2 * PI / d.order.length, was = d.intro; d.intro += dt; const u = spun(d); d.rot = d.from + 4 * PI * u; d.ring = d.from + 8 * PI - 4 * PI * u;
+    const n = Math.floor((d.ring - d.rot) / one); if (n !== d.tick && dt && d.intro - d.tock > .07 && u < .9995) { d.tock = d.intro; s.events.push('tick'); } d.tick = n;
+    if (was < ROLL && d.intro >= ROLL) s.events.push('ding');
+    if (d.intro >= ROLL + KNOW + GONE) { d.intro = null; d.vel = 0; d.rot %= 2 * PI; }
   }
   function aimAt(d) { // kam šipka poletí; dole u kraje stačí kratší tah
     const a = d.aim; if (!a || a.y - a.y0 < 12) return null; const far = min(120, max(50, H - 14 - a.y0));
@@ -1593,22 +1603,22 @@ window.LB = (() => {
   const slotAt = (d, i) => { const p = placeOf(d, i), c = cos(d.rot), z = sin(d.rot); return { x: WHEEL.x + p.x * c - p.y * z, y: WHEEL.y + p.x * z + p.y * c, a: p.a + d.rot }; };
   function swapSeats(s, dt) {
     const d = s.darts, w = d.swap; if (w) { if ((w.t += dt) >= HOP) { [d.seat[w.a], d.seat[w.b]] = [d.seat[w.b], d.seat[w.a]]; d.swap = null; } return; }
-    if (d.fly || d.end || (d.turn -= dt) > 0) return; d.turn = TURN(s); const live = d.order.map((_, i) => i).filter(i => !d.gone.includes(i)), a = live.splice(s.rng() < .5 ? live.length - 1 : Math.floor(s.rng() * live.length), 1)[0], b = live[Math.floor(s.rng() * live.length)]; if (b !== undefined) d.swap = { a, b, t: 0 };
+    if (d.fly || d.end || (d.turn -= dt) > 0) return; d.turn = TURN(s); const live = d.order.map((_, i) => i).filter(i => !d.gone.includes(i)), a = live.splice(Math.floor(s.rng() * live.length), 1)[0], b = live[Math.floor(s.rng() * live.length)]; if (b !== undefined) d.swap = { a, b, t: 0 };
   }
   function dartTouch(s, type, p) {
-    const d = s.darts; if (type === 'down') { if (!d.fly && d.left && !d.end) d.aim = { x0: p.x, y0: p.y, x: p.x, y: p.y }; return; }
+    const d = s.darts; if (type === 'down') { if (d.intro === null && !d.fly && d.left && !d.end) d.aim = { x0: p.x, y0: p.y, x: p.x, y: p.y }; return; }
     if (type === 'move') { if (d.aim) { d.aim.x = p.x; d.aim.y = p.y; } return; }
     const to = type === 'up' && aimAt(d); d.aim = null; if (!to) return; d.fly = { t: 0, x0: 180 + (180 - to.x) * .35, ...to }; d.left--; d.thrown = true;
   }
   function dartStep(s, dt) {
-    const d = s.darts; s.t += dt; for (const f of s.fx) f.t += dt; s.fx = s.fx.filter(f => f.t < .8); swapSeats(s, dt); d.vel ??= d.spin; d.vel += (d.spin - d.vel) * min(1, dt * 9); d.rot = (d.rot + d.vel * dt) % (2 * PI);
+    const d = s.darts; s.t += dt; for (const f of s.fx) f.t += dt; s.fx = s.fx.filter(f => f.t < .8); if (d.intro !== null) return roll(s, dt); swapSeats(s, dt); d.vel ??= d.spin; d.vel += (d.spin - d.vel) * min(1, dt * 9); d.rot = (d.rot + d.vel * dt) % (2 * PI);
     for (const f of d.fall) { f.t += dt; f.vy += 900 * dt; f.y += f.vy * dt; f.x += f.vx * dt; } d.fall = d.fall.filter(f => f.t < 2.2);
     if (d.fly) {
       if (!d.fly.t) s.events.push('dart'); d.fly.t += dt; if (d.fly.t < FLY) return; const { x, y } = d.fly, r = hypot(x - WHEEL.x, y - WHEEL.y); d.fly = null;
       const i = r > WHEEL.r ? -1 : d.order.reduce((best, _, n) => { const p = slotAt(d, n), l = hypot(p.x - x, p.y - y); return !d.gone.includes(n) && l < best[1] ? [n, l] : best; }, [-1, 30 * small(d)])[0]; // platí ten nejbližší
       if (r <= WHEEL.r) d.stuck.push({ r, a: Math.atan2(x - WHEEL.x, WHEEL.y - y) - d.rot });
       if (i < 0) { s.events.push(r > WHEEL.r ? 'slip' : 'thud'); pop(s, x, y - 24, 'Miss!', '#fff'); }
-      else { const n = (i + 1) * 1000; s.score += n; d.gone.push(i); d.spin += .35; s.events.push('thud', 'bulb'); s.fx.push({ x, y, boom: true, t: 0 }); pop(s, clamp(x, 60, 300), y - 34, '+' + num(n), '#FFD27A'); d.fall.push({ i, t: 0, x, y, vx: (x < 180 ? 1 : -1) * 25, vy: -240, say: nextLine(d.order[i]) }); }
+      else { const n = d.vals[i] * 1000; s.score += n; d.gone.push(i); d.spin += .35; s.events.push('thud', 'bulb'); s.fx.push({ x, y, boom: true, t: 0 }); pop(s, clamp(x, 60, 300), y - 34, '+' + num(n), '#FFD27A'); d.fall.push({ i, t: 0, x, y, vx: (x < 180 ? 1 : -1) * 25, vy: -240, say: nextLine(d.order[i]) }); }
     }
     if (!d.left && !d.fly && (d.end += dt) > 2) s.phase = 'darted';
   }
@@ -1986,6 +1996,7 @@ window.LB = (() => {
       a.sort((p, q) => q.score - p.score); a.length = min(a.length, 200); store('-scores', a); return true;
     },
     async top(kind, score, id) {
+      if (kind === 'months' && !board.url) return { rows: [], rank: 1 };
       if (board.url) { const r = await ask(`${board.url}?board=${kind}&score=${score}&id=${encodeURIComponent(id)}`); return r && Array.isArray(r.rows) ? r : null; }
       const a = local().filter(r => r.id !== id && (kind === 'all' || Date.now() - r.at < 432e5)); return { rows: a.slice(0, 10).map(r => ({ name: r.name, score: r.score, look: r.loop })), rank: a.filter(r => r.score >= score).length + 1 };
     },
@@ -2010,20 +2021,26 @@ window.LB = (() => {
     if (!view.length) { const li = document.createElement('li'); li.className = 'note'; li.textContent = 'No scores yet. Be the first!'; o.append(li); }
   }
   // Google odpovídá 2 až 3 s. Celkové pořadí se proto stáhne hned při spuštění a poslední známé se ukáže okamžitě.
-  const known = { all: board.url ? load('-top', null) : null };
-  const keep = (k, rows) => { known[k] = rows; if (k === 'all' && board.url && rows.length) store('-top', rows); };
+  const known = { all: board.url ? load('-top', null) : null, months: board.url ? load('-months', null) : null };
+  const keep = (k, rows) => { known[k] = rows; if (k !== 'tonight' && board.url) store(k === 'all' ? '-top' : '-months', rows); }; // i prázdný: na začátku měsíce se skóre mažou
   const warm = async () => { const r = await board.top('all', 0, ''); if (r) { keep('all', r.rows); if (app.screen === 'board' && kind === 'all') renderBoard(boardView(r.rows)); } };
+  // Hráč měsíce: řádek na měsíc, nejnovější nahoře. Starší skript měsíce nezná a pošle obyčejná skóre, ta se zahodí.
+  const champs = rows => rows.filter(r => /^\d{4}-(0[1-9]|1[0-2])$/.test(r.month));
+  function renderMonths(rows) {
+    if (!rows.length) return note('Nobody yet. The best player of each month goes up here.'); const o = $('#board'); if (!o) return; o.textContent = ''; o.className = 'months';
+    for (const r of rows) { const li = document.createElement('li'), [y, m] = r.month.split('-'); for (const t of [`${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m - 1]} ${y}`, r.name, num(r.score)]) { const s = document.createElement('span'); s.textContent = t; li.append(s); } o.append(li); }
+  }
   const note = t => { const o = $('#board'); if (o) { o.className = ''; o.innerHTML = `<li class="note">${t}</li>`; } };
   let kind = 'tonight', asked = 0, saving = null;
   async function refresh() {
     const n = ++asked, s = app.screen === 'board' ? null : app.state; if (!['board', 'win', 'lose', 'end'].includes(app.screen)) return;
     for (const b of ui.querySelectorAll('[data-kind]')) b.setAttribute('aria-pressed', b.dataset.kind === kind);
-    const k = kind, had = !s && known[k]; if (had) renderBoard(boardView(had)); else note('Loading scores...');
+    const k = kind, had = !s && known[k]; const draw = rows => k === 'months' ? renderMonths(rows) : renderBoard(boardView(rows)); if (had) draw(had); else note('Loading scores...');
     const r = await board.top(k, s ? s.score : 0, s ? s.id : ''); if (n !== asked) return; const o = $('#board'), p = $('#place'); if (!o) return;
-    if (r && !s) keep(k, r.rows); if (!r && had) return;
+    if (r && k === 'months') r.rows = champs(r.rows); if (r && !s) keep(k, r.rows); if (!r && had) return;
     if (!r) { o.innerHTML = '<li class="note"><button class="sec" data-do="again">No signal. Try again?</button></li>'; if (p) p.textContent = ''; return; }
-    if (p) p.textContent = board.url ? `You're #${r.rank} ${kind === 'all' ? 'of all time' : 'tonight'}` : `#${r.rank} on this device`;
-    renderBoard(boardView(r.rows, s && { name: s.saved || (app.name ? cleanName(app.name) : 'You'), score: s.score, rank: r.rank }));
+    if (p) p.textContent = board.url ? `You're #${r.rank} ${kind === 'all' ? 'this month' : 'tonight'}` : `#${r.rank} on this device`;
+    if (!s) return draw(r.rows); renderBoard(boardView(r.rows, s && { name: s.saved || (app.name ? cleanName(app.name) : 'You'), score: s.score, rank: r.rank }));
   }
   // Vzhled světlušky (barva a obličej) se ukládá jako jedno číslo do sloupce loop, který hra jinak nepoužívá. 0 = neznámý.
   const myLook = () => 1 + app.coat + COATS.length * app.face;
@@ -2062,7 +2079,7 @@ window.LB = (() => {
   const since = () => clock - shownAt;
   const cell = (k, name, what) => `<div><canvas data-mini="${k}" width="46" height="46"></canvas><span><b>${name}</b>${what}</span></div>`;
   const NAME = '<div class="name"><input id="name" aria-label="Your name" placeholder="Your name" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></div>';
-  const TABS = '<div class="tabs"><button data-kind="tonight">Tonight</button><button data-kind="all">All time</button></div>';
+  const TABS = '<div class="tabs"><button data-kind="tonight">Tonight</button><button data-kind="all">This month</button></div>', TABS3 = TABS.replace('</div>', '<button data-kind="months">Champions</button></div>');
   const LOW = `<div class="out">${LINK}</div>`; // odkaz na Instagram je vždycky malý a úplně dole (Martin 28. 12.)
   const BATTLE = '<button class="sec bat" data-do="share"><b>Battle me</b><i>Send to an enemy</i></button>'; // popisek, ať je jasné, že jde o odkaz pro kamaráda (Martin 28. 12.)
   const SHARE = `<div class="fill">${BATTLE}</div>${LOW}`;
@@ -2080,7 +2097,7 @@ window.LB = (() => {
   const TOTAL = () => `<div class="sum"><i>Tour total</i><b>${num(app.state.score)}</b></div>`, GIG = () => `<b>This gig +${num(max(0, app.state.score - app.state.from))}</b>`;
   const HTML = {
     duel: () => '<div class="go"><button class="main" data-do="back">Challenge accepted</button></div>',
-    board: () => `<div class="full"><h2>Leaderboard</h2><p class="here how">Points for the whole tour, not one gig</p>${TABS}<ol id="board"></ol>${board.url ? '' : '<p class="here">Scores on this device only.</p>'}<button class="main" data-do="back">Back</button></div>`,
+    board: () => `<div class="full"><h2>Leaderboard</h2><p class="here how">Points for the whole tour, not one gig</p>${TABS3}<ol id="board"></ol>${board.url ? '' : '<p class="here">Scores on this device only.</p>'}<button class="main" data-do="back">Back</button></div>`,
     start: () => `<div class="by">by Light Bugs Crew</div><div class="ded"><a href="https://spaceinvaders.jp/" target="_blank" rel="noopener">Dedicated to the developers of Space Invaders</a></div>
       <div class="menu"><div class="me2">${NAME}<button class="cus" data-do="custom"><canvas data-mini="face" width="30" height="40"></canvas><span>Custom bug</span></button><button class="hey" data-do="custom" tabindex="-1" aria-hidden="true"></button></div>${again()}<div class="pair ${PLUS() ? 'three' : 'duo'}"><button class="sec" data-do="board">Leaderboard</button><button class="sec" data-do="sound"></button>${PLUS()}</div></div><div class="made">© 2026 Light Bugs Crew<br>Created by Wocier, design by Claude Code</div>`,
     custom: () => `<h2 class="cut">Custom bug</h2><div role="group" aria-label="Boss lines">${TONGUES.map(([n], i) => `<button class="lng${i % 2 ? ' cz' : ''}" style="top:${54 + (i >> 1) * 98}px" data-lang="${i}" aria-label="${n}"></button>`).join('')}</div><div class="shop"><div class="cols" role="group" aria-label="Colour">${COATS.map(([n, c], i) => `<button data-color="${i}" aria-label="${n}"><i style="background:${c}"></i></button>`).join('')}</div><div class="cols heads" role="group" aria-label="Face">${ART.FACES.map(([n], i) => `<button data-face="${i}" aria-label="${n}"><canvas data-mini="face" data-n="${i}" width="40" height="46"></canvas></button>`).join('')}</div><button class="main" data-do="back">Done</button></div>`,
@@ -2096,7 +2113,7 @@ window.LB = (() => {
     hold: () => `<div class="brk"><h2>Crew break!</h2><p>The show waits for you.</p><button class="main" data-do="resume">Continue</button><div class="pair"><button class="sec" data-do="sound"></button><button class="sec" data-do="quit">End tour</button></div></div>`,
     win: () => `<div class="panel off"><div class="score">${TOTAL()}<span class="plus">${GIG()}${app.state.bonus ? `Speed bonus +${app.state.bonus}<br>` : ''}Boss +200${app.state.bug.lives < 5 ? ', +1 bulb' : ''}</span></div><p class="thx">${THANKS}</p><div class="place"><span id="place"></span>${TABS}</div><ol id="board"></ol>${foot('next', lastGig(app.state) ? 'Bonus round' : 'Next gig')}`,
     podium: () => { const p = app.podium, [head, line] = [['Headliner!', 'The stage is yours. So is the load-out.'], ['Main support!', 'So close! Just blame the sound engineer.'], ['Opening act!', 'On the podium, and first in line for catering.']][p.rank - 1];
-      return `<div class="panel pod"><h2>${head}</h2><p class="big3">#${p.rank} of all time with ${num(app.state.score)} points</p><p class="thx">${line}</p><div class="pair"><button class="sec" data-do="board">Leaderboard</button><button class="main" data-do="retry">Play again</button></div>${SHARE}</div>`; },
+      return `<div class="panel pod"><h2>${head}</h2><p class="big3">#${p.rank} this month with ${num(app.state.score)} points</p><p class="thx">${line}</p><div class="pair"><button class="sec" data-do="board">Leaderboard</button><button class="main" data-do="retry">Play again</button></div>${SHARE}</div>`; },
     packed: () => { const l = app.state.load, all = l.got === l.total; return `<div class="panel pod"><h2>${all ? 'Truck packed!' : 'Time is up!'}</h2><p class="big3">${l.got} of ${l.total} cases in place${all ? `, bonus +${l.bonus}` : ''}</p><p class="thx">${all ? 'You should see this crew play Tetris.' : 'The rest goes on your lap. Drive safe.'}${savedRun()?.run.id === app.state.id ? '<br><b>Game saved.</b> Continue now or later.' : ''}</p><div class="pair">${MENU}<button class="main" data-do="next">Next gig</button></div></div>`; },
     lose: () => `<div class="panel off"><div class="score">${TOTAL()}<span class="plus">${GIG()}<span id="place"></span></span></div>${verdict()}<ol id="board"></ol>${foot('retry', 'Lights on again')}`,
     end: () => `<div class="panel"><div class="score">${TOTAL()}<span>${app.state.route.length} of ${app.state.route.length} gigs</span></div>${verdict()}<p class="thx">${WORD[app.state.route.length] || app.state.route.length} gigs, one light. ${THANKS}</p><div class="place"><span id="place"></span></div><ol id="board"></ol>${foot('retry', 'Play again')}`,
@@ -2171,7 +2188,7 @@ window.LB = (() => {
     const lit = (...a) => line(g, ...a);
     scene(g, L, t);
     if (name) lit(name, 222, 30, '#fff'); lit(num(s.score), name ? 266 : 256, 66, '#FFD27A'); lit('points', name ? 303 : 296, 20, '#fff');
-    lit(app.screen === 'podium' ? `#${app.podium.rank} of all time` : full ? `All ${n} gigs lit!` : `Gig ${s.pos + 1} of ${n}`, 331, 22, '#fff'); if (!full) lit(L.name, 354, 20, '#fff');
+    lit(app.screen === 'podium' ? `#${app.podium.rank} this month` : full ? `All ${n} gigs lit!` : `Gig ${s.pos + 1} of ${n}`, 331, 22, '#fff'); if (!full) lit(L.name, 354, 20, '#fff');
     lit('Battle me!', 518, 40, '#FFD27A');
     ART.box(g, 24, 540, 312, 25, 12, 'rgba(23,23,26,.9)'); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; let z = 14; do g.font = ART.font(z--); while (g.measureText(GAME).width > 294); g.fillText(GAME, 180, 553);
   }
@@ -2351,16 +2368,21 @@ window.LB = (() => {
     g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .3; [[30, '#FF9AD2'], [110, '#FFD27A'], [250, '#7FE0A8'], [330, '#7FD0FF']].forEach(([x, c], i) => { const h = g.createLinearGradient(x, 34, 180, 340), w = sin(t * .9 + i * 1.6) * 40; h.addColorStop(0, c); h.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = h; g.beginPath(); g.moveTo(x - 5, 34); g.lineTo(100 + w, 380); g.lineTo(260 + w, 380); g.lineTo(x + 5, 34); g.fill(); }); g.restore();
     ART.dot(g, C.x + 4, C.y + 9, C.r + 13, 'rgba(0,0,0,.35)'); ART.dot(g, C.x, C.y, C.r + 10, '#17171A', '#A9AEB8', 4);
     for (let i = 0; i < 22; i++) { const a = i * PI / 11; ART.dot(g, C.x + sin(a) * (C.r + 5), C.y - cos(a) * (C.r + 5), 2.6, (i + Math.floor(t * 5)) % 2 ? '#FFD27A' : '#6A5A3C'); }
+    const tone = i => i === n - 1 && n % 2 ? '#573F80' : i % 2 ? '#F3E3C0' : '#C93A3C', live = d.intro !== null, show = live ? 1 - clamp((d.intro - ROLL - KNOW) / GONE, 0, 1) : clamp(d.end * 3, 0, 1); // po poslední šipce se čísla zase ukážou
     put(g, C.x, C.y, 1, () => { g.rotate(d.rot);
-      for (let i = 0; i < n; i++) { const a = i * 2 * PI / n - PI / 2; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, C.r, a - PI / n, a + PI / n); g.closePath(); g.fillStyle = i === n - 1 ? '#573F80' : i % 2 ? '#F3E3C0' : '#C93A3C'; g.fill(); g.strokeStyle = '#17171A'; g.lineWidth = 2; g.stroke(); }
+      for (let i = 0; i < n; i++) { const a = i * 2 * PI / n - PI / 2; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, C.r, a - PI / n, a + PI / n); g.closePath(); g.fillStyle = tone(i); g.fill(); g.strokeStyle = '#17171A'; g.lineWidth = 2; g.stroke(); }
       ART.dot(g, 0, 0, C.hub, '#17171A', '#FFD27A', 3);
       for (const i of d.gone) { const p = placeOf(d, i); ART.dot(g, p.x, p.y, 4, 'rgba(23,23,26,.5)'); }
+    });
+    put(g, C.x, C.y, 1, () => { g.rotate(live ? d.ring : d.rot); // okraj terče jako double; při ruletě nese čísla a točí se proti postavám
+      for (let i = 0; i < n; i++) { const a = i * 2 * PI / n - PI / 2; g.beginPath(); g.arc(0, 0, C.r, a - PI / n, a + PI / n); g.arc(0, 0, C.r - 21, a + PI / n, a - PI / n, true); g.closePath(); g.fillStyle = tone(i) === '#F3E3C0' ? '#2F7A55' : '#26262C'; g.fill(); g.strokeStyle = '#17171A'; g.lineWidth = 2; g.stroke(); }
     });
     put(g, C.x, C.y, .72, () => ART.INV.bulb(g, t));
     const jump = i => d.swap && (d.swap.a === i || d.swap.b === i); // kdo zrovna přeskakuje, je navrchu a o kousek větší
     put(g, C.x, C.y, 1, () => { g.rotate(d.rot);
-      for (const i of d.order.map((_, i) => i).filter(i => !d.gone.includes(i)).sort((p, q) => !!jump(p) - !!jump(q))) { const p = placeOf(d, i); g.save(); g.translate(p.x, p.y); g.rotate(p.a); { const k = (1 + p.up * .25) * small(d); g.scale(k, k); } { if (i === n - 1) ART.dot(g, 0, 0, 30, '#E0A63A', '#17171A', 2); g.save(); g.scale(.42, .42); ART.BOSS[d.order[i]](g, t + i); g.restore(); ART.dot(g, 0, -28, 4, '#FFD27A', '#17171A', 2); tag(g, num((i + 1) * 1000), 0, -45, '#FFD27A', 14); } g.restore(); }
+      for (const i of d.order.map((_, i) => i).filter(i => !d.gone.includes(i)).sort((p, q) => !!jump(p) - !!jump(q))) { const p = placeOf(d, i); g.save(); g.translate(p.x, p.y); g.rotate(p.a); { const k = (1 + p.up * .25) * small(d); g.scale(k, k); } { g.save(); g.scale(.42, .42); ART.BOSS[d.order[i]](g, t + i); g.restore(); ART.dot(g, 0, -28, 4, '#FFD27A', '#17171A', 2); } g.restore(); }
     });
+    if (show) { g.globalAlpha = show; for (let i = 0; i < n; i++) if (!d.gone.includes(i)) { const a = d.seat[i] * 2 * PI / n + (live ? d.ring : d.rot), low = cos(a) < -.05; put(g, C.x + sin(a) * (C.r - 10), C.y - cos(a) * (C.r - 10), 1, () => { g.rotate(low ? a + PI : a); tag(g, num(d.vals[i] * 1000), 0, 0, '#FFD27A', 14); }); } g.globalAlpha = 1; }
     for (const p of d.stuck) dart(C.x + sin(p.a + d.rot) * p.r, C.y - cos(p.a + d.rot) * p.r + 40, .34, 0);
     for (const f of d.fall) { put(g, f.x, f.y, .55, () => { g.rotate(sin(f.t * 5) * .5); ART.BOSS[d.order[f.i]](g, t); }); if (f.t < 1.5 && f.y < 600) ART.bubble(g, f.say, f.x < 180 ? 262 : 98, 440, 142, 56); }
     const to = aimAt(d), x0 = to ? 180 + (180 - to.x) * .35 : 180;
@@ -2370,7 +2392,8 @@ window.LB = (() => {
     else if (d.left) dart(x0, 556 + (to ? 8 : sin(t * 3) * 3), 1, to ? (to.x - x0) / 620 : 0);
     for (const f of s.fx) { if (f.boom) for (let i = 0; i < 26; i++) { const a = i * 2.4, r = (30 + i % 5 * 16) * Math.sqrt(f.t / .8); g.globalAlpha = 1 - f.t / .8; put(g, f.x + cos(a) * r, f.y + sin(a) * r + f.t * f.t * 40, 1, () => { g.rotate(i + f.t * 9); ART.box(g, -4, -2.5, 8, 5, 1, ['#FFD27A', '#F2A0B8', '#7FD0FF', '#7FE0A8', '#F0384A'][i % 5]); }); }
       else { g.globalAlpha = min(1, (1 - f.t / .8) * 2); tag(g, f.txt, f.x, f.y - f.t * 34, f.color, 28); } g.globalAlpha = 1; }
-    if (!d.thrown && !d.aim && !app.hold) tag(g, 'Pull back, aim, let go!', 180, 432, '#fff', 18);
+    if (live && !app.hold) tag(g, d.intro < ROLL ? 'Who is worth how much?' : 'Remember it!', 180, 432, d.intro < ROLL ? '#fff' : '#FFD27A', d.intro < ROLL ? 18 : 24);
+    else if (!d.thrown && !d.aim && !app.hold) tag(g, 'Pull back, aim, let go!', 180, 432, '#fff', 18);
     for (let i = 0; i < THROWS; i++) { g.globalAlpha = i < d.left ? 1 : .25; dart(26 + i * 34, 622, .2, 0); g.globalAlpha = 1; }
     ART.box(g, 0, 0, W, 34, 0, 'rgba(23,23,26,.86)'); g.font = ART.font(15); g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.textAlign = 'left'; g.fillText('Bonus round', 12, 17); g.textAlign = 'right'; g.fillText(num(s.score), 316, 17);
   }
