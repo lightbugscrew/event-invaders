@@ -800,7 +800,7 @@ li.me{background:#FFD27A;color:#17171A;font-weight:700;margin-top:2px}
   // --- komiksová bublina; x, y = střed, tx, ty = kam míří ocásek ---
   const PODIUM = [['Can we get an encore?', "See? It wasn't the sound!", 'Fine... one crew meal.'], ['Dáme přídavek?', 'Vidíš? Zvukem to nebylo!', 'No dobře... jedno jídlo máš.']];
   let LANG = 0; const lang = v => v === undefined ? LANG : LANG = v; // 0 = anglické hlášky, 1 = české
-  // Hlášky mají vlastní, kulatější komiksové písmo s háčky a čárkami (Martin 26. 12.)
+  // Hlášky mají vlastní, kulatější komiksové písmo s háčky a čárkami
   const funny = size => `${TYPE.fw} ${size * TYPE.fk}px ${TYPE.fun}, "Comic Sans MS", system-ui, sans-serif`;
   function say(c, s, x, y, size, f) { c.font = funny(size); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = f; c.fillText(s, x, y); }
   function bubble(c, s, x, y, tx, ty, k = 1, fill = W) {
@@ -808,7 +808,7 @@ li.me{background:#FFD27A;color:#17171A;font-weight:700;margin-top:2px}
     const rows = ['']; for (const w of s.split(' ')) { const n = (rows[rows.length - 1] + ' ' + w).trim(); if (c.measureText(n).width > 118 && rows[rows.length - 1]) rows.push(w); else rows[rows.length - 1] = n; }
     const w = max(...rows.map(q => c.measureText(q).width)) + 22, h = rows.length * 17 + 13, dx = tx - x, dy = ty - y, d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d, far = Math.min(h / 2 / max(abs(uy), .01), w / 2 / max(abs(ux), .01)) + 17;
     const tail = () => { c.beginPath(); c.moveTo(-uy * 9, ux * 9); c.lineTo(ux * far, uy * far); c.lineTo(uy * 9, -ux * 9); c.closePath(); };
-    tail(); paint(c, null, K, 3); box(c, -w / 2, -h / 2, w, h, 11, fill, K, 1.5); tail(); paint(c, fill); /* jen tenká černá linka, barva světlušky na bublinách byla zbytečná (Martin 26. 12.) */
+    tail(); paint(c, null, K, 3); box(c, -w / 2, -h / 2, w, h, 11, fill, K, 1.5); tail(); paint(c, fill); /* jen tenká černá linka, barva světlušky na bublinách byla zbytečná */
     rows.forEach((q, i) => say(c, q, 0, (i - (rows.length - 1) / 2) * 17, 14, K)); c.restore();
   }
   function shot(c, x, y) { box(c, x - 4, y - 11, 8, 22, 4, L, '#FFF6DC', 2); }
@@ -1218,7 +1218,7 @@ li.me{background:#FFD27A;color:#17171A;font-weight:700;margin-top:2px}
     }
     c.restore();
   }
-  // Klasická šipka (Martin vybral podobu 2): kovový hrot a tělo, na zlaté letce světluška v barvě a s výrazem hráče. Hrot je v bodě [0, -118]
+  // Klasická šipka: kovový hrot a tělo, na zlaté letce světluška v barvě a s výrazem hráče. Hrot je v bodě [0, -118]
   function dart(c) {
     path(c, 'M0 -118 L-2.5 -90 H2.5 Z', S, K, 2); const g = c.createLinearGradient(-9, 0, 9, 0); g.addColorStop(0, '#6E747F'); g.addColorStop(.35, '#F4F6FA'); g.addColorStop(1, '#7C828D');
     path(c, 'M-5 -92 H5 L9 -82 V-44 L5 -36 H-5 L-9 -44 V-82 Z', g, K, 2.5); for (let y = -78; y < -46; y += 6) line(c, [[-8, y], [8, y]], '#4A4F59', 1.6);
@@ -1284,9 +1284,9 @@ window.LB = (() => {
     gift: { hp: 2, score: 40, speed: 80, r: 20 }, cake: { hp: 1, score: 30, speed: 90, r: 19 }, pinata: { hp: 3, score: 50, speed: 85, r: 22 }, candy: { hp: 1, score: 10, speed: 140, r: 12 },
     baguette: { hp: 1, score: 30, speed: 90, r: 20 }, halfbaguette: { hp: 1, score: 10, speed: 120, r: 12 },
   };
-  const COMMON = ['tape', 'cable', 'leatherman', 'glove', 'helmet', 'mic', 'radio', 'ledpar'], ALWAYS = ['radio', 'ledpar'], PICK = 5; // každá akce si z běžných vezme pět: vysílačku a LED PAR vždy (Martin), tři vylosuje
+  const COMMON = ['tape', 'cable', 'leatherman', 'glove', 'helmet', 'mic', 'radio', 'ledpar'], ALWAYS = ['radio', 'ledpar'], PICK = 5; // každá akce si z běžných vezme pět: vysílačku a LED PAR vždy, tři vylosuje
   // Rychlost, životy bosse, vypouštění a počet platí pro POŘADÍ akce (první řádek = první akce), zbytek pro prostředí.
-  // `even` dorovnává bosse, protože pořadí je náhodné (Martin 28. 12.): násobí mezeru mezi vypuštěnými věcmi, změřeno robotem.
+  // `even` dorovnává bosse, protože pořadí je náhodné: násobí mezeru mezi vypuštěnými věcmi, změřeno robotem.
   const LEVELS = [
     { name: 'The Club', speed: 1, boss: 'musician', bossName: 'The Musician', even: 1.2, hp: 29, release: 1.2, max: 5, kinds: [...COMMON, 'guitar', 'speaker'], floor: 'club', color: '#C22428', dusk: .5 },
     { name: 'The Wedding', speed: 1.04, boss: 'producer', bossName: 'The Producer', even: 0.87, hp: 29, release: 1.16, max: 5, kinds: [...COMMON, 'balloon', 'mirrorball'], floor: 'wedding', color: '#3B7F38', dusk: 0.66 },
@@ -1311,7 +1311,7 @@ window.LB = (() => {
   const PERKS = { splitter: ['Splitter!', 'Two beams at once', LASTS], laser: ['Laser!', 'Three beams, double power', LASTS], stagehand: ['Stagehands!', 'Two buddies shoot with you', LASTS],
     confetti: ['Confetti!', 'Fire it when you need it', 0], vest: ['Safety vest!', 'Next hit is free', 0], soundcheck: ['Soundcheck!', 'Everybody slows down', LASTS], laptop: ['Laptop!', 'Runs the whole light show', LASTS],
     smoke: ['Smoke!', 'Short range, wipes out all', LASTS] };
-  // kouř: plný trychtýř od světlušky nahoru, dosáhne do třetiny pole (Martin); SPREAD = o kolik se na každém bodu výšky rozšíří
+  // kouř: plný trychtýř od světlušky nahoru, dosáhne do třetiny pole; SPREAD = o kolik se na každém bodu výšky rozšíří
   const REACH = H / 3, SPREAD = .62;
   const inSmoke = (s, dx, up, r) => up > -r && hypot(dx, up) < REACH * s.cone + r && abs(dx) < 14 + max(0, up) * SPREAD + r;
   const FAN = [[-.62, '#FF5D6C'], [-.31, '#FFD27A'], [0, '#7FE0A8'], [.31, '#7FD0FF'], [.62, '#C79BFF']]; // vějíř laptopu: úhel a barva
@@ -1360,7 +1360,7 @@ window.LB = (() => {
       'Who hid the champagne?', 'My watch says midnight. Again!', 'New year, same cables!', 'Everybody say cheese!', 'Same time next year?', 'Wait, which year is it?', 'The countdown is stuck on three!',
       'Resolution: more sleep!', 'One more toast!', "Don't light that in here!", "Louder! They can't hear us in Brno!", 'Kiss the person next to the truss!', 'Who starts the fireworks?'],
   };
-  // České hlášky (Martin 26. 12.): volí se bublinou na stránce Custom bug. Nejsou to doslovné překlady, hlavně mají být vtipné.
+  // České hlášky: volí se bublinou na stránce Custom bug. Nejsou to doslovné překlady, hlavně mají být vtipné.
   const RIKA = {
     musician: ['Víc mě do odposlechu!', 'Kopák do odposlechu víc!', 'Ještě jednu, poslední!', 'Míň zpěvu, víc kytar!', 'Víc všeho do odposlechu!', 'Kde máme šatnu?', 'Prokopl jsem bednu. Máš náhradní reprak?', 'Kdo mi sahal na krabičky?!',
       'Zvukovka? Za minutu hrajeme!', 'Přidej moje sólo.', 'Bubeník ještě parkuje!', 'Nemáš náhradní strunu?', 'Vůbec se neslyším!', 'My jsme jenom předkapela!', 'Moc mlhy! Nevidím si na prsty!', 'Raz, dva... a co je dál?'],
@@ -1410,7 +1410,7 @@ window.LB = (() => {
   };
   // Showtime: tolik sestřelů bez ztráty žárovky ho spustí, tolik vteřin trvá a body jsou dvojnásobné
   const ROW = 15, SHOW = 8;
-  // Load-out po každé třetí akci: Sokoban na čas (nápad Martin). Skladník tlačí casey na žlutá místa, nic neútočí.
+  // Load-out po každé třetí akci: Sokoban na čas. Skladník tlačí casey na žlutá místa, nic neútočí.
   // Tři obtížnosti po pěti vlastních plánech 6 × 8, u každého je v test.html řešení. # regál, $ case, . místo, @ skladník
   const LOADS = [
     ['#-----/###-#-/#---#-/----#-/#$$$@#/--$--#/..----/..----', '------/---##-/------/-$$---/$-#--#/@$####/..#--#/..----', '@-####/-----#/###-$#/---$--/---$.#/--$#.-/---#.-/-###.-', '##----/------/-----$/#####@/--#-../--$$../----$-/----##', '------/---###/------/------/#--$##/@$--$-/-$..../-###--'],
@@ -1424,7 +1424,7 @@ window.LB = (() => {
   const STAGES = [null, { len: ROUND, rel: 1.75, sp: 1, own: .4, y: 58 }, { len: ROUND, rel: 1.4, sp: 2, own: .5, y: 58 }, { len: Infinity, rel: .85, sp: 9, own: .55, y: 146 }];
 
   // ---------- pravidla ----------
-  function makeRoute(rng = random) { // všechna prostředí v náhodném pořadí a silvestrovský mejdan nakonec (Martin 29. 12.); nové prostředí se přidá samo; obtížnost určuje pořadí, ne prostředí
+  function makeRoute(rng = random) { // všechna prostředí v náhodném pořadí a silvestrovský mejdan nakonec; nové prostředí se přidá samo; obtížnost určuje pořadí, ne prostředí
     const last = LEVELS.findIndex(l => l.floor === 'newyear'), a = LEVELS.map((_, i) => i).filter(i => i !== last);
     for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
     return [...a, last];
@@ -1434,8 +1434,6 @@ window.LB = (() => {
     const q = min(9, pos * 9 / (LEVELS.length - 1)), a = LEVELS[Math.floor(q)], b = LEVELS[Math.ceil(q)], u = q % 1, mix = k => a[k] + (b[k] - a[k]) * u;
     return { speed: mix('speed'), release: mix('release'), hp: Math.round(mix('hp')), max: Math.round(mix('max')) };
   }
-  // Jen pro zkoušení: index.html?gig=7 začne sedmým prostředím. Před vydáním odebrat.
-  function firstRoute(q) { const a = makeRoute(), g = +(/[?&]gig=(\d+)/.exec(q) || [])[1] - 1; if (!LEVELS[g]) return a; return [g, ...a.filter(i => i !== g)]; }
   const shuffled = (a, rng) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   function newGame(level, rng = random, run = {}) {
     const pos = run.pos ?? level, row = rowAt(pos), own = LEVELS[level], stage = 1, bag = Object.keys(PERKS);
@@ -1450,7 +1448,7 @@ window.LB = (() => {
       bag, crate: null, crateAt: 7 + rng() * 14, perk: { splitter: 0, laser: 0, stagehand: 0, soundcheck: 0, laptop: 0, smoke: 0 }, cone: 0, puffAt: 0, vest: !!run.vest, conf: run.conf || 0, mates: [], note: null, combo: 0, show: 0, load: null,
     };
   }
-  // Poslední akcí hra končí, druhá tour není (Martin 26. 12.)
+  // Poslední akcí hra končí, druhá tour není
   const lastGig = s => s.pos + 1 >= s.route.length;
   const nextRun = s => ({ level: s.route[s.pos + 1], run: { score: s.score, lives: min(5, s.bug.lives + 1), vest: s.vest, conf: s.conf, id: s.id, saved: s.saved, pos: s.pos + 1, route: s.route } });
   const spawn = (s, kind, x, y, a, v = KINDS[kind].speed * s.speed) => s.enemies.push({ kind, x, y, vx: sin(a) * v, vy: cos(a) * v, hp: KINDS[kind].hp, t: 0, used: false });
@@ -1478,7 +1476,7 @@ window.LB = (() => {
     const [txt, sub, sec] = PERKS[kind]; s.note = { txt, sub, t: 2.2 }; if (sec) s.perk[kind] = sec; if (kind === 'vest') s.vest = true;
     if (kind === 'confetti') s.conf++; // čeká na tlačítko
   }
-  // Konfety odpálí hráč tlačítkem vpravo dole, kdy chce, klidně až v další akci (Martin 26. 12.)
+  // Konfety odpálí hráč tlačítkem vpravo dole, kdy chce, klidně až v další akci
   function blast(s) {
     s.bang = false; if (!s.conf) return; s.conf--; s.events.push('confetti'); s.fx.push({ x: s.bug.x, y: s.bug.y - 40, boom: true, t: 0 }); for (const e of s.enemies) if (!e.gone) { e.gone = true; s.fx.push({ x: e.x, y: e.y, boom: true, t: 0 }); scored(s, e); }
   }
@@ -1572,12 +1570,12 @@ window.LB = (() => {
     Object.assign(s, { phase: 'run', stage: 1, stageT: 0, banner: 0, enemies: [], shots: [], bubbles: [], pickups: [], puddles: [], fog: [], cone: 0, fx: [], mates: [], crate: null, plate: null, note: null, coffee: 0, show: 0, combo: 0 });
     for (const k in s.perk) s.perk[k] = 0; Object.assign(s.bug, { inv: 0, slow: 0, flip: 0, taped: 0 });
   }
-  // ---------- bonusové kolo po poslední akci: šipky na točící se terč (nápad Martin 26. 12.) ----------
-  // Na terči visí všichni poražení bossové. Kolik je za koho, rozlosuje na začátku ruleta (Martin 29. 12.): postavy se točí doprava, okraj s čísly
+  // ---------- bonusové kolo po poslední akci: šipky na točící se terč ----------
+  // Na terči visí všichni poražení bossové. Kolik je za koho, rozlosuje na začátku ruleta: postavy se točí doprava, okraj s čísly
   // proti nim, zpomalí a zastaví se, chvíli je vidět, kdo je za kolik, a čísla zmizí. Pak už si to hráč musí pamatovat. Míří se tahem dolů a do stran, puštění hodí.
   const THROWS = 3, FLY = .45, WHEEL = { x: 180, y: 232, r: 158, ring: 112, hub: 46 };
   const small = d => min(1, 12 / d.order.length); // čím víc bossů na terči, tím jsou menší, aby se vešli
-  // Terč se točí pořád doprava jako hodiny a postavy si na něm za jízdy po dvou přeskakují místa (Martin 29. 12.). Kdo skáče, je čistě náhoda, ať to neprozradí toho nejdražšího. Když šipka letí, nová výměna nezačne, to by nebylo fér.
+  // Terč se točí pořád doprava jako hodiny a postavy si na něm za jízdy po dvou přeskakují místa. Kdo skáče, je čistě náhoda, ať to neprozradí toho nejdražšího. Když šipka letí, nová výměna nezačne, to by nebylo fér.
   const ROLL = 4, KNOW = 3, GONE = .5; // ruleta se točí, čísla stojí, čísla mizí (s)
   const spun = d => 1 - (1 - min(1, d.intro / ROLL)) ** 3; // 0 až 1, na konci plynule zastaví
   const TURN = s => .15 + s.rng() * .7, HOP = .7;
@@ -1649,7 +1647,7 @@ window.LB = (() => {
     if (l.done) l.done += dt; else { l.left = max(0, l.left - dt); if (!l.move && l.q.length && l.left) loadMove(s, l.q.shift()); if (l.got === l.total) { l.done = dt; s.events.push('showtime'); } }
     if (l.done > 1.1 || (!l.done && !l.left)) { const all = l.got === l.total; l.bonus = all ? 200 + 5 * Math.ceil(l.left) : 0; s.score += l.got * 100 + l.bonus; s.phase = 'packed'; s.events.push(all ? 'win' : 'stage'); }
   }
-  // Čtyři svítící tlačítka jako na starém automatu jsou jediné ovládání (Martin 26. 12., joystick se neosvědčil).
+  // Čtyři svítící tlačítka jako na starém automatu jsou jediné ovládání.
   // Jedno zmáčknutí = jedno políčko, podržení nic nepřidá. Rychlá zmáčknutí čekají ve frontě, střídat se můžou oba palce.
   const KEYS = { U: [180, 521], L: [92, 591], D: [180, 591], R: [268, 591] };
   function loadKey(l, d, room = 3) { if (l.done || app.hold) return; l.lit[d] = .18; if (l.q.length < room) l.q.push(d); }
@@ -1707,7 +1705,7 @@ window.LB = (() => {
       }
       if (s.plate && abs(s.plate.x - q.x) < 22 && abs(s.plate.y - q.y) < 18) { const n = [50, 100, 150, 300][Math.floor(s.rng() * 4)]; s.score += n; s.events.push('plate'); pop(s, s.plate.x, s.plate.y, '+' + n, '#7FE9FF'); s.plate = null; if (!q.laser) { q.gone = true; continue; } }
       if (abs(B.x - q.x) < 30 + q.w / 2 && q.y < B.y + 42 && q.y > B.y - 52) {
-        q.gone = true; if (s.stage < 3) { const n = s.show > 0 ? 2 : 1; s.score += n; B.hit = .12; s.events.push('hit'); pop(s, q.x, B.y + 46, '+' + n); continue; } // v kolech 1 a 2 mu trefa nic neudělá, ale dá bod (Martin)
+        q.gone = true; if (s.stage < 3) { const n = s.show > 0 ? 2 : 1; s.score += n; B.hit = .12; s.events.push('hit'); pop(s, q.x, B.y + 46, '+' + n); continue; } // v kolech 1 a 2 mu trefa nic neudělá, ale dá bod
         if (B.open >= 1) { B.open--; B.hp -= s.stageT > TIRED ? 2 : 1; } B.hit = .12; s.events.push('hit');
         if (B.hp <= 0) { s.bonus = speedBonus(s); s.score += 200 + s.bonus; s.phase = 'win'; s.enemies = []; s.bubbles = []; s.shots = []; s.events.push('win'); return; }
       }
@@ -1957,7 +1955,7 @@ window.LB = (() => {
   const newId = () => random().toString(36).slice(2, 12) + Date.now().toString(36);
   const cleanName = t => [...String(t).replace(/\p{C}/gu, '').replace(/^[=+\-@'\s]+/, '').trim()].slice(0, 12).join('').trim() || 'Light Bug';
   // ---------- rozehraná hra ----------
-  // Ukládá se průběžně (nápad Martin): telefon hru při hovoru nebo z ikony na ploše klidně zavře. Jen v tomhle zařízení, jedno místo, prohra ho smaže.
+  // Ukládá se průběžně: telefon hru při hovoru nebo z ikony na ploše klidně zavře. Jen v tomhle zařízení, jedno místo, prohra ho smaže.
   // Neukládá se poloha invaderů, ale kolo, čas, životy bosse a co už spadlo, aby se zavíráním hry nedalo nic získat.
   const LEFT = ['coffeeAt', 'plateAt', 'crateAt', 'bulbAt']; // Infinity = už bylo, v záznamu null
   function keepRun(s, done = s.phase === 'win' || s.phase === 'packed') {
@@ -2057,7 +2055,7 @@ window.LB = (() => {
     const two = r.rows.slice(0, 2), names = two.map(q => q.name), looks = two.map(q => lookOf(q.look)); names.splice(r.rank - 1, 0, s.saved); looks.splice(r.rank - 1, 0, lookOf(myLook())); app.podium = { rank: r.rank, names, looks, from: on, state: s, ready: true };
   }
   function setName(t) { app.name = t; store('-name', t); }
-  // Kdo má jméno, tomu se skóre po každé akci uloží samo do stejného řádku a vidí jen "Saved as Vocet" (Martin 29. 12.). Klepnutím na nápis jméno změní.
+  // Kdo má jméno, tomu se skóre po každé akci uloží samo do stejného řádku a vidí jen "Saved as Vocet". Klepnutím na nápis jméno změní.
   // Tlačítko Save score vidí jen ten, kdo jméno ještě nezadal.
   const myName = () => app.name.trim() ? cleanName(app.name) : '';
   async function resave(s, b, name = myName() || s.saved) {
@@ -2081,20 +2079,20 @@ window.LB = (() => {
   const cell = (k, name, what) => `<div><canvas data-mini="${k}" width="46" height="46"></canvas><span><b>${name}</b>${what}</span></div>`;
   const NAME = '<div class="name"><input id="name" aria-label="Your name" placeholder="Your name" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></div>';
   const TABS = '<div class="tabs"><button data-kind="tonight">Tonight</button><button data-kind="all">This month</button></div>', TABS3 = TABS.replace('</div>', '<button data-kind="months">Champions</button></div>');
-  const LOW = `<div class="out">${LINK}</div>`; // odkaz na Instagram je vždycky malý a úplně dole (Martin 28. 12.)
-  const BATTLE = '<button class="sec bat" data-do="share"><b>Battle me</b><i>Send to an enemy</i></button>'; // popisek, ať je jasné, že jde o odkaz pro kamaráda (Martin 28. 12.)
+  const LOW = `<div class="out">${LINK}</div>`; // odkaz na Instagram je vždycky malý a úplně dole
+  const BATTLE = '<button class="sec bat" data-do="share"><b>Battle me</b><i>Send to an enemy</i></button>'; // popisek, ať je jasné, že jde o odkaz pro kamaráda
   const SHARE = `<div class="fill">${BATTLE}</div>${LOW}`;
   const MENU = '<button class="sec" data-do="menu">Main menu</button>';
-  // Ikonka na plochu (Martin 26. 12.): Android má okno na jedno ťuknutí, iPhone jen návod, z prohlížeče v Instagramu se musí nejdřív ven
+  // Ikonka na plochu: Android má okno na jedno ťuknutí, iPhone jen návod, z prohlížeče v Instagramu se musí nejdřív ven
   const phone = (ua, touch, alone) => alone ? '' : /Instagram|FBAN|FBAV|FB_IAB|musical_ly|Bytedance|; wv\)/.test(ua) || /iPhone|iPad/.test(ua) && !/Safari\//.test(ua) ? 'app' : /iPhone|iPad|iPod/.test(ua) || /Macintosh/.test(ua) && touch > 1 ? 'ios' : /Android/.test(ua) ? 'android' : '';
   const icon = { ask: null, mode: phone(navigator.userAgent, navigator.maxTouchPoints, matchMedia('(display-mode:standalone)').matches || navigator.standalone === true) };
-  const PLUS = () => icon.mode && load('-packed', 0) ? /* jen na hlavní obrazovce, a až kdo dohrál první mezihru (Martin) */ '<button class="sec ico" data-do="icon"><img src="icon.png" alt=""><span>Create icon</span></button>' : '';
+  const PLUS = () => icon.mode && load('-packed', 0) ? /* jen na hlavní obrazovce, a až kdo dohrál první mezihru */ '<button class="sec ico" data-do="icon"><img src="icon.png" alt=""><span>Create icon</span></button>' : '';
   const foot = (act, txt) => `<div id="ask"></div><div class="pair${myName() || app.state.saved || !app.state.score ? ' solo' : ''}">${app.state.score ? `<button class="${myName() || app.state.saved ? 'saved' : 'sec'}" data-do="save">Save score</button>` : ''}<button class="main" data-do="${act}">${txt}</button></div><div class="fill duo">${BATTLE}${MENU}</div>${LOW}</div>`;
   const again = () => { // úvod: Play, nebo volba mezi uloženou a novou hrou
     const p = savedRun(); if (!p) return '<button class="main" data-do="play">Play</button><p>Drag to fly. Your light does the rest.</p>';
     return `<div class="pair cont"><button class="sec" data-do="fresh">New tour</button><button class="main" data-do="continue">Continue</button></div><p>Gig ${p.run.pos + 1} of ${p.run.route.length}, ${num(p.run.score)} points</p>`;
   };
-  // Testeři nevěděli, jestli je skóre za akci, nebo za celé turné (Martin 28. 12.): velké číslo je součet turné, vedle je zvlášť tahle akce
+  // Testeři nevěděli, jestli je skóre za akci, nebo za celé turné: velké číslo je součet turné, vedle je zvlášť tahle akce
   const TOTAL = () => `<div class="sum"><i>Tour total</i><b>${num(app.state.score)}</b></div>`, GIG = () => `<b>This gig +${num(max(0, app.state.score - app.state.from))}</b>`;
   const HTML = {
     duel: () => '<div class="go"><button class="main" data-do="back">Challenge accepted</button></div>',
@@ -2119,7 +2117,7 @@ window.LB = (() => {
     lose: () => `<div class="panel off"><div class="score">${TOTAL()}<span class="plus">${GIG()}<span id="place"></span></span></div>${verdict()}<ol id="board"></ol>${foot('retry', 'Lights on again')}`,
     end: () => `<div class="panel"><div class="score">${TOTAL()}<span>${app.state.route.length} of ${app.state.route.length} gigs</span></div>${verdict()}<p class="thx">${WORD[app.state.route.length] || app.state.route.length} gigs, one light. ${THANKS}</p><div class="place"><span id="place"></span></div><ol id="board"></ol>${foot('retry', 'Play again')}`,
   };
-  const labels = () => { const b = $('[data-do=sound]'); if (b) { b.classList.add('snd'); b.setAttribute('aria-label', sound.on ? 'Sound on' : 'Sound off'); b.innerHTML = svg('<path d="M3 9v6h4l6 5V4L7 9z" fill="currentColor"/>' + (sound.on ? '<path d="M16.5 8.5a5 5 0 0 1 0 7M19 5.5a9.2 9.2 0 0 1 0 13"/>' : '<path d="M2.5 2.5l19 19" stroke="#3A3A40" stroke-width="6"/><path d="M2.5 2.5l19 19" stroke="#FF6B5E" stroke-width="2.6"/>')); } }; // jen repráček, vypnutý je přeškrtnutý (Martin 28. 12.)
+  const labels = () => { const b = $('[data-do=sound]'); if (b) { b.classList.add('snd'); b.setAttribute('aria-label', sound.on ? 'Sound on' : 'Sound off'); b.innerHTML = svg('<path d="M3 9v6h4l6 5V4L7 9z" fill="currentColor"/>' + (sound.on ? '<path d="M16.5 8.5a5 5 0 0 1 0 7M19 5.5a9.2 9.2 0 0 1 0 13"/>' : '<path d="M2.5 2.5l19 19" stroke="#3A3A40" stroke-width="6"/><path d="M2.5 2.5l19 19" stroke="#FF6B5E" stroke-width="2.6"/>')); } }; // jen repráček, vypnutý je přeškrtnutý
   function setCoat(i) { app.coat = COATS[i] ? i : 0; ART.coat(COATS[app.coat][1]); for (const b of ui.querySelectorAll('[data-color]')) b.setAttribute('aria-pressed', +b.dataset.color === app.coat); }
   function setLang(i) { ART.lang(TONGUES[i] ? i : 0); for (const b of ui.querySelectorAll('[data-lang]')) b.setAttribute('aria-pressed', +b.dataset.lang === ART.lang()); }
   function setFace(i) { app.face = ART.face(i); for (const b of ui.querySelectorAll('[data-face]')) b.setAttribute('aria-pressed', +b.dataset.face === app.face); }
@@ -2166,7 +2164,7 @@ window.LB = (() => {
     else if (action === 'back') show('start');
     else if (action === 'custom') show('custom');
     else if (action === 'sound') { sound.toggle(); store('-sound', sound.on); labels(); }
-    else if (action === 'play' || action === 'retry') { app.passed = false; const route = firstRoute(location.search); app.pending = { level: route[0], run: { score: 0, lives: 5, pos: 0, route } }; show('pass'); }
+    else if (action === 'play' || action === 'retry') { app.passed = false; const route = makeRoute(); app.pending = { level: route[0], run: { score: 0, lives: 5, pos: 0, route } }; show('pass'); }
     else if (action === 'continue') { const p = savedRun(); if (!p) return show('start'); app.passed = !!app.duel && p.run.score > app.duel.score; if (p.at) return backTo(p); app.pending = p; show('pass'); }
     else if (action === 'fresh') { const b = $('[data-do=fresh]'); if (b.dataset.sure) press('play'); else { b.dataset.sure = 1; b.textContent = 'Start over?'; } }
     else if (action === 'go') { if (!app.pending.run.pos) tally.add('start'); begin(app.pending.level, app.pending.run); ready(); }
@@ -2321,7 +2319,7 @@ window.LB = (() => {
       for (let i = 0; i < 30; i++) put(g, (i * 83 + sin(t * 1.5 + i) * 14 + 360) % 360, (i * 61 + t * (50 + i % 5 * 12)) % 640, 1, () => { g.globalAlpha = a * .8; g.rotate(t * 2 + i); ART.box(g, -3, -2, 6, 4, 1, ['#FFD27A', '#fff', '#FF9AD2', '#7FD0FF'][i % 4]); }); g.globalAlpha = 1;
     }
     if (s.cone > 0) ART.plume(g, s.bug.x, s.bug.y - 30 * z, REACH, SPREAD, t, s.cone, s.perk.smoke > 0);
-    for (const p of s.puddles) { g.globalAlpha = p.t / .7 * .85; /* každá skvrna mizí hned od začátku (Martin) */ g.fillStyle = p.color; g.beginPath(); g.ellipse(p.x, p.y, p.r, p.r * .72, 0, 0, PI * 2); g.fill(); g.globalAlpha = 1; }
+    for (const p of s.puddles) { g.globalAlpha = p.t / .7 * .85; /* každá skvrna mizí hned od začátku */ g.fillStyle = p.color; g.beginPath(); g.ellipse(p.x, p.y, p.r, p.r * .72, 0, 0, PI * 2); g.fill(); g.globalAlpha = 1; }
     for (const p of s.pickups) { put(g, p.x, p.y, .62, () => drawItem(g, p.kind, t)); tag(g, 'Catch!', p.x, p.y + 33, '#FFD27A', 15); }
     if (app.screen === 'play' && !app.hold && lastSec(s)) { const q = lastSec(s), k = q % 1 || 1; g.globalAlpha = .35 + .5 * k; tag(g, String(Math.ceil(q)), 180, 350, '#FFD27A', 90 + 34 * k); g.globalAlpha = 1; } // pod postavami, ať nic nezakryje
     if (s.note) { g.globalAlpha = min(1, s.note.t * 3); line(g, s.note.txt, 236, 26, '#FFD27A', 340); tag(g, s.note.sub, 180, 264, '#fff', 15); g.globalAlpha = 1; } // co chycený bonus dělá, pod postavami
@@ -2479,7 +2477,7 @@ window.LB = (() => {
   ui.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'name') { e.target.blur(); if (app.screen !== 'start') save(); } });
   app.name = String(load('-name', '')); app.coat = +load('-color', 0) || 0; setCoat(app.coat); setFace(+load('-face', 0) || 0); setLang(load('-lang', 0));
   app.duel = duelFrom(location.search); show(app.duel ? 'duel' : 'start'); shownAt = -1; if (location.hash === '#icon' && icon.mode !== 'app') { history.replaceState(null, '', location.pathname + location.search); openIcon(); } tally.open(); if (board.url) warm();
-  const LBx = { myLook, lookOf, MORE, HELLO, TONGUES, SPEAK, LOSE, icon, phone, RIKA, POSLEDNI, setLang, startDarts, slotAt, placeOf, WHEEL, LOADS, LOAD_TIME, startLoad, loadMove, loadBack, loadTouch, spotAt, KEYS, W, H, BUG_Y, PERKS, KINDS, COMMON, LEVELS, SAYS, nextLine, COATS, setCoat, setFace, makeRoute, rowAt, firstRoute, newGame, nextRun, savedRun, keepRun, step, toField, drag, touch, fire, app, sound, show, press, begin, golden, setHidden, pause, interrupted, tick, render, cleanName, soundWanted, board, known, warm, boardView, renderBoard, saveScore, tally, duelFrom, duelLink, drawCard, get card() { return card; } };
+  const LBx = { myLook, lookOf, MORE, HELLO, TONGUES, SPEAK, LOSE, icon, phone, RIKA, POSLEDNI, setLang, startDarts, slotAt, placeOf, WHEEL, LOADS, LOAD_TIME, startLoad, loadMove, loadBack, loadTouch, spotAt, KEYS, W, H, BUG_Y, PERKS, KINDS, COMMON, LEVELS, SAYS, nextLine, COATS, setCoat, setFace, makeRoute, rowAt, newGame, nextRun, savedRun, keepRun, step, toField, drag, touch, fire, app, sound, show, press, begin, golden, setHidden, pause, interrupted, tick, render, cleanName, soundWanted, board, known, warm, boardView, renderBoard, saveScore, tally, duelFrom, duelLink, drawCard, get card() { return card; } };
   if (!/[?&]test/.test(location.search)) { let last = performance.now(), pace = .016; requestAnimationFrame(function loop(n) { if (app.screen === 'play' && !app.hold && !app.paused && n - last < 400) { pace += ((n - last) / 1000 - pace) * .02; if (pace > .045) app.bright = true; } // když telefon nestíhá, světla se vypnou
     const dt = min(.05, max(0, (n - last) / 1000)); last = n; tick(dt); render(); requestAnimationFrame(loop); }); }
   return LBx;
