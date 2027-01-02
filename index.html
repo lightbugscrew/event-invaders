@@ -1576,7 +1576,7 @@ window.LB = (() => {
   const THROWS = 3, FLY = .45, WHEEL = { x: 180, y: 232, r: 158, ring: 112, hub: 46 };
   const small = d => min(1, 12 / d.order.length); // čím víc bossů na terči, tím jsou menší, aby se vešli
   // Terč se točí pořád doprava jako hodiny a postavy si na něm za jízdy po dvou přeskakují místa. Kdo skáče, je čistě náhoda, ať to neprozradí toho nejdražšího. Když šipka letí, nová výměna nezačne, to by nebylo fér.
-  const ROLL = 4, KNOW = 3, GONE = .5; // ruleta se točí, čísla stojí, čísla mizí (s)
+  const ROLL = 4, KNOW = 6, GONE = .5; // ruleta se točí, čísla stojí, čísla mizí (s)
   const spun = d => 1 - (1 - min(1, d.intro / ROLL)) ** 3; // 0 až 1, na konci plynule zastaví
   const TURN = s => .15 + s.rng() * .7, HOP = .7;
   function startDarts(s, [left, ...gone] = [THROWS]) {
@@ -2112,7 +2112,7 @@ window.LB = (() => {
     hold: () => `<div class="brk"><h2>Crew break!</h2><p>The show waits for you.</p><button class="main" data-do="resume">Continue</button><div class="pair"><button class="sec" data-do="sound"></button><button class="sec" data-do="quit">End tour</button></div></div>`,
     win: () => `<div class="panel off"><div class="score">${TOTAL()}<span class="plus">${GIG()}${app.state.bonus ? `Speed bonus +${app.state.bonus}<br>` : ''}Boss +200${app.state.bug.lives < 5 ? ', +1 bulb' : ''}</span></div><p class="thx">${THANKS}</p><div class="place"><span id="place"></span>${TABS}</div><ol id="board"></ol>${foot('next', lastGig(app.state) ? 'Bonus round' : 'Next gig')}`,
     podium: () => { const p = app.podium, [head, line] = [['Headliner!', 'The stage is yours. So is the load-out.'], ['Main support!', 'So close! Just blame the sound engineer.'], ['Opening act!', 'On the podium, and first in line for catering.']][p.rank - 1];
-      return `<div class="panel pod"><h2>${head}</h2><p class="big3">#${p.rank} this month with ${num(app.state.score)} points</p><p class="thx">${line}</p><div class="pair"><button class="sec" data-do="board">Leaderboard</button><button class="main" data-do="retry">Play again</button></div>${SHARE}</div>`; },
+      return `<div class="panel pod"><h2>${head}</h2><p class="big3">#${p.rank} this month with ${num(app.state.score)} points</p><p class="thx">${line}</p><div class="pair"><button class="sec" data-do="board">Leaderboard</button><button class="main" data-do="retry">Play again</button></div><div class="fill duo">${BATTLE}${MENU}</div>${LOW}</div>`; },
     packed: () => { const l = app.state.load, all = l.got === l.total; return `<div class="panel pod"><h2>${all ? 'Truck packed!' : 'Time is up!'}</h2><p class="big3">${l.got} of ${l.total} cases in place${all ? `, bonus +${l.bonus}` : ''}</p><p class="thx">${all ? 'You should see this crew play Tetris.' : 'The rest goes on your lap. Drive safe.'}${savedRun()?.run.id === app.state.id ? '<br><b>Game saved.</b> Continue now or later.' : ''}</p><div class="pair">${MENU}<button class="main" data-do="next">Next gig</button></div></div>`; },
     lose: () => `<div class="panel off"><div class="score">${TOTAL()}<span class="plus">${GIG()}<span id="place"></span></span></div>${verdict()}<ol id="board"></ol>${foot('retry', 'Lights on again')}`,
     end: () => `<div class="panel"><div class="score">${TOTAL()}<span>${app.state.route.length} of ${app.state.route.length} gigs</span></div>${verdict()}<p class="thx">${WORD[app.state.route.length] || app.state.route.length} gigs, one light. ${THANKS}</p><div class="place"><span id="place"></span></div><ol id="board"></ol>${foot('retry', 'Play again')}`,
